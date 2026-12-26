@@ -1,5 +1,4 @@
-- Montar novo: em tela cheia, o bloco fica onde você soltar e você puxa os cantos para o tamanho
-- Trocar dois blocos de lugar, encher o espaço livre e desfazer
-- O conteúdo de cada bloco se ajusta ao tamanho dele
-- Tela Assistindo completa com o Lumen: capa, episódio, tempo e a hora que acaba
-- Bloco Próximo episódio na Cabeceira
+- Aba Baixados: episódios e filmes que o Lumen da TV mandou guardar no Moto
+- Pausar, só de madrugada, apagar depois de ver, limite de tamanho e manter os próximos episódios
+- Bloco Baixados no painel
+- Aviso quando o app do Moto está em outra versão
