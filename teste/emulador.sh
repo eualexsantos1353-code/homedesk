@@ -28,7 +28,11 @@ sleep 2; adb shell input swipe 500 1700 500 700; sleep 1; foto 7-sou-o-moto; pyt
 sleep 9; foto 8-painel
 K=$(mktemp); q(){ curl -s -b $K -c $K -H 'x-homedesk: 1' -H 'content-type: application/json' "http://127.0.0.1:8899/api/$1" -d "$2"; }
 q entrar '{"senha":"abc123"}'; q acao '{"a":"painel","muda":{"noite":false,"ponto":{"x":0.3,"y":0.5,"r":0.08}}}'; sleep 7; foto 9-ponto
+q acao '{"a":"testalance","tipo":"gol"}'; sleep 7; foto 10-gol; echo "KEY PLACAR $(curl -s -b $K -H 'x-homedesk: 1' http://127.0.0.1:8899/api/painel | jq -c .jogo) $(curl -s -o /dev/null -w '%{http_code} %{size_download}' -b $K -H 'x-homedesk: 1' 'http://127.0.0.1:8899/api/escudo?874')"; sleep 6
 curl -s -b $K -H 'x-homedesk: 1' http://127.0.0.1:8899/api/estado | grep -q '"ligado":true' || morreu
 sleep 25; q acao '{"a":"fechapainel"}'; sleep 8; python3 teste/toca.py --ver "Tudo certo?" || morreu
+# abrir de longe: o servidor do Moto manda este aviso para o app
+adb shell appops set app.homedesk SYSTEM_ALERT_WINDOW allow; adb shell input keyevent 3; sleep 4; T0=$(date +%s); adb shell am broadcast -n app.homedesk/.Ligou -a app.homedesk.PAINEL; sleep 12; foto 11-de-longe
+curl -s -b $K -H 'x-homedesk: 1' http://127.0.0.1:8899/api/estado | grep -q '"ligado":true' || { echo 'nao abriu de longe'; morreu; }
 adb logcat -d | grep -A12 "FATAL EXCEPTION" | grep -A12 homedesk && morreu
 echo PASSOU

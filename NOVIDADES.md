@@ -1,3 +1,5 @@
-- Tela do Moto dentro do HomeDesk: ver, tocar, arrastar e escrever nele
-- Liga a TV pelo infravermelho do celular quando ela sai do Wi-Fi
-- O Moto chama a TV a cada minuto e mostra quando ela saiu ou entrou na rede
+- Painel novo com blocos que você monta pelo celular: arrastar, mudar tamanho e tirar
+- Gol animado na tela inteira, com placar ao vivo do Corinthians, Barcelona e Liverpool
+- Tela Assistindo, com o que está na TV e os botões do vídeo
+- As páginas trocam sozinhas conforme a TV, o jogo e o horário
+- Abrir o painel do Moto pelo seu celular
