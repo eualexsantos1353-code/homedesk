@@ -3,7 +3,7 @@ import subprocess, sys, re, time
 def sh(*a): return subprocess.run(['adb', *a], capture_output=True, text=True).stdout
 ver = sys.argv[1] == '--ver'; alvo = sys.argv[2 if ver else 1]
 def campo(n, c): m = re.search(r' %s="([^"]*)"' % c, n); return m.group(1).strip() if m else ''
-for i in range(20):
+for i in range(12):
     sh('shell', 'uiautomator', 'dump', '/sdcard/u.xml'); x = sh('shell', 'cat', '/sdcard/u.xml')
     for n in re.findall(r'<node [^>]*>', x):
         t = [campo(n, c) for c in ('text', 'content-desc', 'hint')]

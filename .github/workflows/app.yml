@@ -28,7 +28,7 @@ jobs:
   testa:
     needs: compila
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -37,7 +37,7 @@ jobs:
         run: |
           mkdir -p /tmp/hd/bin /tmp/hd/casa/.ponte-lumen /tmp/hd/casa/homedesk; cp teste/adb-falso /tmp/hd/bin/adb; chmod +x /tmp/hd/bin/adb
           printf '#!/bin/bash\necho '"'"'{"percentage":64,"temperature":33.2,"status":"CHARGING"}'"'"'\n' > /tmp/hd/bin/termux-battery-status; chmod +x /tmp/hd/bin/termux-battery-status
-          echo Awake > /tmp/hd/ac; echo 2.148.0 > /tmp/hd/ver; printf 'TV_IP=127.0.0.1\n' > /tmp/hd/casa/.ponte-lumen/conf
+          echo Awake > /tmp/hd/ac; echo 2.148.0 > /tmp/hd/ver; printf 'TV_IP=127.0.0.2\n' > /tmp/hd/casa/.ponte-lumen/conf
           python3 -c "import struct,zlib;w,h=960,540;c=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d));r=b''.join(b'\0'+bytes([(x*200//w,y*160//h,140)[k] for x in range(w) for k in range(3)]) for y in range(h));open('/tmp/hd/t.png','wb').write(b'\x89PNG\r\n\x1a\n'+c(b'IHDR',struct.pack('>IIBBBBB',w,h,8,2,0,0,0))+c(b'IDAT',zlib.compress(r))+c(b'IEND',b''))"
           for f in servidor.js app.js tela.html manifest.json icone.png; do curl -fsSL -o /tmp/hd/casa/homedesk/$f https://raw.githubusercontent.com/eualexsantos1353-code/androidtv/main/homedesk/$f; done
           export HOME=/tmp/hd/casa PATH=/tmp/hd/bin:$PATH; mkdir -p $HOME/.homedesk
