@@ -1,6 +1,8 @@
 # acha um texto na tela do emulador e toca nele:  toca.py "Entrar" | --ver "Desligar TV"
 import subprocess, sys, re, time
-def sh(*a): return subprocess.run(['adb', *a], capture_output=True, text=True).stdout
+def sh(*a):
+    try: return subprocess.run(['adb', *a], capture_output=True, text=True, timeout=40).stdout
+    except subprocess.TimeoutExpired: return ''
 ver = sys.argv[1] == '--ver'; alvo = sys.argv[2 if ver else 1]
 def campo(n, c): m = re.search(r' %s="([^"]*)"' % c, n); return m.group(1).strip() if m else ''
 for i in range(12):

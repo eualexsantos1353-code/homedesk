@@ -8,7 +8,7 @@ trap mostra EXIT
 morreu(){ foto erro; adb logcat -d -b crash | tail -60; adb logcat -d | grep -iE "app.homedesk|FATAL|am_crash|has died|Force finishing|lowmemory|tombstone" | grep -vE "AndroidRuntime: (Using|Calling|Leaving)" | tail -40; exit 1; }
 adb install -r homedesk.apk || exit 1
 adb root; sleep 3; adb wait-for-device; adb shell settings put global hide_error_dialogs 1; sleep 30
-adb shell am start -W -n app.homedesk/.MainActivity; sleep 6; foto 1-entrada
+adb shell am start -n app.homedesk/.MainActivity; sleep 6; foto 1-entrada
 # o emulador esta na rede 10.0.2.x e o Moto simulado responde em 10.0.2.2: ele tem que achar sozinho
 python3 teste/toca.py --ver "Moto encontrado" || morreu
 adb shell input tap 540 1250; sleep 2 # o campo de senha nao aparece por nome no leitor de tela do teste
@@ -20,9 +20,9 @@ sleep 4; foto 4-tv; adb shell input keyevent 24; sleep 2; grep -a "KEY input key
 adb shell input keyevent 4; sleep 2; foto 5-voltou
 python3 teste/toca.py "Moto" || morreu
 sleep 2; adb shell input swipe 500 1500 500 300; adb shell input swipe 500 1500 500 200; sleep 1; foto 6-ajustes
-adb shell am force-stop app.homedesk; adb shell am start -W -n app.homedesk/.MainActivity; python3 teste/toca.py --ver "Tudo certo?" || morreu
+adb shell am force-stop app.homedesk; adb shell am start -n app.homedesk/.MainActivity; python3 teste/toca.py --ver "Tudo certo?" || morreu
 # agora o celular virtual e o proprio Moto: o servidor responde em 127.0.0.1
-adb shell pm clear app.homedesk; adb reverse tcp:8899 tcp:8899; adb shell am start -W -n app.homedesk/.MainActivity; python3 teste/toca.py --ver "Moto encontrado" || morreu
+adb shell pm clear app.homedesk; sleep 3; adb reverse tcp:8899 tcp:8899; adb shell am start -n app.homedesk/.MainActivity; python3 teste/toca.py --ver "Moto encontrado" || morreu
 adb shell input tap 540 1250; sleep 2; adb shell input text abc123; adb shell input keyevent 66; python3 teste/toca.py --ver "Tudo certo?" || morreu
 sleep 2; adb shell input swipe 500 1700 500 700; sleep 1; foto 7-sou-o-moto; python3 teste/toca.py "Virar painel" || morreu
 sleep 9; foto 8-painel
