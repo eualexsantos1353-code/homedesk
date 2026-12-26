@@ -2,6 +2,7 @@ package app.homedesk;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Insets;
@@ -17,6 +18,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -40,13 +42,14 @@ public class MainActivity extends Activity {
     private static final String BASE = "https://homedesk.app/";
     private WebView web; private View cadeado; private FrameLayout raiz;
     private final ExecutorService fila = Executors.newCachedThreadPool(), teclas = Executors.newSingleThreadExecutor();
-    private volatile boolean tvAcesa; private boolean travado, pedindo; private long saiu, ultTecla;
+    private volatile boolean tvAcesa, painel; private boolean travado, pedindo; private long saiu, ultTecla;
 
     @Override protected void onCreate(Bundle b) {
-        super.onCreate(b);
+        super.onCreate(b); painel = liga("painel", false) && Moto.logado(this); if (painel) preparaPainel();
         raiz = new FrameLayout(this); raiz.setBackgroundColor(getColor(R.color.fundo)); setContentView(raiz);
         if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
         raiz.setOnApplyWindowInsetsListener((v, i) -> {
+            if (painel) return Build.VERSION.SDK_INT >= 30 ? WindowInsets.CONSUMED : i.consumeSystemWindowInsets();
             if (Build.VERSION.SDK_INT >= 30) { Insets s = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()), t = i.getInsets(WindowInsets.Type.ime()); v.setPadding(s.left, s.top, s.right, Math.max(s.bottom, t.bottom)); return WindowInsets.CONSUMED; }
             v.setPadding(i.getSystemWindowInsetLeft(), i.getSystemWindowInsetTop(), i.getSystemWindowInsetRight(), i.getSystemWindowInsetBottom()); return i.consumeSystemWindowInsets(); });
         web = new WebView(this); web.setBackgroundColor(getColor(R.color.fundo)); web.setOverScrollMode(View.OVER_SCROLL_NEVER); web.setVerticalScrollBarEnabled(false);
@@ -55,9 +58,17 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) { return !r.getUrl().toString().startsWith(BASE); }
             @Override public WebResourceResponse shouldInterceptRequest(WebView w, WebResourceRequest r) { return serve(r.getUrl()); } });
-        raiz.addView(web, new FrameLayout.LayoutParams(-1, -1)); montaCadeado(); web.loadUrl(BASE);
-        travado = trancar(); cadeado.setVisibility(travado ? View.VISIBLE : View.GONE); Vigia.agenda(this);
+        raiz.addView(web, new FrameLayout.LayoutParams(-1, -1)); montaCadeado(); web.loadUrl(painel ? BASE + "painel" : BASE);
+        travado = !painel && trancar(); cadeado.setVisibility(travado ? View.VISIBLE : View.GONE); Vigia.agenda(this);
     }
+
+    /** Moto deitado na cabeceira: tela inteira, sempre acesa, por cima do bloqueio. */
+    @SuppressWarnings("deprecation") private void preparaPainel() {
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE); setShowWhenLocked(true); setTurnScreenOn(true); getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        WindowManager.LayoutParams p = getWindow().getAttributes(); p.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= 30 ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES; getWindow().setAttributes(p);
+    }
+    @SuppressWarnings("deprecation") private void escondeBarras() { getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION); }
+    @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f && painel) escondeBarras(); }
 
     /** So arquivos do proprio app e a imagem da TV. Nada mais carrega. */
     private WebResourceResponse serve(Uri u) {
@@ -65,6 +76,7 @@ public class MainActivity extends Activity {
         try {
             if ("/tela".equals(p)) { Moto.Resposta r = Moto.pede(this, "GET", "/api/tela", null, 20000); if (r.codigo == 200) return new WebResourceResponse("image/png", null, 200, "OK", Collections.singletonMap("Cache-Control", "no-store"), new ByteArrayInputStream(r.dados)); }
             else if ("/".equals(p)) return new WebResourceResponse("text/html", "utf-8", getAssets().open("tela.html"));
+            else if ("/painel".equals(p)) return new WebResourceResponse("text/html", "utf-8", getAssets().open("painel.html"));
             else if ("/app.js".equals(p)) return new WebResourceResponse("text/javascript", "utf-8", getAssets().open("app.js"));
             else if ("/onest.woff2".equals(p) || "/mono.woff2".equals(p)) return new WebResourceResponse("font/woff2", null, getAssets().open(p.substring(1)));
         } catch (IOException ignored) { }
@@ -76,7 +88,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void pede(int id, String metodo, String caminho, String corpo, int ms) {
             fila.execute(() -> { int c = 0; String t; try { Moto.Resposta r = Moto.pede(MainActivity.this, metodo, "/api/" + caminho, corpo, ms); c = r.codigo; t = r.texto(); if (caminho.equals("sair") || (c == 401 && !caminho.equals("entrar"))) Moto.sai(MainActivity.this); } catch (Exception e) { t = e instanceof Moto.Sumiu ? e.getMessage() : "O Moto não respondeu"; } js("HDvolta", id, c, t); }); }
         @JavascriptInterface public String info() {
-            try { JSONObject j = new JSONObject(); j.put("versao", versao()); j.put("logado", Moto.logado(MainActivity.this)); j.put("ip", Moto.prefs(MainActivity.this).getString("ip", "")); j.put("temDigital", temDigital()); j.put("digital", liga("digital", false)); j.put("volume", liga("volume", true)); j.put("avisos", liga("avisos", false)); return j.toString(); } catch (Exception e) { return "{}"; } }
+            try { JSONObject j = new JSONObject(); j.put("versao", versao()); j.put("logado", Moto.logado(MainActivity.this)); j.put("ip", Moto.prefs(MainActivity.this).getString("ip", "")); j.put("temDigital", temDigital()); j.put("digital", liga("digital", false)); j.put("volume", liga("volume", true)); j.put("avisos", liga("avisos", false)); j.put("sobrepor", android.provider.Settings.canDrawOverlays(MainActivity.this)); return j.toString(); } catch (Exception e) { return "{}"; } }
         @JavascriptInterface public void ajusta(String k, boolean v) { runOnUiThread(() -> {
             if (!k.equals("digital") && !k.equals("volume") && !k.equals("avisos")) return;
             if (k.equals("digital") && v) { pergunta(() -> { grava(k, true); js("HDinfo"); }, () -> js("HDinfo")); return; }
@@ -88,6 +100,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void instala() {
             if (!getPackageManager().canRequestPackageInstalls()) { js("HDbaixa", -2, "Permite o HomeDesk instalar e toca de novo"); runOnUiThread(() -> startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())))); return; }
             fila.execute(() -> { try { Atualiza.instala(MainActivity.this, p -> js("HDbaixa", p, "")); js("HDbaixa", 100, ""); } catch (Exception e) { js("HDbaixa", -1, e.getMessage() == null ? "Não consegui atualizar" : e.getMessage()); } }); }
+        @JavascriptInterface public void painel(boolean v) { runOnUiThread(() -> { if (v && !Moto.logado(MainActivity.this)) return; grava("painel", v); if (v != painel) recreate(); }); }
+        @JavascriptInterface public void sobrepor() { runOnUiThread(() -> startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())))); }
+        @JavascriptInterface public void brilho(double v) { runOnUiThread(() -> { if (!painel) return; WindowManager.LayoutParams p = getWindow().getAttributes(); float f = (float) Math.max(0, Math.min(1, v)); if (Math.abs(p.screenBrightness - f) > .004) { p.screenBrightness = f; getWindow().setAttributes(p); } }); }
+        @JavascriptInterface public void acorda(boolean v) { runOnUiThread(() -> { if (!painel) return; if (v) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }); }
+        @JavascriptInterface public void vira(boolean v) { runOnUiThread(() -> { int o = v ? ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE; if (painel && getRequestedOrientation() != o) setRequestedOrientation(o); }); }
         @JavascriptInterface public void vibra() { runOnUiThread(() -> web.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)); }
     }
     String versao() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; } }
@@ -97,12 +114,12 @@ public class MainActivity extends Activity {
 
     // ---------- volume do celular mexe na TV ----------
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
-        int k = e.getKeyCode(); if ((k != KeyEvent.KEYCODE_VOLUME_UP && k != KeyEvent.KEYCODE_VOLUME_DOWN) || travado || !tvAcesa || !Moto.logado(this) || !liga("volume", true)) return super.dispatchKeyEvent(e);
+        int k = e.getKeyCode(); if ((k != KeyEvent.KEYCODE_VOLUME_UP && k != KeyEvent.KEYCODE_VOLUME_DOWN) || travado || painel || !tvAcesa || !Moto.logado(this) || !liga("volume", true)) return super.dispatchKeyEvent(e);
         if (e.getAction() == KeyEvent.ACTION_DOWN && SystemClock.uptimeMillis() - ultTecla > 160) { ultTecla = SystemClock.uptimeMillis(); String t = k == KeyEvent.KEYCODE_VOLUME_UP ? "mais" : "menos";
             teclas.execute(() -> { try { Moto.acao(this, "{\"a\":\"tecla\",\"t\":\"" + t + "\"}", 8000); js("HDvolume"); } catch (IOException x) { js("HDaviso", x.getMessage()); } }); }
         return true;
     }
-    @SuppressWarnings("deprecation") @Override public void onBackPressed() { if (travado) { super.onBackPressed(); return; } web.evaluateJavascript("window.HDvoltar?HDvoltar():false", r -> { if (!"true".equals(r)) moveTaskToBack(true); }); }
+    @SuppressWarnings("deprecation") @Override public void onBackPressed() { if (painel) return; if (travado) { super.onBackPressed(); return; } web.evaluateJavascript("window.HDvoltar?HDvoltar():false", r -> { if (!"true".equals(r)) moveTaskToBack(true); }); }
 
     // ---------- digital ----------
     private boolean temDigital() { BiometricManager m = getSystemService(BiometricManager.class); if (m == null) return false; return (Build.VERSION.SDK_INT >= 30 ? m.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK | BiometricManager.Authenticators.DEVICE_CREDENTIAL) : m.canAuthenticate()) == BiometricManager.BIOMETRIC_SUCCESS; }
@@ -122,7 +139,8 @@ public class MainActivity extends Activity {
         cadeado = l; raiz.addView(l, new ViewGroup.LayoutParams(-1, -1));
     }
     private void abreCadeado() { pergunta(() -> { travado = false; cadeado.setVisibility(View.GONE); }, () -> { }); }
-    @Override protected void onStart() { super.onStart(); if (saiu > 0 && SystemClock.elapsedRealtime() - saiu > 60000 && trancar()) { travado = true; cadeado.setVisibility(View.VISIBLE); } if (travado) cadeado.post(this::abreCadeado); web.onResume(); }
+    @Override protected void onResume() { super.onResume(); if (!painel) js("HDinfo"); }
+    @Override protected void onStart() { super.onStart(); if (!painel && saiu > 0 && SystemClock.elapsedRealtime() - saiu > 60000 && trancar()) { travado = true; cadeado.setVisibility(View.VISIBLE); } if (travado) cadeado.post(this::abreCadeado); web.onResume(); }
     @Override protected void onStop() { super.onStop(); saiu = SystemClock.elapsedRealtime(); web.onPause(); }
     @Override protected void onDestroy() { super.onDestroy(); fila.shutdown(); teclas.shutdown(); web.destroy(); }
 }

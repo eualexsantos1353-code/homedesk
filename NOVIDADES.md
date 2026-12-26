@@ -1,4 +1,3 @@
-- Primeira versão do aplicativo
-- Acha o Moto sozinho no Wi-Fi
-- Controle, imagem da TV em tela cheia e volume pelos botões do celular
-- Widget, botão da TV na barra de atalhos, digital e avisos
+- Painel de cabeceira: o Moto deitado vira relógio com avisos, o que está na TV e o clima
+- Você marca o ponto preto pelo seu celular e o relógio desvia dele
+- Apaga sozinho à noite, e o toque fica travado para a tela quebrada não abrir nada

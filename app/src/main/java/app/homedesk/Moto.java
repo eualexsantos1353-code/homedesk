@@ -59,7 +59,7 @@ final class Moto {
     }
 
     private static Resposta cru(Context c, String ip, String metodo, String caminho, String corpo, String token, int ms) throws IOException {
-        Network n = wifi(c); URL u = new URL("http://" + ip + ":" + PORTA + caminho);
+        Network n = ip.startsWith("127.") ? null : wifi(c); URL u = new URL("http://" + ip + ":" + PORTA + caminho);
         HttpURLConnection h = (HttpURLConnection) (n != null ? n.openConnection(u) : u.openConnection());
         h.setConnectTimeout(3000); h.setReadTimeout(ms); h.setRequestMethod(metodo); h.setInstanceFollowRedirects(false); h.setUseCaches(false);
         h.setRequestProperty("x-homedesk", "1"); if (!token.isEmpty()) h.setRequestProperty("Cookie", "hd=" + token);
@@ -88,7 +88,8 @@ final class Moto {
     static synchronized String acha(Context c, boolean forca) throws Sumiu {
         Network w = wifi(c); String rede = w == null ? "sem" : w.toString(), ip = prefs(c).getString("ip", "");
         if (!forca && certo.equals(rede + ip) && !ip.isEmpty()) return ip;
-        if (w == null && !ip.startsWith("10.0.2.") && !ip.equals("127.0.0.1")) throw new Sumiu("Conecta no Wi-Fi de casa");
+        if ((ip.isEmpty() || ip.startsWith("127.")) && serve(c, "127.0.0.1")) { certo = rede + "127.0.0.1"; return "127.0.0.1"; } // este aparelho e o proprio Moto
+        if (w == null) throw new Sumiu("Conecta no Wi-Fi de casa");
         if (!ip.isEmpty() && serve(c, ip)) { certo = rede + ip; return ip; }
         if (!forca && System.currentTimeMillis() - procurou < 20000) throw new Sumiu("Não achei o Moto");
         String eu = meuIp(c); if (eu.isEmpty()) throw new Sumiu("Conecta no Wi-Fi de casa");
