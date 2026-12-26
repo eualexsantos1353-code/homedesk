@@ -1,4 +1,5 @@
-- Tela Assistindo completa com o Lumen: capa, episódio, tempo andando e a hora que acaba
-- Botão Próximo passa o episódio do Lumen
+- Montar novo: em tela cheia, o bloco fica onde você soltar e você puxa os cantos para o tamanho
+- Trocar dois blocos de lugar, encher o espaço livre e desfazer
+- O conteúdo de cada bloco se ajusta ao tamanho dele
+- Tela Assistindo completa com o Lumen: capa, episódio, tempo e a hora que acaba
 - Bloco Próximo episódio na Cabeceira
-- Procurar nova versão agora pergunta sempre na hora
