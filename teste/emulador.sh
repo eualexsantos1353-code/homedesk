@@ -7,7 +7,7 @@ for f in sorted(glob.glob('$F/*.png')):
 trap mostra EXIT
 morreu(){ foto erro; adb logcat -d -b crash | tail -60; adb logcat -d | grep -iE "app.homedesk|FATAL|am_crash|has died|Force finishing|lowmemory|tombstone" | grep -vE "AndroidRuntime: (Using|Calling|Leaving)" | tail -40; exit 1; }
 adb install -r homedesk.apk || exit 1
-adb root; sleep 3; adb wait-for-device; adb shell settings put global hide_error_dialogs 1; sleep 30
+adb root; sleep 3; adb wait-for-device; adb shell settings put global hide_error_dialogs 1; adb shell settings put secure immersive_mode_confirmations confirmed; sleep 30
 adb shell am start -n app.homedesk/.MainActivity; sleep 6; foto 1-entrada
 # o emulador esta na rede 10.0.2.x e o Moto simulado responde em 10.0.2.2: ele tem que achar sozinho
 python3 teste/toca.py --ver "Moto encontrado" || morreu
