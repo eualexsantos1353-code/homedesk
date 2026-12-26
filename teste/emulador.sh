@@ -1,12 +1,15 @@
 #!/bin/bash
 # instala o APK no emulador e usa de verdade, com um Moto e uma TV simulados
 set -x; F=fotos; mkdir -p $F; foto(){ adb exec-out screencap -p > $F/$1.png; }
+mostra(){ set +x; pip install -q pillow; python3 -c "import glob,base64,io;from PIL import Image
+for f in sorted(glob.glob('$F/*.png')):
+  i=Image.open(f).convert('RGB');i.thumbnail((360,800));o=io.BytesIO();i.save(o,'JPEG',quality=60);print('FOTO',f,base64.b64encode(o.getvalue()).decode())"; }
+trap mostra EXIT
 morreu(){ foto erro; adb logcat -d | grep -E "AndroidRuntime|chromium|homedesk" | tail -60; exit 1; }
 adb install -r homedesk.apk || exit 1
-adb root; sleep 3; adb wait-for-device
+adb root; sleep 3; adb wait-for-device; adb shell settings put global hide_error_dialogs 1; sleep 30
 adb shell am start -W -n app.homedesk/.MainActivity; sleep 6; foto 1-entrada
-python3 teste/toca.py "Digitar o IP" || morreu
-sleep 1; python3 teste/toca.py "IP do Moto"; adb shell input text 10.0.2.2; sleep 1; python3 teste/toca.py "Usar esse" || morreu
+# o emulador esta na rede 10.0.2.x e o Moto simulado responde em 10.0.2.2: ele tem que achar sozinho
 python3 teste/toca.py --ver "Moto encontrado" || morreu
 python3 teste/toca.py "Senha" || morreu
 adb shell input text abc123; sleep 1; foto 2-senha; adb shell input keyevent 66
