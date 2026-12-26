@@ -11,7 +11,7 @@ adb root; sleep 3; adb wait-for-device; adb shell settings put global hide_error
 adb shell am start -W -n app.homedesk/.MainActivity; sleep 6; foto 1-entrada
 # o emulador esta na rede 10.0.2.x e o Moto simulado responde em 10.0.2.2: ele tem que achar sozinho
 python3 teste/toca.py --ver "Moto encontrado" || morreu
-python3 teste/toca.py "Senha" || morreu
+adb shell input tap 540 1250; sleep 2 # o campo de senha nao aparece por nome no leitor de tela do teste
 adb shell input text abc123; sleep 1; foto 2-senha; adb shell input keyevent 66
 python3 teste/toca.py --ver "Tudo certo?" || morreu
 sleep 5; foto 3-casa
