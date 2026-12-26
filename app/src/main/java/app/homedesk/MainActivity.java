@@ -78,6 +78,7 @@ public class MainActivity extends Activity {
         String p = u.toString().startsWith(BASE) ? u.getPath() : null;
         try {
             if ("/tela".equals(p)) { Moto.Resposta r = Moto.pede(this, "GET", "/api/tela", null, 20000); if (r.codigo == 200) return new WebResourceResponse("image/png", null, 200, "OK", Collections.singletonMap("Cache-Control", "no-store"), new ByteArrayInputStream(r.dados)); }
+            else if ("/mototela".equals(p)) { Moto.Resposta r = Moto.pede(this, "GET", "/api/mototela", null, 60000); if (r.codigo == 200) return new WebResourceResponse("image/png", null, 200, "OK", Collections.singletonMap("Cache-Control", "no-store"), new ByteArrayInputStream(r.dados)); }
             else if ("/".equals(p)) return new WebResourceResponse("text/html", "utf-8", getAssets().open("tela.html"));
             else if ("/painel".equals(p)) return new WebResourceResponse("text/html", "utf-8", getAssets().open("painel.html"));
             else if ("/app.js".equals(p)) return new WebResourceResponse("text/javascript", "utf-8", getAssets().open("app.js"));
@@ -91,7 +92,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void pede(int id, String metodo, String caminho, String corpo, int ms) {
             fila.execute(() -> { int c = 0; String t; try { Moto.Resposta r = Moto.pede(MainActivity.this, metodo, "/api/" + caminho, corpo, ms); c = r.codigo; t = r.texto(); if (caminho.equals("sair") || (c == 401 && !caminho.equals("entrar"))) Moto.sai(MainActivity.this); } catch (Exception e) { t = e instanceof Moto.Sumiu ? e.getMessage() : "O Moto não respondeu"; } js("HDvolta", id, c, t); }); }
         @JavascriptInterface public String info() {
-            try { JSONObject j = new JSONObject(); j.put("versao", versao()); j.put("logado", Moto.logado(MainActivity.this)); j.put("ip", Moto.prefs(MainActivity.this).getString("ip", "")); j.put("temDigital", temDigital()); j.put("digital", liga("digital", false)); j.put("volume", liga("volume", true)); j.put("avisos", liga("avisos", false)); j.put("sobrepor", android.provider.Settings.canDrawOverlays(MainActivity.this)); return j.toString(); } catch (Exception e) { return "{}"; } }
+            try { JSONObject j = new JSONObject(); j.put("versao", versao()); j.put("logado", Moto.logado(MainActivity.this)); j.put("ip", Moto.prefs(MainActivity.this).getString("ip", "")); j.put("temDigital", temDigital()); j.put("temIr", Ir.tem(MainActivity.this)); j.put("irSinal", Ir.sinal(MainActivity.this)); j.put("digital", liga("digital", false)); j.put("volume", liga("volume", true)); j.put("avisos", liga("avisos", false)); j.put("sobrepor", android.provider.Settings.canDrawOverlays(MainActivity.this)); return j.toString(); } catch (Exception e) { return "{}"; } }
         @JavascriptInterface public void ajusta(String k, boolean v) { runOnUiThread(() -> {
             if (!k.equals("digital") && !k.equals("volume") && !k.equals("avisos")) return;
             if (k.equals("digital") && v) { pergunta(() -> { grava(k, true); js("HDinfo"); }, () -> js("HDinfo")); return; }
@@ -108,6 +109,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void brilho(double v) { runOnUiThread(() -> { if (!painel) return; WindowManager.LayoutParams p = getWindow().getAttributes(); float f = (float) Math.max(0, Math.min(1, v)); if (Math.abs(p.screenBrightness - f) > .004) { p.screenBrightness = f; getWindow().setAttributes(p); } }); }
         @JavascriptInterface public void acorda(boolean v) { runOnUiThread(() -> { if (!painel) return; if (v) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }); }
         @JavascriptInterface public void vira(boolean v) { runOnUiThread(() -> { int o = v ? ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE; if (painel && getRequestedOrientation() != o) setRequestedOrientation(o); }); }
+        @JavascriptInterface public void ir(String q) { teclas.execute(() -> { if (!Ir.manda(MainActivity.this, q)) js("HDaviso", "O infravermelho do celular não respondeu"); }); }
+        @JavascriptInterface public void irGuarda(String q) { Moto.prefs(MainActivity.this).edit().putString("ir", q.equals("inicio") || q.equals("liga") ? q : "").apply(); js("HDinfo"); }
+        /** No Moto: religa a Depuracao por Wi-Fi depois de reiniciar. So funciona se ele ja preparou a tela. */
+        @JavascriptInterface public void depura() { if (!painel || checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) != PackageManager.PERMISSION_GRANTED) return; try { if (android.provider.Settings.Global.getInt(getContentResolver(), "adb_wifi_enabled", 0) != 1) android.provider.Settings.Global.putInt(getContentResolver(), "adb_wifi_enabled", 1); } catch (RuntimeException ignored) { } }
         @JavascriptInterface public void vibra() { runOnUiThread(() -> web.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)); }
     }
     String versao() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; } }

@@ -15,9 +15,9 @@ public class Widget extends AppWidgetProvider {
 
     @Override public void onReceive(Context c, Intent i) {
         String a = i.getAction(); if (a == null || !a.startsWith("app.homedesk.")) { super.onReceive(c, i); return; }
-        String corpo = a.endsWith("TIMER") ? "{\"a\":\"timer\",\"min\":30}" : a.endsWith("NOITE") ? "{\"a\":\"boanoite\"}" : "{\"a\":\"energia\",\"liga\":\"troca\"}";
+        String corpo = a.endsWith("TIMER") ? "{\"a\":\"timer\",\"min\":30}" : a.endsWith("NOITE") ? "{\"a\":\"boanoite\"}" : "{\"a\":\"energia\",\"liga\":\"troca\"" + (Ir.tem(c) && !Ir.sinal(c).isEmpty() ? ",\"ir\":true}" : "}");
         PendingResult p = goAsync(); mostra(c, null, "Um instante...");
-        new Thread(() -> { try { JSONObject j = Moto.acao(c, corpo, 20000); if (j.has("acesa")) guarda(c, j.optBoolean("acesa")); else if (a.endsWith("NOITE")) guarda(c, false); mostra(c, null, j.optString("msg", "Feito")); } catch (Exception e) { mostra(c, null, e.getMessage() == null ? "Não deu certo" : e.getMessage()); } finally { p.finish(); } }).start();
+        new Thread(() -> { try { JSONObject j = Moto.acao(c, corpo, 20000); if (j.optBoolean("ir")) { boolean ok = Ir.manda(c, Ir.sinal(c)); mostra(c, null, ok ? "Sinal enviado, aponta pra TV" : "O infravermelho falhou"); return; } if (j.has("acesa")) guarda(c, j.optBoolean("acesa")); else if (a.endsWith("NOITE")) guarda(c, false); mostra(c, null, j.optString("msg", "Feito")); } catch (Exception e) { mostra(c, null, e.getMessage() == null ? "Não deu certo" : e.getMessage()); } finally { p.finish(); } }).start();
     }
     static void guarda(Context c, boolean acesa) { Moto.prefs(c).edit().putBoolean("acesa", acesa).apply(); }
 

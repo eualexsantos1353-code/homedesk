@@ -1,6 +1,8 @@
 #!/bin/bash
 echo "$*" >> /tmp/hd/adb.log
 [ "$1" = connect ] && { echo connected; exit; }
+[ "$1" = disconnect ] && exit
+[ "$1" = pair ] && { [ "$3" = 123456 ] && echo "Successfully paired to $2 [guid=x]" || echo "Failed: Wrong password or connection was dropped."; exit; }
 shift 2
 case "$1" in get-state) echo device;; exec-out) cat /tmp/hd/t.png;; install) sleep 1; [ -f /tmp/hd/nega ] && { echo "Failure [INSTALL_FAILED_VERSION_DOWNGRADE]"; exit 1; }; echo Success; ls /tmp/hd/v 2>/dev/null >/dev/null; [ -f /tmp/hd/prox ] && mv /tmp/hd/prox /tmp/hd/ver;;
  shell) shift; if [ $# = 0 ]; then while read -r l; do echo "KEY $l" >> /tmp/hd/adb.log; done; exit; fi

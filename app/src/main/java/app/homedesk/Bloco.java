@@ -12,6 +12,6 @@ public class Bloco extends TileService {
         new Thread(() -> { try { Moto.Resposta r = Moto.pede(this, "GET", "/api/avisos", null, 12000); if (r.codigo == 200) { boolean a = r.json().optBoolean("acesa"); Widget.guarda(this, a); getMainExecutor().execute(() -> pinta(a, a ? "Ligada" : "Desligada")); } } catch (Exception ignored) { } }).start(); }
     @Override public void onClick() { if (isLocked()) { unlockAndRun(this::troca); } else troca(); }
     private void troca() { pinta(Moto.prefs(this).getBoolean("acesa", false), "Um instante...");
-        new Thread(() -> { String s; boolean a = Moto.prefs(this).getBoolean("acesa", false); try { JSONObject j = Moto.acao(this, "{\"a\":\"energia\",\"liga\":\"troca\"}", 25000); a = j.optBoolean("acesa"); Widget.guarda(this, a); s = a ? "Ligada" : "Desligada"; } catch (Exception e) { s = "Não respondeu"; }
+        new Thread(() -> { String s; boolean a = Moto.prefs(this).getBoolean("acesa", false); try { JSONObject j = Moto.acao(this, "{\"a\":\"energia\",\"liga\":\"troca\"" + (Ir.tem(this) && !Ir.sinal(this).isEmpty() ? ",\"ir\":true}" : "}"), 25000); if (j.optBoolean("ir")) { s = Ir.manda(this, Ir.sinal(this)) ? "Sinal enviado" : "Falhou"; } else { a = j.optBoolean("acesa"); Widget.guarda(this, a); s = a ? "Ligada" : "Desligada"; } } catch (Exception e) { s = "Não respondeu"; }
             boolean f = a; String g = s; getMainExecutor().execute(() -> pinta(f, g)); }).start(); }
 }

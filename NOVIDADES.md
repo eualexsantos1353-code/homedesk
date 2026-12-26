@@ -1,3 +1,3 @@
-- Painel de cabeceira: o Moto deitado vira relógio com avisos, o que está na TV e o clima
-- Você marca o ponto preto pelo seu celular e o relógio desvia dele
-- Apaga sozinho à noite, e o toque fica travado para a tela quebrada não abrir nada
+- Tela do Moto dentro do HomeDesk: ver, tocar, arrastar e escrever nele
+- Liga a TV pelo infravermelho do celular quando ela sai do Wi-Fi
+- O Moto chama a TV a cada minuto e mostra quando ela saiu ou entrou na rede
