@@ -92,12 +92,14 @@ final class Moto {
         if (!ip.isEmpty() && serve(c, ip)) { certo = rede + ip; return ip; }
         if (!forca && System.currentTimeMillis() - procurou < 20000) throw new Sumiu("Não achei o Moto");
         String eu = meuIp(c); if (eu.isEmpty()) throw new Sumiu("Conecta no Wi-Fi de casa");
-        String base = eu.substring(0, eu.lastIndexOf('.') + 1); List<String> abertos = Collections.synchronizedList(new ArrayList<>());
-        ExecutorService ex = Executors.newFixedThreadPool(48);
-        for (int i = 1; i < 255; i++) { String a = base + i; if (a.equals(eu)) continue; ex.execute(() -> { try (Socket s = new Socket()) { if (w != null) w.bindSocket(s); s.connect(new InetSocketAddress(a, PORTA), 900); abertos.add(a); } catch (IOException ignored) { } }); }
-        ex.shutdown(); try { ex.awaitTermination(12, TimeUnit.SECONDS); } catch (InterruptedException ignored) { }
-        ex.shutdownNow(); procurou = System.currentTimeMillis();
-        for (String a : new ArrayList<>(abertos)) if (serve(c, a)) { certo = rede + a; return a; }
+        String base = eu.substring(0, eu.lastIndexOf('.') + 1);
+        for (int espera : new int[]{900, 2500}) { // rede lenta: a segunda volta tem mais paciencia
+            List<String> abertos = Collections.synchronizedList(new ArrayList<>()); ExecutorService ex = Executors.newFixedThreadPool(48);
+            for (int i = 1; i < 255; i++) { String a = base + i; if (a.equals(eu)) continue; ex.execute(() -> { try (Socket s = new Socket()) { if (w != null) w.bindSocket(s); s.connect(new InetSocketAddress(a, PORTA), espera); abertos.add(a); } catch (IOException ignored) { } }); }
+            ex.shutdown(); try { ex.awaitTermination(20, TimeUnit.SECONDS); } catch (InterruptedException ignored) { }
+            ex.shutdownNow(); for (String a : new ArrayList<>(abertos)) if (serve(c, a)) { certo = rede + a; return a; }
+        }
+        procurou = System.currentTimeMillis();
         throw new Sumiu("Não achei o Moto no Wi-Fi");
     }
     static synchronized boolean usa(Context c, String ip) { if (serve(c, ip)) { certo = ""; return true; } return false; }

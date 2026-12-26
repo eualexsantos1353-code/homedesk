@@ -9,6 +9,7 @@ for i in range(12):
         m = re.search(r'text="Wait"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
         if m: a, b, c, e = map(int, m.groups()); sh('shell', 'input', 'tap', str((a + c) // 2), str((b + e) // 2))
         time.sleep(3); continue
+    if x and 'package="app.homedesk"' not in x: sh('shell', 'am', 'start', '-n', 'app.homedesk/.MainActivity'); time.sleep(3); continue # o emulador voltou para o inicio sozinho
     for n in re.findall(r'<node [^>]*>', x):
         t = [campo(n, c) for c in ('text', 'content-desc', 'hint')]
         if alvo in t or (ver and any(alvo in y for y in t)):
