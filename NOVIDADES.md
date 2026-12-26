@@ -1,5 +1,4 @@
-- Painel novo com blocos que você monta pelo celular: arrastar, mudar tamanho e tirar
-- Gol animado na tela inteira, com placar ao vivo do Corinthians, Barcelona e Liverpool
-- Tela Assistindo, com o que está na TV e os botões do vídeo
-- As páginas trocam sozinhas conforme a TV, o jogo e o horário
-- Abrir o painel do Moto pelo seu celular
+- Tela Assistindo completa com o Lumen: capa, episódio, tempo andando e a hora que acaba
+- Botão Próximo passa o episódio do Lumen
+- Bloco Próximo episódio na Cabeceira
+- Procurar nova versão agora pergunta sempre na hora
