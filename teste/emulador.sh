@@ -5,7 +5,7 @@ mostra(){ set +x; pip install -q pillow; python3 -c "import glob,base64,io;from 
 for f in sorted(glob.glob('$F/*.png')):
   i=Image.open(f).convert('RGB');i.thumbnail((360,800));o=io.BytesIO();i.save(o,'JPEG',quality=60);print('FOTO',f,base64.b64encode(o.getvalue()).decode())"; }
 trap mostra EXIT
-morreu(){ foto erro; adb logcat -d | grep -E "AndroidRuntime|chromium|homedesk" | tail -60; exit 1; }
+morreu(){ foto erro; adb logcat -d -b crash | tail -60; adb logcat -d | grep -iE "app.homedesk|FATAL|am_crash|has died|Force finishing|lowmemory|tombstone" | grep -vE "AndroidRuntime: (Using|Calling|Leaving)" | tail -40; exit 1; }
 adb install -r homedesk.apk || exit 1
 adb root; sleep 3; adb wait-for-device; adb shell settings put global hide_error_dialogs 1; sleep 30
 adb shell am start -W -n app.homedesk/.MainActivity; sleep 6; foto 1-entrada
