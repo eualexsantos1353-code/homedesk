@@ -1,0 +1,4 @@
+- Primeira versão do aplicativo
+- Acha o Moto sozinho no Wi-Fi
+- Controle, imagem da TV em tela cheia e volume pelos botões do celular
+- Widget, botão da TV na barra de atalhos, digital e avisos

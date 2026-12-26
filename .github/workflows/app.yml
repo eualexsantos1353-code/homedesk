@@ -1,0 +1,64 @@
+name: Gerar o HomeDesk
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+env: { HD_VER: "1.0.${{ github.run_number }}" }
+jobs:
+  compila:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs: { assinado: "${{ steps.chave.outputs.assinado }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" >/dev/null || true
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.11.1" }
+      - name: Chave de assinatura (segredo HD_CHAVE)
+        id: chave
+        env: { HD_CHAVE: "${{ secrets.HD_CHAVE }}" }
+        run: |
+          if [ -z "$HD_CHAVE" ]; then echo "::warning::Sem o segredo HD_CHAVE: so compila e testa"; echo "assinado=nao" >> "$GITHUB_OUTPUT"; exit 0; fi
+          C=$(printf %s "$HD_CHAVE" | tr -d '[:space:]'); S=${C%%.*}; echo "::add-mask::$S"
+          printf %s "${C#*.}" | base64 -d > "$RUNNER_TEMP/k.p12"; keytool -list -keystore "$RUNNER_TEMP/k.p12" -storepass "$S" >/dev/null || { echo "::error::O segredo HD_CHAVE foi colado incompleto"; exit 1; }
+          echo "HD_CHAVE_ARQ=$RUNNER_TEMP/k.p12" >> "$GITHUB_ENV"; echo "HD_CHAVE_SENHA=$S" >> "$GITHUB_ENV"; echo "assinado=sim" >> "$GITHUB_OUTPUT"
+      - run: HD_CODE=$((10000 + ${{ github.run_number }})) gradle assembleRelease --console=plain && cp app/build/outputs/apk/release/app-release.apk homedesk.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: homedesk.apk }
+  testa:
+    needs: compila
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
+      - name: Moto e TV simulados
+        run: |
+          mkdir -p /tmp/hd/bin /tmp/hd/casa/.ponte-lumen /tmp/hd/casa/homedesk; cp teste/adb-falso /tmp/hd/bin/adb; chmod +x /tmp/hd/bin/adb
+          printf '#!/bin/bash\necho '"'"'{"percentage":64,"temperature":33.2,"status":"CHARGING"}'"'"'\n' > /tmp/hd/bin/termux-battery-status; chmod +x /tmp/hd/bin/termux-battery-status
+          echo Awake > /tmp/hd/ac; echo 2.148.0 > /tmp/hd/ver; printf 'TV_IP=127.0.0.1\n' > /tmp/hd/casa/.ponte-lumen/conf
+          python3 -c "import struct,zlib;w,h=960,540;c=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d));r=b''.join(b'\0'+bytes([(x*200//w,y*160//h,140)[k] for x in range(w) for k in range(3)]) for y in range(h));open('/tmp/hd/t.png','wb').write(b'\x89PNG\r\n\x1a\n'+c(b'IHDR',struct.pack('>IIBBBBB',w,h,8,2,0,0,0))+c(b'IDAT',zlib.compress(r))+c(b'IEND',b''))"
+          for f in servidor.js app.js tela.html manifest.json icone.png; do curl -fsSL -o /tmp/hd/casa/homedesk/$f https://raw.githubusercontent.com/eualexsantos1353-code/androidtv/main/homedesk/$f; done
+          export HOME=/tmp/hd/casa PATH=/tmp/hd/bin:$PATH; mkdir -p $HOME/.homedesk
+          node -e 'const c=require("crypto"),s="aa";require("fs").writeFileSync(process.env.HOME+"/.homedesk/conf.json",JSON.stringify({dono:s+":"+c.scryptSync("abc123",s,32).toString("hex"),tv:"",sessoes:{},macs:[]}))'
+          nohup python3 teste/tv.py >/dev/null 2>&1 &
+          nohup node $HOME/homedesk/servidor.js > /tmp/hd/servidor.log 2>&1 &
+          sleep 2; curl -fs http://127.0.0.1:8899/api/oi
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: bash teste/emulador.sh }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: fotos, path: fotos }
+  publica:
+    needs: [compila, testa]
+    if: needs.compila.outputs.assinado == 'sim'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: mv homedesk.apk "HomeDesk-$HD_VER.apk" && gh release create "v$HD_VER" "HomeDesk-$HD_VER.apk" --target "$GITHUB_SHA" --title "HomeDesk $HD_VER" --notes-file NOVIDADES.md

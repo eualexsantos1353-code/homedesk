@@ -1,0 +1,7 @@
+#!/bin/bash
+echo "$*" >> /tmp/hd/adb.log
+[ "$1" = connect ] && { echo connected; exit; }
+shift 2
+case "$1" in get-state) echo device;; exec-out) cat /tmp/hd/t.png;; install) sleep 1; [ -f /tmp/hd/nega ] && { echo "Failure [INSTALL_FAILED_VERSION_DOWNGRADE]"; exit 1; }; echo Success; ls /tmp/hd/v 2>/dev/null >/dev/null; [ -f /tmp/hd/prox ] && mv /tmp/hd/prox /tmp/hd/ver;;
+ shell) shift; if [ $# = 0 ]; then while read -r l; do echo "KEY $l" >> /tmp/hd/adb.log; done; exit; fi
+ case "$*" in *mWakefulness*@@hd*) printf '  mWakefulness=%s\n@@hd@@\n    topResumedActivity=ActivityRecord{ab u0 app.stremioorigin.tv/.MainActivity t5}\n@@hd@@\n[V] volume is 18 in range [0..100]\n@@hd@@\n    versionName=%s\n@@hd@@\n      package=com.google.android.youtube.tv\n      state=PlaybackState {state=2, position=1}\n      metadata: size=5, description=Um video, Canal, null\n@@hd@@\n    link/ether aa:bb:cc:dd:ee:ff brd ff\n' "$(cat /tmp/hd/ac)" "$(cat /tmp/hd/ver)";; *mWakefulness*) echo "mWakefulness=$(cat /tmp/hd/ac)"; echo "topResumedActivity=x app.stremioorigin.tv/.M";; *223*) echo Asleep >/tmp/hd/ac;; *224*) echo Awake >/tmp/hd/ac;; *query-act*) printf 'priority=0\n  app.stremioorigin.tv/.MainActivity\n  com.netflix.ninja/.M\n  com.tcl.foo.bar/.X\n';; *"pm path"*) echo package:/x;; esac;; esac

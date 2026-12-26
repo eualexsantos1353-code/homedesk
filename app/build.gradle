@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'app.homedesk'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'app.homedesk'
+        minSdk 29
+        targetSdk 35
+        versionCode((System.getenv('HD_CODE') ?: '1') as Integer)
+        versionName(System.getenv('HD_VER') ?: '1.0.0')
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    // A chave vem do segredo HD_CHAVE do GitHub, nunca do repositorio. Sem ela, sai so uma versao de teste.
+    def chave = System.getenv('HD_CHAVE_ARQ')
+    if (chave) signingConfigs { fixa { storeFile file(chave); storePassword System.getenv('HD_CHAVE_SENHA'); keyAlias 'homedesk'; keyPassword System.getenv('HD_CHAVE_SENHA') } }
+    buildTypes { release { minifyEnabled false; signingConfig(chave ? signingConfigs.fixa : signingConfigs.debug) } }
+    lint { checkReleaseBuilds false }
+}
