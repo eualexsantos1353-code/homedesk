@@ -27,14 +27,16 @@ final class Atualiza {
 
     static long numero(String v) { long n = 0; for (String x : v.split("\\.")) n = n * 10000 + Long.parseLong(x); return n; }
     /** {versao, notas, url, sha} ou {} */
-    static synchronized String procura(Context c) {
-        if (achada != null && System.currentTimeMillis() - quando < 30 * 60000) return achada.toString(); JSONObject o = new JSONObject();
-        try { HttpURLConnection h = (HttpURLConnection) new URL("https://api.github.com/repos/" + REPO + "/releases/latest").openConnection(); h.setConnectTimeout(10000); h.setReadTimeout(15000); h.setRequestProperty("User-Agent", "HomeDesk"); if (h.getResponseCode() != 200) return "{}";
+    static String procura(Context c) { return procura(c, false); }
+    /** forca: ele tocou no botao ou abriu o app, entao pergunta de novo ao GitHub. Falhou: {erro}. */
+    static synchronized String procura(Context c, boolean forca) {
+        if (!forca && achada != null && System.currentTimeMillis() - quando < 30 * 60000) return achada.toString(); JSONObject o = new JSONObject();
+        try { HttpURLConnection h = (HttpURLConnection) new URL("https://api.github.com/repos/" + REPO + "/releases/latest").openConnection(); h.setConnectTimeout(10000); h.setReadTimeout(15000); h.setRequestProperty("User-Agent", "HomeDesk"); if (h.getResponseCode() != 200) return "{\"erro\":true}";
             ByteArrayOutputStream b = new ByteArrayOutputStream(); byte[] t = new byte[8192]; int k; try (InputStream i = h.getInputStream()) { while ((k = i.read(t)) > 0) b.write(t, 0, k); }
             JSONObject j = new JSONObject(b.toString("UTF-8")); String v = j.optString("tag_name").replaceFirst("^v", ""); JSONArray a = j.optJSONArray("assets"); String eu = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName;
             if (v.matches("\\d+\\.\\d+\\.\\d+") && a != null && numero(v) > numero(eu)) for (int i = 0; i < a.length(); i++) { JSONObject x = a.getJSONObject(i); String u = x.optString("browser_download_url"), d = x.optString("digest"); if (u.startsWith("https://github.com/" + REPO + "/releases/download/") && u.endsWith(".apk") && d.matches("sha256:[0-9a-f]{64}")) { o.put("versao", v).put("notas", j.optString("body")).put("url", u).put("sha", d.substring(7)); break; } }
             achada = o; quando = System.currentTimeMillis();
-        } catch (Exception e) { return "{}"; }
+        } catch (Exception e) { return "{\"erro\":true}"; }
         return o.toString();
     }
     static void instala(Context c, Passo p) throws Exception {

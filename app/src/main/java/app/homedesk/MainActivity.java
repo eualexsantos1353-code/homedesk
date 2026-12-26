@@ -103,7 +103,7 @@ public class MainActivity extends Activity {
             grava(k, v); if (k.equals("avisos")) Vigia.agenda(MainActivity.this); js("HDinfo"); }); }
         @JavascriptInterface public void tv(boolean acesa) { tvAcesa = acesa; }
         @JavascriptInterface public void procura(String ip) { fila.execute(() -> { boolean ok = false; String m = ""; try { if (ip.matches("\\d{1,3}(\\.\\d{1,3}){3}")) { ok = Moto.usa(MainActivity.this, ip); m = "Não é o HomeDesk nesse endereço"; } else { Moto.acha(MainActivity.this, true); ok = true; } } catch (IOException e) { m = e.getMessage(); } js("HDachou", ok, m); }); }
-        @JavascriptInterface public void novidade() { fila.execute(() -> js("HDnova", String.valueOf(Atualiza.procura(MainActivity.this)))); }
+        @JavascriptInterface public void novidade() { fila.execute(() -> js("HDnova", String.valueOf(Atualiza.procura(MainActivity.this, true)))); }
         @JavascriptInterface public void instala() {
             if (!getPackageManager().canRequestPackageInstalls()) { js("HDbaixa", -2, "Permite o HomeDesk instalar e toca de novo"); runOnUiThread(() -> startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())))); return; }
             fila.execute(() -> { try { Atualiza.instala(MainActivity.this, p -> js("HDbaixa", p, "")); js("HDbaixa", 100, ""); } catch (Exception e) { js("HDbaixa", -1, e.getMessage() == null ? "Não consegui atualizar" : e.getMessage()); } }); }
