@@ -1,6 +1,7 @@
-- O jeito de cada animação nasce do que o Moto sente e do que aconteceu na casa, sem sorteio
-- O fim de uma atividade muda como ele está para a próxima
-- Sai para buscar as coisas, faz e leva de volta. Procura lugar para dormir e só dorme cansado
-- Sabe se a TV está passeando, tocando ou pausada, e reage à série, filme, vídeo, música ou podcast
-- Vibe no painel mostra o nome e o canal do que está tocando
-- Andar corrigido e relógio um pouco menor
+- O corpo do Moto vive sozinho o tempo todo, mesmo sem a IA e sem internet
+- Seis jeitos de andar, um para cada humor
+- Novos jeitos de tocar violão, ler, jogar, ouvir música e desenhar
+- Às vezes ele busca a coisa, às vezes já está com ela, larga no chão ou desiste
+- Quando a TV liga ele vem andando, com o que estiver na mão
+- Se abana no calor, arruma os números e tem um lugar favorito
+- O servidor do Moto se atualiza junto com o aplicativo
