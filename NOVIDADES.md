@@ -1,4 +1,4 @@
-- Aba Baixados: episódios e filmes que o Lumen da TV mandou guardar no Moto
-- Pausar, só de madrugada, apagar depois de ver, limite de tamanho e manter os próximos episódios
-- Bloco Baixados no painel
-- Aviso quando o app do Moto está em outra versão
+- Telas novas no painel do Moto: relógio com o céu dentro dos números, o que está na TV, dia de jogo e noite
+- Alarme na cabeceira: a tela clareia aos poucos, soneca e som que começa baixinho
+- Botões do Moto: volume troca de tela e o de ligar pausa a TV
+- Vários jogos no mesmo dia numa aba só

@@ -30,7 +30,19 @@ K=$(mktemp); q(){ curl -s -b $K -c $K -H 'x-homedesk: 1' -H 'content-type: appli
 q entrar '{"senha":"abc123"}'; q acao '{"a":"painel","muda":{"noite":false,"ponto":{"x":0.3,"y":0.5,"r":0.08}}}'; sleep 7; foto 9-ponto
 q acao '{"a":"testalance","tipo":"gol"}'; sleep 7; foto 10-gol; echo "KEY PLACAR $(curl -s -b $K -H 'x-homedesk: 1' http://127.0.0.1:8899/api/painel | jq -c .jogo) $(curl -s -o /dev/null -w '%{http_code} %{size_download}' -b $K -H 'x-homedesk: 1' 'http://127.0.0.1:8899/api/escudo?874')"; sleep 6
 curl -s -b $K -H 'x-homedesk: 1' http://127.0.0.1:8899/api/estado | grep -q '"ligado":true' || morreu
+# botoes do Moto: volume troca de tela, o de ligar pausa a TV e a tela volta sozinha
+sleep 4; adb shell input keyevent 24; sleep 2; foto 10b-volume; adb shell input keyevent 25; sleep 1; N0=$(grep -ac "keyevent 85" /tmp/hd/adb.log); adb shell input keyevent 26; sleep 4
+adb shell dumpsys power | grep -m1 "mWakefulness=" | sed 's/^/KEY /'; adb shell dumpsys power | grep -q "mWakefulness=Awake" || { echo 'KEY a tela nao voltou'; morreu; }; echo "KEY pausas $(( $(grep -ac "keyevent 85" /tmp/hd/adb.log) - N0 ))"; foto 10c-ligar
+# alarme de verdade, daqui a uns 2 minutos, com a TV desligada
+echo Asleep > /tmp/hd/ac; HA=$(date -u -d '+130 seconds' +%H:%M); q acao "{\"a\":\"alarme\",\"op\":\"salva\",\"fuso\":0,\"al\":{\"h\":\"$HA\",\"dias\":[],\"son\":5,\"som\":\"amanhecer\"}}" | cut -c1-300; sleep 7
+echo "KEY alarme $HA $(curl -s -b $K -H 'x-homedesk: 1' http://127.0.0.1:8899/api/estado | jq -c .alarmes)"; adb shell dumpsys alarm | grep -iA3 "alarm clock" | head -8 | sed 's/^/KEY /'
+toca(){ adb shell dumpsys activity services app.homedesk | grep -q "isForeground=true"; }
+for i in $(seq 1 45); do toca && break; sleep 4; done; toca && echo "KEY tocou em $((i*4)) s" || { echo 'KEY o alarme nao tocou'; morreu; }; sleep 4; foto 12-alarme; adb shell dumpsys audio | grep -m2 -i "USAGE_ALARM" | cut -c1-200 | sed 's/^/KEY /'
+adb shell input keyevent 24; sleep 3; toca && { echo 'KEY a soneca nao parou'; morreu; }; adb shell dumpsys alarm | grep -iA2 "alarm clock" | head -4 | sed 's/^/KEY soneca /'
+q acao '{"a":"alarme","op":"testa"}'; sleep 8; toca || { echo 'KEY o teste nao tocou'; morreu; }; adb shell input keyevent 26; sleep 4; toca && { echo 'KEY o botao de ligar nao parou'; morreu; }; adb shell dumpsys power | grep -q "mWakefulness=Awake" || morreu; echo 'KEY alarme ok'; foto 13-depois; echo Awake > /tmp/hd/ac
+# com o painel fechado, o app busca o alarme quando o servidor avisa
 sleep 25; q acao '{"a":"fechapainel"}'; sleep 8; python3 teste/toca.py --ver "Tudo certo?" || morreu
+q acao '{"a":"alarme","op":"salva","fuso":0,"al":{"h":"05:55","dias":[1,2,3,4,5,6,0],"son":10,"som":"sino"}}' > /dev/null; adb shell am broadcast -n app.homedesk/.Ligou -a app.homedesk.ALARMES; sleep 5; echo "KEY painel fechado $(curl -s -b $K -H 'x-homedesk: 1' http://127.0.0.1:8899/api/estado | jq -c .alarmes.noMoto)"
 # abrir de longe: o servidor do Moto manda este aviso para o app
 adb shell appops set app.homedesk SYSTEM_ALERT_WINDOW allow; adb shell input keyevent 3; sleep 4; T0=$(date +%s); adb shell am broadcast -n app.homedesk/.Ligou -a app.homedesk.PAINEL; sleep 12; foto 11-de-longe
 curl -s -b $K -H 'x-homedesk: 1' http://127.0.0.1:8899/api/estado | grep -q '"ligado":true' || { echo 'nao abriu de longe'; morreu; }

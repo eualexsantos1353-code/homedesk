@@ -2,6 +2,10 @@ package app.homedesk;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -12,6 +16,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.CancellationSignal;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -34,6 +39,7 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.lang.ref.WeakReference;
 import java.util.Collections;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -42,10 +48,10 @@ public class MainActivity extends Activity {
     private static final String BASE = "https://homedesk.app/";
     private WebView web; private View cadeado; private FrameLayout raiz;
     private final ExecutorService fila = Executors.newCachedThreadPool(), teclas = Executors.newSingleThreadExecutor();
-    private volatile boolean tvAcesa, painel; private boolean travado, pedindo; private long saiu, ultTecla;
+    private volatile boolean tvAcesa, painel, pausaLigar = true, segura; private static WeakReference<MainActivity> aqui = new WeakReference<>(null); private boolean naFrente, ouvindo; private long saiuFrente; private boolean travado, pedindo; private long saiu, ultTecla;
 
     @Override protected void onCreate(Bundle b) {
-        super.onCreate(b); painel = liga("painel", false) && Moto.logado(this); if (painel) preparaPainel();
+        super.onCreate(b); aqui = new WeakReference<>(this); painel = liga("painel", false) && Moto.logado(this); if (painel) preparaPainel();
         raiz = new FrameLayout(this); raiz.setBackgroundColor(getColor(R.color.fundo)); setContentView(raiz);
         if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
         raiz.setOnApplyWindowInsetsListener((v, i) -> {
@@ -61,7 +67,17 @@ public class MainActivity extends Activity {
         if (painel) raiz.post(this::escondeBarras);
         raiz.addView(web, new FrameLayout.LayoutParams(-1, -1)); montaCadeado(); web.loadUrl(painel ? BASE + "painel" : BASE);
         travado = !painel && trancar(); cadeado.setVisibility(travado ? View.VISIBLE : View.GONE); Vigia.agenda(this);
+        if (painel) { registerReceiver(apagou, new IntentFilter(Intent.ACTION_SCREEN_OFF)); ouvindo = true; Alarme.agenda(this); }
     }
+
+    // ---------- botao de ligar do Moto ----------
+    /** O Android nao entrega esse botao a ninguem. Mas a tela so apaga por ele (o painel a mantem acesa): percebe, acende de novo e pausa a TV. */
+    private final BroadcastReceiver apagou = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) {
+        if (Despertador.tocando != null) { Despertador.manda(c, "para"); acende(c); return; }
+        if (!painel || !pausaLigar || !segura || (!naFrente && SystemClock.elapsedRealtime() - saiuFrente > 3000)) return; acende(c); web.postDelayed(() -> js("HDtecla", "o"), 350); } };
+    @SuppressWarnings("deprecation") static void acende(Context c) { try { c.getSystemService(PowerManager.class).newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "homedesk:acende").acquire(4000); } catch (RuntimeException ignored) { } }
+    /** O despertador avisa a tela. */
+    static void alarme(int v, String motivo) { MainActivity a = aqui.get(); if (a != null && !a.isDestroyed()) a.js("HDalarme", v, motivo); }
 
     /** Moto deitado na cabeceira: tela inteira, sempre acesa, por cima do bloqueio. */
     @SuppressWarnings("deprecation") private void preparaPainel() {
@@ -83,6 +99,8 @@ public class MainActivity extends Activity {
             else if ("/mototela".equals(p)) { Moto.Resposta r = Moto.pede(this, "GET", "/api/mototela", null, 60000); if (r.codigo == 200) return new WebResourceResponse("image/png", null, 200, "OK", Collections.singletonMap("Cache-Control", "no-store"), new ByteArrayInputStream(r.dados)); }
             else if (p != null && p.matches("/escudo/\\d{1,8}")) { Moto.Resposta r = Moto.pede(this, "GET", "/api/escudo?" + p.substring(8), null, 15000); if (r.codigo == 200) return new WebResourceResponse("image/png", null, 200, "OK", Collections.singletonMap("Cache-Control", "max-age=604800"), new ByteArrayInputStream(r.dados)); }
             else if (p != null && p.matches("/arte/[0-9a-f]{20}")) { Moto.Resposta r = Moto.pede(this, "GET", "/api/arte?" + p.substring(6), null, 20000); if (r.codigo == 200) return new WebResourceResponse(r.dados[0] == (byte) 0x89 ? "image/png" : r.dados[0] == 'R' ? "image/webp" : "image/jpeg", null, 200, "OK", Collections.singletonMap("Cache-Control", "max-age=604800"), new ByteArrayInputStream(r.dados)); }
+            else if (p != null && p.matches("/icone/[\\w.]{3,120}")) { Moto.Resposta r = Moto.pede(this, "GET", "/api/icone?" + p.substring(7), null, 40000); if (r.codigo == 200 && r.dados.length > 0) return new WebResourceResponse(r.dados[0] == (byte) 0x89 ? "image/png" : r.dados[0] == 'R' ? "image/webp" : "image/jpeg", null, 200, "OK", Collections.singletonMap("Cache-Control", "max-age=604800"), new ByteArrayInputStream(r.dados)); }
+            else if ("/lumen.png".equals(p)) return new WebResourceResponse("image/png", null, getAssets().open("lumen.png"));
             else if ("/".equals(p)) return new WebResourceResponse("text/html", "utf-8", getAssets().open("tela.html"));
             else if ("/painel".equals(p)) return new WebResourceResponse("text/html", "utf-8", getAssets().open("painel.html"));
             else if ("/app.js".equals(p)) return new WebResourceResponse("text/javascript", "utf-8", getAssets().open("app.js"));
@@ -111,10 +129,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void painel(boolean v) { runOnUiThread(() -> { if (v && !Moto.logado(MainActivity.this)) return; grava("painel", v); if (v != painel) recreate(); }); }
         @JavascriptInterface public void sobrepor() { runOnUiThread(() -> startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())))); }
         @JavascriptInterface public void brilho(double v) { runOnUiThread(() -> { if (!painel) return; WindowManager.LayoutParams p = getWindow().getAttributes(); float f = (float) Math.max(0, Math.min(1, v)); if (Math.abs(p.screenBrightness - f) > .004) { p.screenBrightness = f; getWindow().setAttributes(p); } }); }
-        @JavascriptInterface public void acorda(boolean v) { runOnUiThread(() -> { if (!painel) return; if (v) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }); }
+        @JavascriptInterface public void acorda(boolean v) { runOnUiThread(() -> { if (!painel) return; segura = v; if (v) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }); }
         @JavascriptInterface public void vira(boolean v) { runOnUiThread(() -> { int o = v ? ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE; if (painel && getRequestedOrientation() != o) setRequestedOrientation(o); }); }
         @JavascriptInterface public void ir(String q) { teclas.execute(() -> { if (!Ir.manda(MainActivity.this, q)) js("HDaviso", "O infravermelho do celular não respondeu"); }); }
         @JavascriptInterface public void irGuarda(String q) { Moto.prefs(MainActivity.this).edit().putString("ir", q.equals("inicio") || q.equals("liga") ? q : "").apply(); js("HDinfo"); }
+        @JavascriptInterface public void botao(boolean v) { pausaLigar = v; }
+        @JavascriptInterface public void alarmes(String t) { if (t != null && t.length() < 40000 && Moto.prefs(MainActivity.this).getString("ip", "").equals("127.0.0.1")) Alarme.guarda(MainActivity.this, t); }
+        @JavascriptInterface public String alarme() { return String.valueOf(Despertador.tocando); }
+        @JavascriptInterface public void soneca() { Despertador.manda(MainActivity.this, "soneca"); }
+        @JavascriptInterface public void para() { Despertador.manda(MainActivity.this, "para"); }
+        @JavascriptInterface public void testa() { if (painel) startForegroundService(new Intent(MainActivity.this, Despertador.class).setAction("toca").putExtra("al", "{\"teste\":true}")); }
         /** No Moto: religa a Depuracao por Wi-Fi depois de reiniciar. So funciona se ele ja preparou a tela. */
         @JavascriptInterface public void depura() { if (!painel || checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) != PackageManager.PERMISSION_GRANTED) return; try { if (android.provider.Settings.Global.getInt(getContentResolver(), "adb_wifi_enabled", 0) != 1) android.provider.Settings.Global.putInt(getContentResolver(), "adb_wifi_enabled", 1); } catch (RuntimeException ignored) { } }
         @JavascriptInterface public void vibra() { runOnUiThread(() -> web.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)); }
@@ -126,6 +150,9 @@ public class MainActivity extends Activity {
 
     // ---------- volume do celular mexe na TV ----------
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        int q = e.getKeyCode(); boolean vol = q == KeyEvent.KEYCODE_VOLUME_UP || q == KeyEvent.KEYCODE_VOLUME_DOWN; // no painel: soneca, se o alarme toca; senao, troca de tela
+        if (vol && Despertador.tocando != null) { if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) Despertador.manda(this, "soneca"); return true; }
+        if (vol && painel) { if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) js("HDtecla", q == KeyEvent.KEYCODE_VOLUME_UP ? "+" : "-"); return true; }
         int k = e.getKeyCode(); if ((k != KeyEvent.KEYCODE_VOLUME_UP && k != KeyEvent.KEYCODE_VOLUME_DOWN) || travado || painel || !tvAcesa || !Moto.logado(this) || !liga("volume", true)) return super.dispatchKeyEvent(e);
         if (e.getAction() == KeyEvent.ACTION_DOWN && SystemClock.uptimeMillis() - ultTecla > 160) { ultTecla = SystemClock.uptimeMillis(); String t = k == KeyEvent.KEYCODE_VOLUME_UP ? "mais" : "menos";
             teclas.execute(() -> { try { Moto.acao(this, "{\"a\":\"tecla\",\"t\":\"" + t + "\"}", 8000); js("HDvolume"); } catch (IOException x) { js("HDaviso", x.getMessage()); } }); }
@@ -151,8 +178,9 @@ public class MainActivity extends Activity {
         cadeado = l; raiz.addView(l, new ViewGroup.LayoutParams(-1, -1));
     }
     private void abreCadeado() { pergunta(() -> { travado = false; cadeado.setVisibility(View.GONE); }, () -> { }); }
-    @Override protected void onResume() { super.onResume(); if (!painel) js("HDinfo"); }
+    @Override protected void onResume() { super.onResume(); naFrente = true; if (!painel) js("HDinfo"); }
+    @Override protected void onPause() { super.onPause(); naFrente = false; saiuFrente = SystemClock.elapsedRealtime(); }
     @Override protected void onStart() { super.onStart(); if (!painel && saiu > 0 && SystemClock.elapsedRealtime() - saiu > 60000 && trancar()) { travado = true; cadeado.setVisibility(View.VISIBLE); } if (travado) cadeado.post(this::abreCadeado); web.onResume(); }
     @Override protected void onStop() { super.onStop(); saiu = SystemClock.elapsedRealtime(); web.onPause(); }
-    @Override protected void onDestroy() { super.onDestroy(); fila.shutdown(); teclas.shutdown(); web.destroy(); }
+    @Override protected void onDestroy() { super.onDestroy(); if (ouvindo) unregisterReceiver(apagou); if (aqui.get() == this) aqui.clear(); fila.shutdown(); teclas.shutdown(); web.destroy(); }
 }
