@@ -1,4 +1,2 @@
-- O Moto agora tem cabeça própria: ele decide sozinho o que quer fazer e onde quer ficar, e guarda as próprias lembranças
-- A tela não apaga mais com um toque. São dois toques, e o app mostra por que ela apagou
-- Voz mais alta, e o volume do Moto fica no seu celular
-- O relógio aparece na hora e o Moto entra depois
+- A tela do painel não fica mais preta quando o celular desliga ela sozinho: ela volta na hora
+- O Moto pensa com mais frequência e reage ao que acontece com ele
