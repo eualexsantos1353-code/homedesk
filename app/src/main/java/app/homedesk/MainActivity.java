@@ -38,6 +38,7 @@ import android.widget.TextView;
 import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.IOException;
 import java.lang.ref.WeakReference;
 import java.util.Collections;
@@ -59,7 +60,7 @@ public class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= 30) { Insets s = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()), t = i.getInsets(WindowInsets.Type.ime()); v.setPadding(s.left, s.top, s.right, Math.max(s.bottom, t.bottom)); return WindowInsets.CONSUMED; }
             v.setPadding(i.getSystemWindowInsetLeft(), i.getSystemWindowInsetTop(), i.getSystemWindowInsetRight(), i.getSystemWindowInsetBottom()); return i.consumeSystemWindowInsets(); });
         web = new WebView(this); web.setBackgroundColor(getColor(R.color.fundo)); web.setOverScrollMode(View.OVER_SCROLL_NEVER); web.setVerticalScrollBarEnabled(false);
-        WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100); s.setMediaPlaybackRequiresUserGesture(!painel); // som da torcida no gol
+        WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100); s.setMediaPlaybackRequiresUserGesture(!painel); // som da torcida no gol
         web.addJavascriptInterface(new Ponte(), "HD");
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) { return !r.getUrl().toString().startsWith(BASE); }
@@ -116,7 +117,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void pede(int id, String metodo, String caminho, String corpo, int ms) {
             fila.execute(() -> { int c = 0; String t; try { Moto.Resposta r = Moto.pede(MainActivity.this, metodo, "/api/" + caminho, corpo, ms); c = r.codigo; t = r.texto(); if (caminho.equals("sair") || (c == 401 && !caminho.equals("entrar"))) Moto.sai(MainActivity.this); } catch (Exception e) { t = e instanceof Moto.Sumiu ? e.getMessage() : "O Moto não respondeu"; } js("HDvolta", id, c, t); }); }
         @JavascriptInterface public String info() {
-            try { JSONObject j = new JSONObject(); j.put("versao", versao()); j.put("logado", Moto.logado(MainActivity.this)); j.put("ip", Moto.prefs(MainActivity.this).getString("ip", "")); j.put("temDigital", temDigital()); j.put("temIr", Ir.tem(MainActivity.this)); j.put("irSinal", Ir.sinal(MainActivity.this)); j.put("digital", liga("digital", false)); j.put("volume", liga("volume", true)); j.put("avisos", liga("avisos", false)); j.put("sobrepor", android.provider.Settings.canDrawOverlays(MainActivity.this)); return j.toString(); } catch (Exception e) { return "{}"; } }
+            try { JSONObject j = new JSONObject(); j.put("versao", versao()); j.put("logado", Moto.logado(MainActivity.this)); j.put("ip", Moto.prefs(MainActivity.this).getString("ip", "")); j.put("temDigital", temDigital()); j.put("temIr", Ir.tem(MainActivity.this)); j.put("irSinal", Ir.sinal(MainActivity.this)); j.put("copia", new File(getFilesDir(), "moto.alma").exists()); j.put("almaEm", Moto.prefs(MainActivity.this).getLong("almaEm", 0)); j.put("digital", liga("digital", false)); j.put("volume", liga("volume", true)); j.put("avisos", liga("avisos", false)); j.put("sobrepor", android.provider.Settings.canDrawOverlays(MainActivity.this)); return j.toString(); } catch (Exception e) { return "{}"; } }
         @JavascriptInterface public void ajusta(String k, boolean v) { runOnUiThread(() -> {
             if (!k.equals("digital") && !k.equals("volume") && !k.equals("avisos")) return;
             if (k.equals("digital") && v) { pergunta(() -> { grava(k, true); js("HDinfo"); }, () -> js("HDinfo")); return; }
@@ -137,6 +138,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void vira(boolean v) { runOnUiThread(() -> { int o = v ? ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE; if (painel && getRequestedOrientation() != o) setRequestedOrientation(o); }); }
         @JavascriptInterface public void ir(String q) { teclas.execute(() -> { if (!Ir.manda(MainActivity.this, q)) js("HDaviso", "O infravermelho do celular não respondeu"); }); }
         @JavascriptInterface public void irGuarda(String q) { Moto.prefs(MainActivity.this).edit().putString("ir", q.equals("inicio") || q.equals("liga") ? q : "").apply(); js("HDinfo"); }
+        /** Volume da voz do Moto. So no painel. */
+        @JavascriptInterface public void som(int v) { if (!painel) return; android.media.AudioManager m = getSystemService(android.media.AudioManager.class); int t = m.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC); try { m.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, Math.round(t * Math.max(0, Math.min(100, v)) / 100f), 0); } catch (SecurityException ignored) { } }
+        /** Copia da vida do Moto, guardada neste celular para trazer ele de volta se o aparelho dele pifar. */
+        @JavascriptInterface public void almaGuarda(String t) { if (t == null || t.isEmpty() || t.length() > 200000) return; File f = new File(getFilesDir(), "moto.alma"), n = new File(getFilesDir(), "moto.alma.t"); try (java.io.FileOutputStream o = new java.io.FileOutputStream(n)) { o.write(t.getBytes(java.nio.charset.StandardCharsets.US_ASCII)); } catch (IOException e) { return; } if (n.renameTo(f)) Moto.prefs(MainActivity.this).edit().putLong("almaEm", System.currentTimeMillis()).apply(); }
+        @JavascriptInterface public String almaPega() { try { return new String(java.nio.file.Files.readAllBytes(new File(getFilesDir(), "moto.alma").toPath()), java.nio.charset.StandardCharsets.US_ASCII); } catch (IOException e) { return ""; } }
         @JavascriptInterface public void botao(boolean v) { pausaLigar = v; }
         @JavascriptInterface public void alarmes(String t) { if (t != null && t.length() < 40000 && Moto.prefs(MainActivity.this).getString("ip", "").equals("127.0.0.1")) Alarme.guarda(MainActivity.this, t); }
         @JavascriptInterface public String alarme() { return String.valueOf(Despertador.tocando); }

@@ -1,3 +1,4 @@
-- O Moto ganhou um avatar vivo no painel: mora no relógio, vê série com você, comemora gol e acorda junto com o alarme
-- Ele se apresenta com voz, e do celular dá para pedir o que ele faz
-- O Moto se atualiza sozinho de madrugada, com a TV desligada
+- O Moto agora tem cabeça própria: ele decide sozinho o que quer fazer e onde quer ficar, e guarda as próprias lembranças
+- A tela não apaga mais com um toque. São dois toques, e o app mostra por que ela apagou
+- Voz mais alta, e o volume do Moto fica no seu celular
+- O relógio aparece na hora e o Moto entra depois

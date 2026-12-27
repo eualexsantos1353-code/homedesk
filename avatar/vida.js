@@ -3,7 +3,7 @@ import {monta,dobra,raio,mix,lim,sm,V3,D} from './corpo.js';
 import {rosto} from './rosto.js';
 import {brinquedos} from './coisas.js';
 import {historias,CHAO} from './atos.js';
-import {escolhe,DESEJOS,periodo} from './propria.js';
+import {DESEJOS} from './propria.js';
 import {salto,durS,arco as arcoP,GR} from './salto.js';
 const S=Math.sin,PI=Math.PI,R=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),um=l=>l[Math.floor(Math.random()*l.length)],arco=k=>S(lim(k,0,1)*PI),ate=(k,a=.18)=>sm(Math.min(k/a,(1-k)/a));
 // ruido suave: a base de todo movimento parado
@@ -47,6 +47,18 @@ susto:{d:[.9,1.2],f(a,t,k){const e=1-sm(k*1.2);a.y=k<.3?arco(k/.3)*.6:0;a.sur=1.
 pegaDedo:{d:[1.5,2.1],f(a,t,k){const e=ate(k,.18),x=X.dedo?.x??0,y=X.dedo?.y??.2;a.ox=x;a.oy=y;a.sur=.6*e;a.sob=.7*e;a.sor=1;so(a,-1,e,-x*1.4+.55,3.6+y*1.5+S(t*8)*.25,2.9);so(a,1,e,x*1.4+.55,3.6+y*1.5-S(t*8)*.25,2.9);a.bz+=.12*e;a.lin=.5*e}},
 caiRindo:{d:[2.6,3.2],f(a,t,k){a.sit=k<.86?sm(t*7):1-sm((k-.86)/.14);const q=S(t*18);a.duro=t<.6?1:0;a.ag=.5*Math.exp(-t*6);a.sq=1-.22*Math.exp(-t*6)*Math.cos(t*20)-.03*Math.abs(q);a.fel=1;a.bo=.85;a.sor=1;a.boc=1.6;a.bx+=S(t*9)*.16;a.tw+=q*.16;a.pas=k<.8?.8:0;so(a,-1,1,.95,1.8+q*.2,2.3);so(a,1,1,.95,1.8-q*.2,2.3)}},
 carinho:{d:[1.8,2.4],f(a,t,k){const e=ate(k);a.fel=1;a.sor=1;a.boc=1.4;a.sq=mix(1,.94,e)+S(t*7)*.012;a.bx+=S(t*3.5)*.12*e;a.orl=-.7*e;so(a,-1,e,1.2,2.2,2.1);so(a,1,e,1.2,2.2,2.1)}},
+// movimentos pequenos: o vocabulario de sentimento
+ombros:{d:[1.2,1.7],f(a,t,k){const e=ate(k,.25);so(a,-1,e,2.55,3.5,1.2);so(a,1,e,2.55,3.5,1.2);a.sq=mix(a.sq,1.06,e);a.sob=.9*e;a.sor=mix(a.sor,-.15,e);a.bx+=.1*e;a.orl=.5*e}},
+inclina:{d:[1.7,2.8],s:o=>o.l=um([-1,1]),f(a,t,k,o){const e=ate(k,.2);a.bx+=.34*o.l*e;a.sob=.7*e;a.ox=mix(a.ox,-.3*o.l,e);a.oy=mix(a.oy,.15,e);a.orl=.7*e;a.sor=mix(a.sor,.1,e);a.bw=.7}},
+pezinho:{d:[1.9,3.2],s:o=>o.l=um([-1,1]),f(a,t,k,o){const e=ate(k,.12);a[o.l<0?'peE':'peD']=Math.max(0,S(t*12))*.26*e;so(a,-1,e,1.75,2,1.1);so(a,1,e,1.75,2,1.1);a.bra=.35*e;a.sor=mix(a.sor,-.25,e);a.bx-=.08*o.l*e;a.ox=mix(a.ox,S(t*.9)*.9,e)}},
+abraco:{d:[2.6,5],f(a,t,k){const e=ate(k,.15);so(a,-1,e,.45,2.55,2.55);so(a,1,e,.45,2.75,2.45);a.sq=mix(a.sq,.94,e);a.orl=-.8*e;a.oy=mix(a.oy,-.35,e);a.bx+=S(t*1.3)*.06*e}},
+aponta:{d:[2,2.8],s:o=>o.l=um([-1,1]),f(a,t,k,o){const e=ate(k,.16);so(a,o.l,e,3.1,3.9+S(t*7)*.1,1.3);a.bx+=.12*o.l*e;a.tw+=(k<.5?.4:.1)*o.l*e;a.ox=mix(a.ox,k<.5?1.2*o.l:0,e);a.oy=mix(a.oy,k<.5?.4:0,e);a.sob=.8*e;a.sor=.8}},
+joelhos:{d:[5,9],f(a,t,k){a.sit=k<.93?1:0;so(a,-1,1,.7,1.45,2.75);so(a,1,1,.7,1.45,2.75);a.bz+=S(t*1.5)*.15;a.bx+=S(t*.7)*.05;a.sor=.35}},
+respira:{d:[3.4,4.8],f(a,t,k){const e=ate(k,.1),q=k<.42?sm(k/.42):1-sm((k-.42)/.5);a.sq=mix(a.sq,.96+.14*q,e);a.bz-=.1*q*e;a.abE=a.abD=k>.12&&k<.85?0:1;a.bo=k>.45&&k<.85?.2:0;a.bw=.45;a.sor=.35;a.orl=(q-.5)*e;a.ly+=.4*q;a.ry+=.4*q}},
+treme:{d:[1.5,2.6],f(a,t,k){const e=ate(k,.12);a.duro=1;a.bx+=S(t*47)*.032*e;a.tw+=S(t*41)*.05*e;so(a,-1,e,.75,2.4,2.4);so(a,1,e,.75,2.4,2.4);a.sq=.95;a.bo=.14*e;a.bw=1.1;a.sor=-.25;a.sob=.7*e}},
+costas:{d:[4,6.5],s:o=>o.l=um([-1,1]),f(a,t,k,o){const e=ate(k,.13);a.yaw=o.l*(k>.55&&k<.8?1.35:2.75)*e;a.ox=k>.55&&k<.8?-o.l*1.2:0;a.sq=mix(a.sq,.95,e);a.orl=-e;a.sor=-.5;a.bz+=.08*e;so(a,-1,e,1.7,1.9,1.4);so(a,1,e,1.7,1.9,1.4)}},
+calcanhar:{d:[1.3,2],f(a,t,k){const e=ate(k,.15),q=Math.abs(S(t*9.5));a.y=q*.17*e;a.sq=1-.03*q*e;so(a,-1,e,1.1,3+q*.25,2.3);so(a,1,e,1.1,3+q*.25,2.3);a.fel=k>.2?1:0;a.sor=1;a.bo=.4*e}},
+suspira:{d:[2,2.8],f(a,t,k){const e=arco(k);a.sq=k<.35?1+.07*sm(k/.35):1.07-.14*sm((k-.35)/.35);a.bo=k>.35&&k<.75?.22:0;a.bw=.5;a.sor=-.2;a.orl=k>.35?-1:0;a.oy=mix(a.oy,k>.4?-.7:.2,e);a.sono=.25*e}},
 cocegas:{d:[1.5,2.1],f(a,t,k){const e=ate(k,.12),q=S(t*19);a.tw+=q*.3*e;a.bx+=S(t*11)*.16*e;a.fel=1;a.bo=.8;a.sor=1;a.sq=.94+Math.abs(q)*.05;so(a,-1,e,1,1.9+q*.2,2.3);so(a,1,e,1,1.9-q*.2,2.3);a.pas=e}}
 };
 // ---- mente ----
@@ -55,7 +67,7 @@ export const mente=X;
 const OCIO={olha:3};const ocioso=()=>{const h=X.humor,l=[['espia',2.2*h.cur],['cocaCabeca',.7*h.cur],['olhaMao',.8*h.cur],['balanca',1.6*h.ale],['acena',1.1*h.ale],['pulinho',1*h.ene],['pirueta',.55*h.ene],['danca',.8*h.ene*h.ale],['marcha',.7*h.ene],['espreguica',.9*(1.3-h.ene)],['boceja',.9*(1.3-h.ene)],['timido',.6],['soPisca',.9],['tamborila',.5],['ceu',.5*h.cur]].filter(q=>!X.ult.includes(q[0]));let s=R(l.reduce((a,q)=>a+q[1],0));for(const q of l)if((s-=q[1])<0)return q[0];return l[0][0]};
 export const faz=(n,o)=>{const A=AC[n];if(!A)return;X.ac={n,t:0,d:R(A.d[0],A.d[1]),o:{...o}};A.s?.(X.ac.o);if(X.ac.o.D)X.ac.d=X.ac.o.D;X.ult.push(n);if(X.ult.length>5)X.ult.shift()};
 // numeros da tela: cada um e uma molinha que ele pode pisar, empurrar e limpar
-const NU=[0,1,2,3].map(()=>({y:0,v:0,x:0,vx:0,ax:0,l:0,al:0,r:0,vr:0,ar:0}));let CEL=[],LAR=17.6;export const numeros=(c,r)=>{CEL=c;LAR=r},num=(i,f)=>{NU[i].v+=f*9},estadoNum=()=>NU;
+const NU=[0,1,2,3].map(()=>({y:0,v:0,x:0,vx:0,ax:0,l:0,al:0,r:0,vr:0,ar:0}));let CEL=[],LAR=17.6;export const numeros=(c,r)=>{CEL=c;LAR=r;const n=X.local=='numero'&&c[X.num];if(n){lugar.x=lugar.X=n.x;lugar.y=lugar.Y=n.y}},num=(i,f)=>{NU[i].v+=f*9},estadoNum=()=>NU;
 let HI={},B=null,passoH=null,saco=[];const E={AC,X,so,K:null,lugar:null,num,cel:()=>CEL,r:()=>LAR,tem:(n,o)=>B.tem(n,o),tira:(...l)=>B.tira(...l),luz:(i,v)=>NU[i].al=v,lado:(i,v,solta)=>{NU[i].ax=v;if(solta)NU[i].vx-=NU[i].x*22},torto:(i,v)=>NU[i].ar=v,passo:()=>X.vont.son>.7?1.15:X.vont.ene>.85?3.6:2};
 export const nomes=()=>Object.entries(HI).map(([k,v])=>[k,v[0]]);
 export const vive=(n,o={})=>{const d=DESEJOS[n];if(d){X.memo.push(n);if(X.memo.length>24)X.memo.shift();X.depois=d.p;X.motivo=d.m;for(const k in d.e)X.vont[k]=lim(X.vont[k]+d.e[k],0,1)}X.agora=HI[n][0];X.hist={n,fz:Math.random(),g:HI[n][1](),p:null,volta:o.volta};X.ac=null;X.ult2=n};
@@ -66,10 +78,38 @@ if(p.arco){const F=p.arco.f(a,p.t,L);L.X=L.x;L.Y=L.y;L.S=L.s;if(F=='pos'&&!p.cai
 if(p.x1){let q=k;const s=p.cai?q*q:p.lin?q:sm(q);L.x=L.X=mix(p.x0,p.x1[0],s);L.y=L.Y=mix(p.y0,p.x1[1],s);L.s=L.S=mix(p.s0,p.x1[2],s)}
 p.f?.(a,p.t,k)}
 let fase=0,passoV=2;
-export const roteiro=l=>{X.fila=[...l];X.ac=null},cena=c=>{para();X.cena=c;X.fila=[];X.ac=null;X.prox=1.2;X.tC=0};
+const dormeP=(a,t,e)=>{a.sit=e;a.sono=e;a.bx=.2*e+S(t*.17)*.08;a.bz=.13*e;a.tw=.08;a.sq=1+S(t*1.25)*.032;a.abE=a.abD=e>.6?0:mix(1,.2,e);a.lx=-1.15;a.rx=1.15;a.ly=a.ry=1.7;a.lz=a.rz=2.15;a.orl=-1.3*e;a.luzC=.42+.28*S(t*1.25);a.sor=.3;a.ox=a.oy=0};
+// a cabeca manda os passos; o corpo faz. uma atividade pode ser largada no meio
+const OLHOS={voce:[0,.05],cima:[.1,1.3],baixo:[0,-1],esquerda:[-1.25,.1],direita:[1.25,.1],numeros:null};
+export const pequenos=()=>Object.keys(AC);
+// lugares: a tela inteira e dele. X.local diz onde ele resolveu ficar
+const anda3=(x,y,sc,v=2.4)=>{const L=lugar,d=Math.max(.5,Math.hypot(x-L.x,(y-L.y)*.8,(sc-L.s)*5)/v),dr=Math.sign(x-L.x),dx=Math.abs(x-L.x)>.8?1:0;return{desliza:[x,y,sc],lin:1,d,f:(a,t,k)=>{const e=ate(k,Math.min(.4,.3/d));a.pas=1.1*e;a.yaw=dr*1.05*dx*e;a.ox=dr*.6*dx;a.sq=1-.03*Math.abs(S(t*9));so(a,-1,1,2.3,2,.3+S(t*9)*.9);so(a,1,1,2.3,2,.3-S(t*9)*.9)}}};
+// onde ele pode andar: no relogio, a tela toda; com a TV ligada, so o canto livre
+const BA=()=>X.area=='canto'?{y:-3.72,s:.31,a:.24,b:.43,l:.19}:{y:CHAO,s:.5,a:-.42,b:.42,l:.24},naTela=x=>{const b=BA();return lim(x,b.a*LAR,b.b*LAR)},paraX=q=>{const b=BA();return LAR*mix(b.a,b.b,(lim(q,-1,1)+1)/2)};
+function*desce(){const L=lugar,l=X.local,b=BA();if(l=='numero'){X.local='indo';yield{pulo:[naTela(L.x+um([-1,1])*.4),b.y,b.s],d:1}}else if(l&&l!='chao'){X.local='indo';yield anda3(naTela(L.x),b.y,b.s)}else if(Math.abs(L.y-b.y)>.05||Math.abs(L.s-b.s)>.03)yield{pulo:[naTela(L.x),b.y,b.s],d:1};X.local='chao'}
+function*vaiPara(q){const L=lugar,n=q.onde,x=q.x==null?naTela(L.x):paraX(q.x),l=X.local||'chao',b=BA(),canto=X.area=='canto';if(canto&&(n=='numero'||n=='perto'))return;
+if(n=='numero'){const c=CEL[lim(Math.round(q.n||1)-1,0,3)];if(!c)return;if(l!='chao'&&l!='numero')yield*desce();if(l!='numero'){const lado=L.x<c.x?-1:1,px=c.x+lado*.9;if(Math.abs(px-L.x)>.4)yield{ate:naTela(px),v:2.3};yield{d:.6,f:a=>{a.ox=-lado*.7;a.oy=1.2;a.bz-=.18;a.sob=.9}}}X.local='indo';yield{pulo:[c.x,c.y,.3],d:1,bate:()=>num(c.i,.9)};X.local='numero';X.num=c.i;yield{d:.9,f:(a,t,k)=>{const e=1-k;a.bx=S(t*13)*.2*e;so(a,-1,1,2.7,3.6+S(t*13)*e,.3);so(a,1,1,2.7,3.6-S(t*13)*e,.3)}};return}
+if(l=='numero')yield*desce();X.local='indo';
+if(n=='perto'){yield anda3(naTela(x)*.8,-6.1,1.35,2.6);X.local='perto'}
+else if(n=='longe'){yield anda3(x,canto?-3.3:-2.75,b.l,1.9);X.local='longe'}
+else if(n=='borda'){const d=!canto&&(q.x??1)<0?-1:1;yield anda3(d*(LAR/2-.15),b.y,b.s,2.6);X.local='borda';X.lado=d}
+else if(n=='fora'){const d=!canto&&(q.x??1)<0?-1:1;yield anda3(d*(LAR/2+2.4),b.y,b.s,2.6);X.local='fora';X.lado=d}
+else{yield anda3(x,b.y,b.s);X.local='chao'}}
+function*passos(l){const L=lugar;X.fica='';for(const q of l){const s=q.s;if(q.a=='vai'){yield*vaiPara(q);X.fica='';continue}
+if(q.a=='anda'){const l=X.local,x=paraX(q.x);if(l=='longe'||l=='perto'){yield anda3(x,L.y,L.s,l=='perto'?2.8:1.7);continue}if(l&&l!='chao'||Math.abs(L.y-BA().y)>.05)yield*desce();if(Math.abs(x-L.x)>.25)yield{ate:x,v:q.jeito=='correndo'?4.6:q.jeito=='devagar'?1.2:2.1,est:q.jeito=='devagar'?'sono':q.jeito=='feliz'?'feliz':''};continue}
+if(q.a=='olha'){let p=OLHOS[q.onde];if(!p){const c=um(CEL.length?CEL:[{x:3}]);p=[lim((c.x-L.x)/3.4,-1.25,1.25),X.local=='numero'?-.9:.7]}const st=q.sentado;yield{d:s||2.5,f:(a,t,k)=>{a.ox=p[0]+ru(t,31)*.08;a.oy=p[1];const e=sm((t-.25)*2.2);a.tw+=p[0]*.5*e;a.bz-=p[1]*.13*e;a.sit=st?1:0}};continue}
+if(q.a=='senta'){yield{d:s||12,f:a=>{a.sit=1}};X.fica='senta';continue}if(q.a=='fica'){yield{d:s||6,f:()=>{}};X.fica='';continue}
+if(q.a=='dorme'){B.tem('zes');yield{d:s||40,dm:1,f:(a,t)=>dormeP(a,t,sm(t/2.4))};X.fica='dorme';continue}
+if(AC[q.a]){const o={},A=AC[q.a];A.s?.(o);yield{d:o.D||R(A.d[0],A.d[1]),f:(a,t,k)=>A.f(a,t,k,o)};if(q.a!='joelhos')X.fica='';continue}
+if(q.a=='pipoca'){X.pip=1;const se=a=>{a.sit=1;so(a,-1,1,1.02,1.45,2.5);so(a,1,1,1.02,1.45,2.5);a.oy=.4;a.ox=ru(X.rel*.8,9)*.7},T=X.rel+(s||30);while(X.rel<T){const l=um([-1,1]);yield{d:R(1,3.2),f:a=>{se(a);a.sor=.6}};yield{d:.75,f:(a,t,k)=>{se(a);so(a,l,1,mix(.45,.3,sm(k)),mix(2.35,3.65,sm(k)),2.5);X.grao2=k>.1?l:0;a.bo=k>.8?.6:0}};X.grao2=0;yield{d:1.2,f:(a,t)=>{se(a);a.bo=.14+.14*Math.abs(S(t*14));a.bw=.8;a.boc=1.4}}}X.pip=0;X.grao2=0;X.fica='senta';continue}
+if(HI[q.a]&&X.area!='canto'){yield*desce();const g=HI[q.a][1](),t0=X.rel;for(;;){const n=g.next();if(n.done)break;yield n.value;if(s&&X.rel-t0>s){B.tira();NU.forEach(n=>{n.ax=0;n.al=0;n.ar=0});X.pip=X.grao2=X.escuro=X.raio=0;yield{d:.7,f:(a,t,k)=>{a.sob=.6;a.ox=.4}};break}}yield*desce();X.fica=''}}}
+// larga o que esta fazendo; se estava no meio do caminho, volta para o chao
+export const larga=()=>{if(!X.hist)return;para();if(!X.local||X.local=='chao'||X.local=='indo'){X.local='chao';const b=BA();vai(naTela(lugar.x),b.s,b.y)}};
+export const compoe=(l,volta)=>{para();X.ac=null;X.fila=[];X.motivo='';X.agora='';X.hist={n:'mente',fz:0,g:passos(l),p:null,volta}};
+export const roteiro=l=>{X.fila=[...l];X.ac=null},cena=c=>{para();X.cena=c;X.fica='';X.fila=[];X.ac=null;X.prox=1.2;X.tC=0};
 export const falar=v=>{X.fala=v?{g:0,l:{x:2.3,y:2.5,z:1.2},r:{x:2.3,y:2.5,z:1.2},b:0,w:0,ale:v.ale??.7}:null};
-export const toque=q=>{const g=performance.now(),dn=X.hist?.n=='dormir'||X.cena=='dorme',perto=g-(X.tq||-1e9)<4500;X.tq=g;X.toques++;X.vont.sau=lim(X.vont.sau-.3,0,1);X.humor.ale=lim(X.humor.ale+.12,0,1.2);if(X.cena=='dorme'){faz('susto');return}if(X.hist){para();vai(lugar.x,.5,CHAO)}else if(X.preso){roteiro([q=='cabeca'?'carinho':q=='barriga'?'cocegas':'pulinho']);return}if(dn){roteiro(['susto','carinho','boceja']);return}if(perto)roteiro(['caiRindo']);else roteiro([q=='cabeca'?um(['carinho','timido']):q=='barriga'?'cocegas':um(['pulinho','marcha']),'pegaDedo'])};
-function alvo(t,dt){const a={...N},c=X.cena,h=X.humor;X.tC=(X.tC||0)+dt;a.giro=0;
+export const toque=q=>{const g=performance.now(),dn=X.fica=='dorme'||X.hist?.p?.dm||X.cena=='dorme',perto=g-(X.tq||-1e9)<4500;X.tq=g;X.toques++;X.fica='';X.vont.sau=lim(X.vont.sau-.3,0,1);X.humor.ale=lim(X.humor.ale+.12,0,1.2);if(X.cena=='dorme'){faz('susto');return}if(X.hist)larga();else if(X.preso||X.local&&X.local!='chao'){roteiro([q=='cabeca'?'carinho':'cocegas']);return}if(dn){roteiro(['susto','carinho','boceja']);return}if(perto)roteiro(['caiRindo']);else roteiro([q=='cabeca'?um(['carinho','timido']):q=='barriga'?'cocegas':um(['pulinho','marcha']),'pegaDedo'])};
+function alvo(t,dt){X.rel=(X.rel||0)+dt;const a={...N},c=X.cena,h=X.humor;X.tC=(X.tC||0)+dt;a.giro=0;
 // respiracao e peso do corpo, sempre
 const rs=S(t*(c=='dorme'?1.25:2.1));a.sq=1+rs*(c=='dorme'?.03:.013);a.ly+=rs*.05;a.ry+=rs*.05;a.bx=ru(t*.55,1)*.07;a.bz=ru(t*.45,2)*.045;a.tw=ru(t*.4,3)*.13;a.lx+=ru(t*.6,4)*.14;a.rx+=ru(t*.6,5)*.14;a.lz+=ru(t*.5,6)*.25;a.rz+=ru(t*.5,7)*.25;a.sor=.35+h.ale*.5;
 // olhar: pula de um lugar para outro, e o corpo vai atras
@@ -86,9 +126,12 @@ const L=X.letra.toLowerCase(),v=/[aáãâ]/.test(L)?[.95,1]:/[oóôõ]/.test(L)?
 // acao da vez
 if(X.hist)historia(a,dt);else if(!X.ac&&X.fila.length){const f=X.fila.shift();if(typeof f=='function')f();else if(typeof f=='number')X.ac={n:null,t:0,d:f};else faz(f)}
 if(X.hist);else if(X.ac){const A=X.ac;A.t+=dt;if(A.t>=A.d)X.ac=null;else if(A.n)AC[A.n].f(a,A.t,A.t/A.d,A.o)}
-else if(!X.fila.length&&!X.fala&&!X.quieto){X.prox-=dt;if(X.prox<0){X.prox=R(1.1,4.2)/(.6+h.ene*.6);if(c=='ok'){const hr=X.hora??new Date().getHours();if((X.gest=(X.gest||0)+1)%2&&!X.voltou||X.preso){let n=ocioso();while(X.preso&&(n=='pirueta'||n=='espia'))n=ocioso();faz(n);X.prox=X.preso?R(1.5,5):R(.3,1.1)}else{const n=X.voltou?'recebe':escolhe(HI,X.vont,hr,X.memo,X.depois,X.ctx);X.voltou=0;vive(n);X.prox=R(.5,1.8)}}if(c=='gol')faz(um(['comemora','comemora','danca','pirueta','comemora','risada'].filter(n=>n!=X.ult.at(-1))));if(c=='gol')X.prox=.15;if(c=='acorda'){faz(X.tC<2?'espreguica':um(['acena','acenaDuas','pulinho','boceja','continencia']));X.prox=.5}}}
+else if(c=='ok'&&X.fica){if(X.fica=='senta')a.sit=1;else dormeP(a,t,1)}
+if(X.local=='numero'){a.pend=1;a.bal=.6+.4*S(t*.9);if(!X.ac&&X.fica!='dorme')a.sit=1}if(X.local=='borda'){a.bx-=X.lado*.3;a.tw-=X.lado*.2}
+if(c=='acorda'&&!X.ac&&!X.fila.length)roteiro([X.tC<2?'espreguica':um(['acena','acenaDuas','pulinho','boceja','continencia']),.5]);
+if(c=='gol'&&!X.ac&&!X.fila.length)faz(um(['comemora','danca','pirueta','risada'].filter(n=>n!=X.ult.at(-1))));
 // as vontades mudam com o tempo e com o horario
-{const v=X.vont,P=periodo(X.hora??new Date().getHours()),al=[.12,.35,.62,.97][P];v.son+=(al-v.son)*dt*.012;v.ted=lim(v.ted+dt*.006,0,1);v.sau=lim(v.sau+dt*.0035,0,1);v.ene=lim(v.ene-dt*.0015,0,1);v.cur=lim(.6+ru(t*.05,20)*.4,.15,1)}
+{const v=X.vont;v.cur=.6}
 // humor anda devagar
 h.ale=lim(h.ale+(.7-h.ale)*dt*.02,0,1.2);h.ene=lim(.35+X.vont.ene*.8-X.vont.son*.3+ru(t*.05,11)*.2,.2,1.1);h.cur=lim(.7+ru(t*.06,12)*.4,.2,1.1);return a}
 // ---- corpo com molas ----
@@ -116,4 +159,4 @@ B.desenha(t);const pu=.75+.35*Math.max(0,S(t*2.6))**6+.2*Math.max(0,S(t*2.6-.9))
 const E={};for(const k of['ox','oy','abE','abD','fel','tri','bra','sono','sur','sob','boc','sor','bo','bw','perto','esp','lin','inf'])E[k]=A[k];E.ox=lim(E.ox,-1.3,1.3);E.oy=lim(E.oy,-1.2,1.3);E.bo=Math.max(0,E.bo);E.lin=Math.max(0,E.lin);E.inf=lim(E.inf,0,1.2);E.gir=t*9;E.abE=Math.max(0,E.abE);E.abD=Math.max(0,E.abD);rosto(m.rk.getContext('2d'),E);m.rt.needsUpdate=true;
 if(m.w!=w||m.h!=h||m.q!=X.qual){m.q=X.qual;m.w=w;m.h=h;m.re.setPixelRatio(Math.min(X.qual||3,devicePixelRatio||1));m.re.setSize(w,h,false);m.cam.aspect=w/h;m.cam.position.set(0,.1,8/2/Math.tan(8*PI/180));m.cam.updateProjectionMatrix()}
 m.re.toneMappingExposure+=((X.cena=='dorme'?.34:mix(X.noite?.72:1,.36,X.escuro||0))+(X.raio||0)*2.2-m.re.toneMappingExposure)*(X.raio?.5:.04);m.re.render(m.ce,m.cam)}
-export const olaDeNovo=()=>{X.voltou=1;X.gest=1;X.prox=.2;if(X.hist){para();}X.ac=null;vai(lugar.x,.5,CHAO)},pose=()=>({A,lugar});
+export const pose=()=>({A,lugar});
