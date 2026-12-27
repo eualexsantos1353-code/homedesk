@@ -103,7 +103,8 @@ public class MainActivity extends Activity {
             else if ("/lumen.png".equals(p)) return new WebResourceResponse("image/png", null, getAssets().open("lumen.png"));
             else if ("/".equals(p)) return new WebResourceResponse("text/html", "utf-8", getAssets().open("tela.html"));
             else if ("/painel".equals(p)) return new WebResourceResponse("text/html", "utf-8", getAssets().open("painel.html"));
-            else if ("/app.js".equals(p)) return new WebResourceResponse("text/javascript", "utf-8", getAssets().open("app.js"));
+            else if ("/app.js".equals(p) || "/avatar.js".equals(p)) return new WebResourceResponse("text/javascript", "utf-8", getAssets().open(p.substring(1)));
+            else if ("/voz.json".equals(p)) return new WebResourceResponse("application/json", "utf-8", getAssets().open("voz.json"));
             else if ("/onest.woff2".equals(p) || "/mono.woff2".equals(p)) return new WebResourceResponse("font/woff2", null, getAssets().open(p.substring(1)));
         } catch (IOException ignored) { }
         return new WebResourceResponse("text/plain", "utf-8", 404, "Nao", Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
@@ -126,6 +127,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void instala() {
             if (!getPackageManager().canRequestPackageInstalls()) { js("HDbaixa", -2, "Permite o HomeDesk instalar e toca de novo"); runOnUiThread(() -> startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())))); return; }
             fila.execute(() -> { try { Atualiza.instala(MainActivity.this, p -> js("HDbaixa", p, "")); js("HDbaixa", 100, ""); } catch (Exception e) { js("HDbaixa", -1, e.getMessage() == null ? "Não consegui atualizar" : e.getMessage()); } }); }
+        /** So no Moto: troca o proprio app sem ninguem tocar na tela. O Android deixa, porque e o app atualizando ele mesmo. */
+        @JavascriptInterface public void renova() { if (!painel || Despertador.tocando != null || !getPackageManager().canRequestPackageInstalls()) return; fila.execute(() -> { try { if (new JSONObject(Atualiza.procura(MainActivity.this, true)).has("url")) Atualiza.instala(MainActivity.this, p -> { }, true); } catch (Exception ignored) { } }); }
         @JavascriptInterface public void painel(boolean v) { runOnUiThread(() -> { if (v && !Moto.logado(MainActivity.this)) return; grava("painel", v); if (v != painel) recreate(); }); }
         @JavascriptInterface public void sobrepor() { runOnUiThread(() -> startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())))); }
         @JavascriptInterface public void brilho(double v) { runOnUiThread(() -> { if (!painel) return; WindowManager.LayoutParams p = getWindow().getAttributes(); float f = (float) Math.max(0, Math.min(1, v)); if (Math.abs(p.screenBrightness - f) > .004) { p.screenBrightness = f; getWindow().setAttributes(p); } }); }

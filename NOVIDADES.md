@@ -1,4 +1,3 @@
-- Telas novas no painel do Moto: relógio com o céu dentro dos números, o que está na TV, dia de jogo e noite
-- Alarme na cabeceira: a tela clareia aos poucos, soneca e som que começa baixinho
-- Botões do Moto: volume troca de tela e o de ligar pausa a TV
-- Vários jogos no mesmo dia numa aba só
+- O Moto ganhou um avatar vivo no painel: mora no relógio, vê série com você, comemora gol e acorda junto com o alarme
+- Ele se apresenta com voz, e do celular dá para pedir o que ele faz
+- O Moto se atualiza sozinho de madrugada, com a TV desligada

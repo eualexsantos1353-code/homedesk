@@ -39,13 +39,14 @@ final class Atualiza {
         } catch (Exception e) { return "{\"erro\":true}"; }
         return o.toString();
     }
-    static void instala(Context c, Passo p) throws Exception {
+    static void instala(Context c, Passo p) throws Exception { instala(c, p, false); }
+    static synchronized void instala(Context c, Passo p, boolean quieto) throws Exception {
         JSONObject n = new JSONObject(procura(c)); if (!n.has("url")) throw new IOException("Já está na versão mais nova");
         File f = new File(c.getCacheDir(), "novo.apk"); MessageDigest m = MessageDigest.getInstance("SHA-256"); HttpURLConnection h = (HttpURLConnection) new URL(n.getString("url")).openConnection(); h.setConnectTimeout(15000); h.setReadTimeout(30000); if (h.getResponseCode() != 200) throw new IOException("Não consegui baixar");
         long tot = h.getContentLengthLong(), foi = 0; int ult = -1; byte[] t = new byte[32768]; int k; try (InputStream i = h.getInputStream(); OutputStream o = new FileOutputStream(f)) { while ((k = i.read(t)) > 0) { o.write(t, 0, k); m.update(t, 0, k); foi += k; int q = tot > 0 ? (int) (foi * 99 / tot) : 0; if (q != ult) p.vai(ult = q); } }
         StringBuilder s = new StringBuilder(); for (byte b : m.digest()) s.append(String.format("%02x", b)); if (!s.toString().equals(n.getString("sha"))) { f.delete(); throw new IOException("O arquivo veio com defeito. Tenta de novo."); }
-        PackageInstaller pi = c.getPackageManager().getPackageInstaller(); PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL); sp.setAppPackageName(c.getPackageName()); int id = pi.createSession(sp);
-        try (PackageInstaller.Session x = pi.openSession(id)) { try (InputStream i = new FileInputStream(f); OutputStream o = x.openWrite("a", 0, f.length())) { while ((k = i.read(t)) > 0) o.write(t, 0, k); x.fsync(o); } x.commit(PendingIntent.getBroadcast(c, 0, new Intent(c, Instalou.class), PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT).getIntentSender()); }
+        PackageInstaller pi = c.getPackageManager().getPackageInstaller(); PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL); sp.setAppPackageName(c.getPackageName()); if (quieto && android.os.Build.VERSION.SDK_INT >= 31) sp.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED); int id = pi.createSession(sp);
+        try (PackageInstaller.Session x = pi.openSession(id)) { try (InputStream i = new FileInputStream(f); OutputStream o = x.openWrite("a", 0, f.length())) { while ((k = i.read(t)) > 0) o.write(t, 0, k); x.fsync(o); } x.commit(PendingIntent.getBroadcast(c, 0, new Intent(c, Instalou.class).putExtra("quieto", quieto), PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT).getIntentSender()); }
         f.delete();
     }
 }

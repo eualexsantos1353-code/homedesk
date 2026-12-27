@@ -5,3 +5,4 @@ local.properties
 *.jks
 *.p12
 HD_CHAVE*
+avatar/node_modules/

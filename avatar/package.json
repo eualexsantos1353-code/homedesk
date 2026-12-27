@@ -1,0 +1,1 @@
+{"name":"moto-vivo","private":true,"scripts":{"build":"esbuild entra.js --bundle --minify --format=iife --charset=utf8 --outfile=../app/src/main/assets/avatar.js"},"dependencies":{"three":"0.170.0"},"devDependencies":{"esbuild":"0.24.0"}}
