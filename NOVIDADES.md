@@ -1,3 +1,6 @@
-- O relógio tem um tamanho só, e não muda mais a cada minuto
-- O Moto não fica mais esquecido depois que a tela apaga e acende
-- No celular aparece quando ele pensou pela última vez
+- O Moto sai para buscar as coisas, escolhe onde ficar, faz do jeito dele e leva de volta
+- Dorme na cama, no pufe, na cabaninha ou na beira da tela, e só quando está cansado
+- Sabe se a TV está passeando, tocando ou pausada, e se é série, filme, vídeo, música ou podcast
+- 14 climas para acompanhar a TV, cada um com várias reações
+- Vibe no painel mostra o nome e o canal do que está tocando
+- Andar corrigido e relógio um pouco menor
