@@ -9,8 +9,9 @@ function comeca(){if(ok||falhou)return ok;if(!t0){t0=Date.now();if(!previa&&trav
 try{if(!previa)marca?.setItem('moto3d',trava()+1);cv=document.createElement('canvas');cv.className='avc';cv.setAttribute('aria-hidden','true');X.qual=Math.min(2.5,devicePixelRatio||1);inicia(cv);passo(0,1/180);ok=true;X.quieto=true;setTimeout(()=>{if(ok&&!previa)marca?.setItem('moto3d','0')},8000);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();falhou=true;ok=false;cv.remove()});requestAnimationFrame(anda)}catch(e){falhou=true;console.error(e)}return ok}
 const r=()=>8*W/H;
 // ---------- numeros do relogio: ele pisa, empurra e limpa ----------
-function mede(cx){digs=cx?[...cx.querySelectorAll('.dg b')]:[];if(digs.length<4)return;const p=cx.closest('.t')||cx,ch=[digs.map(b=>b.textContent).join(''),W,H,cx._n||(cx._n=Math.random())].join();if(ch===chDig&&digs[0]._ok)return;chDig=ch;
-const g=[...cx.querySelectorAll('.dg')];g.forEach(x=>x.style.fontSize='100px');const m=Math.max(...g.map(x=>x.offsetWidth))/100,fs=Math.min(H*(cx.dataset.a?+cx.dataset.a:.8),W*.405/m);g.forEach(x=>x.style.fontSize=fs+'px');
+let LM=0;function larguraMax(){if(LM&&LMf===document.fonts.check('800 100px Onest'))return LM;LMf=document.fonts.check('800 100px Onest');const q=document.createElement('canvas').getContext('2d');q.font='800 100px Onest';const w=Math.max(...'0123456789'.split('').map(c=>q.measureText(c).width));return LM=(2*(w-3)+12)/100}let LMf=false;
+function mede(cx){digs=cx?[...cx.querySelectorAll('.dg b')]:[];if(digs.length<4)return;const p=cx.closest('.t')||cx,ch=[digs.map(b=>b.textContent).join(''),W,H,cx._n||(cx._n=Math.random()),larguraMax()].join();if(ch===chDig&&digs[0]._ok)return;chDig=ch;
+const g=[...cx.querySelectorAll('.dg')];g.forEach(x=>x.style.fontSize='100px');const m=larguraMax(),fs=Math.min(H*(cx.dataset.a?+cx.dataset.a:.8),W*.405/m);g.forEach(x=>x.style.fontSize=fs+'px');
 const L=digs.map(b=>{let x=0,y=0,e=b;while(e&&e!==p){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return{x,y,w:b.offsetWidth,h:b.offsetHeight}}),x0=L[0].x,T=L[3].x+L[3].w-x0;digs.forEach((b,i)=>{b.style.backgroundSize=T+'px 100%';b.style.backgroundPosition=(x0-L[i].x)+'px 0';b._ok=1});
 const q=document.createElement('canvas').getContext('2d');q.font=`800 ${fs}px Onest`;const cap=q.measureText('0').actualBoundingBoxAscent,k=document.createElement('i');k.style.cssText='display:inline-block;width:0;height:0';digs[0].append(k);const bl=k.offsetTop+k.offsetHeight-(k.offsetParent===digs[0].offsetParent?digs[0].offsetTop:0);k.remove();
 numeros(L.map((l,i)=>({i,x:((l.x+l.w/2)/W-.5)*r(),y:(.5-(l.y+bl-cap)/H)*8,w:l.w/W*r()})),r())}
@@ -24,20 +25,23 @@ if(d.cfg.av&&!falhou){if(o==='rel'||o==='hora')mede(tr.children[i]?.querySelecto
 if(!d.cfg.av||falhou){if(cv?.isConnected&&el===alvo)cv.remove();if(!d.cfg.av)onde='';return}if(!comeca())return;visto=Date.now();el=alvo;
 const noite=m==='no';X.hora=noite?2:null;X.noite=0;
 if(o==='al'||o==='gol'||o==='palco'){if(cv.parentNode!==alvo)alvo.append(cv);cv.style.left='0';cv.style.zIndex=11}else if(o&&i>=0){if(cv.parentNode!==tr||tr.lastChild!==cv)tr.append(cv);cv.style.left=i*W+'px';cv.style.zIndex=2}else{o='';cv.remove()}
-const muda=o!==onde;onde=o;cv.dataset.i=i;casa(d,o);if(!o){if(muda){larga();clearTimeout(tm)}return}
+const muda=o!==onde;onde=o;cv.dataset.i=i;casa(d,o);if(!o){if(muda){larga();clearTimeout(tm);marc=0}return}
 // o alarme, o gol e a apresentacao tem lugar certo; no resto a tela e dele
 const PR={al:[0,.4,-1.98],gol:[-r()*.25,.74,CHAO],palco:[-r()*.25,.98,CHAO]}[o],area=o==='tv'?'canto':PR?'':'livre';
 if(muda){para();X.fica='';const trocou=area!==X.area;if(PR){X.local='chao';(lug===''||o==='al')?poeEm(...PR):vaiEm(...PR)}else if(trocou||lug==='gol'||lug==='palco'||lug==='al'||!lug){X.local='chao';const P=area==='canto'?[r()*.4,.31,-3.72]:[lim(pose().lugar.x,-r()*.4,r()*.4),.5,CHAO];(!lug||lug==='tv'||o==='tv'||lug==='al')?poeEm(...P):vaiEm(...P)}X.area=area;lug=o}
 X.preso=!!PR;const e=o==='palco'?'palco':o==='gol'?'gol':o==='al'?'acorda':noite?'noite':'ok';
 if(e!==est||muda&&e!=='palco'){const an=est;est=e;if(e==='palco')return;cena(e==='noite'?'dorme':e);X.quieto=true;if(e==='ok'&&an!=='ok')pensaEm(an==='gol'?'saiu um gol e a tela inteira comemorou':an==='acorda'?'o alarme da casa tocou e acordou todo mundo':an==='noite'?'a noite acabou, a tela acendeu':an==='palco'?'alguém pediu e eu me apresentei':cabeca?'a tela acendeu':'acordei',1500)}
+if(est==='ok'&&!previa&&cabeca)vigia();
 if(d.avp&&d.avp.id!==pedido){const novo=d.avp.id>comecou-2000&&d.agora-d.avp.id<25000;pedido=d.avp.id;if(novo&&!previa&&d.avp.n==='apresenta')apresenta()}}
 const poeEm=(x,s,y)=>{poe(x,s);const l=pose().lugar;l.y=l.Y=y},vaiEm=(x,s,y)=>vai(x,s,y);
 // ---------- a cabeca fica no servidor: aqui ele conta o que aconteceu e faz o que decidiu ----------
-let cabeca=null,tm=0,proxP=0,pensando=false,filaEv='',tentou=0,lugAnt='',lugEm=0,ant1=null,seg=0;
+let nVez=0,cabeca=null,tm=0,proxP=0,pensando=false,filaEv='',tentou=0,lugAnt='',lugEm=0,ant1=null,seg=0;
 export const ligaCabeca=f=>{cabeca=f};
-const pensaEm=(ev,ms)=>{if(previa)return;clearTimeout(tm);tm=setTimeout(()=>pensa(ev),ms)};
+let marc=0,desde=0;const pensaEm=(ev,ms)=>{if(previa)return;clearTimeout(tm);marc=Date.now()+ms;tm=setTimeout(()=>{marc=0;pensa(ev)},ms)};
+// de segundo em segundo: se ninguem marcou o proximo pensamento, ou se uma resposta se perdeu, recomeca
+const vigia=()=>{const n=Date.now();if(pensando&&n-desde>50000)pensando=false;if(pensando||X.hist||X.ac||X.fila.length||palco)return;if(!marc||n>marc+5000)pensaEm(filaEv||'nada de especial, o tempo passou',4000)};
 const estou=()=>{const L=X.local||'chao',x=pose().lugar.x/(r()*.42),t={chao:X.area==='canto'?'no canto da tela':'no chão',indo:'no chão',numero:'em cima de um número do relógio',perto:'colado no vidro',longe:'lá no fundo',borda:'meio escondido na beira',fora:'fora da tela, ninguém vê ele'}[L];if(L!==lugAnt){lugAnt=L;lugEm=Date.now()}return(X.fica==='dorme'?'dormindo, ':X.fica==='senta'?'sentado, ':'')+t+(L==='fora'||X.area==='canto'?'':`, na posição x=${x.toFixed(1)}`)+`, há ${Math.round((Date.now()-lugEm)/6e4)} min nesse lugar`};
-async function pensa(ev){if(!cabeca||!ok||previa)return;clearTimeout(tm);if(pensando){filaEv=ev;return}if(est!=='ok'||!onde){return}const f=proxP-Date.now();if(f>0){filaEv='';pensaEm(ev,f);return}pensando=true;proxP=Date.now()+15000;const a0=X.area;let R0=null;try{R0=await cabeca({evento:ev,onde:estou(),area:X.area,toque:/tocou/.test(ev)})}catch{}pensando=false;
+async function pensa(ev){if(!cabeca||!ok||previa)return;clearTimeout(tm);if(pensando){filaEv=ev;return}if(est!=='ok'||!onde){return}const f=proxP-Date.now();if(f>0){filaEv='';pensaEm(ev,f);return}pensando=true;desde=Date.now();const vez=++nVez;proxP=Date.now()+12000;const a0=X.area;let R0=null;try{R0=await cabeca({evento:ev,onde:estou(),area:X.area,toque:/tocou/.test(ev)})}catch{}if(vez!==nVez)return;pensando=false;
 if(!R0?.passos){pensaEm(ev==='x'?'':ev,R0?.st==='indo'?6000:R0?.st==='fora'||!R0?.st?50000:120000);return}if(est!=='ok'||!onde||X.area!==a0){if(est==='ok'&&onde)pensaEm('a tela mudou',2000);return}
 Object.assign(X.vont,{ene:R0.corpo.energia,son:R0.corpo.sono,ted:R0.corpo.tedio,sau:R0.corpo.saudade});X.humor.ale=R0.corpo.alegria;X.humor.ene=R0.corpo.energia;
 const segue=()=>{if(est!=='ok'||!onde||X.area!==a0)return;if(X.ac||X.fila.length)return setTimeout(segue,250);compoe(R0.passos,()=>{if(filaEv){const e=filaEv;filaEv='';pensaEm(e,100)}else pensaEm('nada de especial, o tempo passou',R0.volto*1000)})};segue()}

@@ -1,2 +1,3 @@
-- A tela do painel não fica mais preta quando o celular desliga ela sozinho: ela volta na hora
-- O Moto pensa com mais frequência e reage ao que acontece com ele
+- O relógio tem um tamanho só, e não muda mais a cada minuto
+- O Moto não fica mais esquecido depois que a tela apaga e acende
+- No celular aparece quando ele pensou pela última vez
