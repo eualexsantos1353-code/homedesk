@@ -1,6 +1,6 @@
-- O Moto sai para buscar as coisas, escolhe onde ficar, faz do jeito dele e leva de volta
-- Dorme na cama, no pufe, na cabaninha ou na beira da tela, e só quando está cansado
-- Sabe se a TV está passeando, tocando ou pausada, e se é série, filme, vídeo, música ou podcast
-- 14 climas para acompanhar a TV, cada um com várias reações
+- O jeito de cada animação nasce do que o Moto sente e do que aconteceu na casa, sem sorteio
+- O fim de uma atividade muda como ele está para a próxima
+- Sai para buscar as coisas, faz e leva de volta. Procura lugar para dormir e só dorme cansado
+- Sabe se a TV está passeando, tocando ou pausada, e reage à série, filme, vídeo, música ou podcast
 - Vibe no painel mostra o nome e o canal do que está tocando
 - Andar corrigido e relógio um pouco menor

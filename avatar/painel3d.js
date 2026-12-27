@@ -1,5 +1,5 @@
 // liga o Moto ao painel: decide onde ele fica, o que esta acontecendo na casa e quanto ele pode gastar
-import {inicia,passo,desenha,mente as X,cena,roteiro,falar,toque,vai,poe,faz,para,larga,compoe,jeito,numeros,estadoNum,pose} from './vida.js';
+import {inicia,passo,desenha,mente as X,cena,roteiro,falar,toque,vai,poe,faz,para,larga,compoe,jeito,sente,corpoJ,caminho,numeros,estadoNum,pose} from './vida.js';
 import FALAS from './falas.json';
 const um=l=>l[Math.floor(Math.random()*l.length)],lim=(x,a,b)=>Math.max(a,Math.min(b,x)),CHAO=-3.52;
 let cv=null,ok=false,falhou=false,el=null,onde='',lug='',est='',W=1,H=1,digs=[],chDig='',previa=false,visto=0,tocou=Date.now(),dados=null,palco=null,ger=0,golAte=0,pedido=0,comecou=Date.now();
@@ -47,13 +47,14 @@ const pensaEm=(ev,ms)=>{if(previa||ev===NADA&&marc&&marcEv&&marcEv!==NADA)return
 // de segundo em segundo: se ninguem marcou o proximo pensamento, ou se uma resposta se perdeu, recomeca
 const vigia=()=>{const n=Date.now();if(pensando&&n-desde>50000)pensando=false;if(pensando||X.hist||X.ac||X.fila.length||palco)return;if(!marc||n>marc+5000)pensaEm(filaEv||NADA,4000)};
 const estou=()=>{const L=X.local||'chao',x=pose().lugar.x/(r()*.42),t={chao:X.area==='canto'?'no canto da tela':'no chão',indo:'no chão',numero:'em cima de um número do relógio',perto:'colado no vidro',longe:'lá no fundo',borda:'meio escondido na beira',fora:'fora da tela, ninguém vê ele'}[L];if(L!==lugAnt){lugAnt=L;lugEm=Date.now()}return(X.naCama?'dormindo, ':X.fica==='senta'?'sentado, ':'')+t+(L==='fora'||X.area==='canto'?'':`, na posição x=${x.toFixed(1)}`)+`, há ${Math.round((Date.now()-lugEm)/6e4)} min nesse lugar`};
-async function pensa(ev){if(!cabeca||!ok||previa)return;clearTimeout(tm);if(pensando){filaEv=ev;return}if(est!=='ok'||!onde){return}const f=proxP-Date.now();if(f>0){filaEv='';pensaEm(ev,f);return}pensando=true;desde=Date.now();const vez=++nVez;proxP=Date.now()+12000;const a0=X.area;let R0=null;try{R0=await cabeca({evento:ev,onde:estou(),area:X.area,toque:/tocou/.test(ev)})}catch{}if(vez!==nVez)return;pensando=false;
+async function pensa(ev){if(!cabeca||!ok||previa)return;clearTimeout(tm);if(pensando){filaEv=ev;return}if(est!=='ok'||!onde){return}const f=proxP-Date.now();if(f>0){filaEv='';pensaEm(ev,f);return}pensando=true;desde=Date.now();const vez=++nVez;proxP=Date.now()+12000;const a0=X.area;let R0=null;try{const J=corpoJ();R0=await cabeca({evento:ev,corpo:{energia:J.ene,tedio:J.ted,saudade:J.car,alegria:J.ale},tenso:J.ten,como:caminho(),onde:estou(),area:X.area,toque:/tocou/.test(ev)})}catch{}if(vez!==nVez)return;pensando=false;
 if(!R0?.passos){pensaEm(ev==='x'?'':ev,R0?.st==='indo'?6000:R0?.st==='fora'||!R0?.st?50000:120000);return}if(est!=='ok'||!onde||X.area!==a0){if(est==='ok'&&onde)pensaEm('a tela mudou',2000);return}
 Object.assign(X.vont,{ene:R0.corpo.energia,son:R0.corpo.sono,ted:R0.corpo.tedio,sau:R0.corpo.saudade});X.humor.ale=R0.corpo.alegria;X.humor.ene=R0.corpo.energia;
-jeito({son:R0.corpo.sono,ene:R0.corpo.energia,ale:R0.corpo.alegria,pre:.15,cuid:X.cuidado?.8:0});const segue=()=>{if(est!=='ok'||!onde||X.area!==a0)return;if(X.ac||X.fila.length)return setTimeout(segue,250);compoe(R0.passos,()=>{if(filaEv){const e=filaEv;filaEv='';pensaEm(e,100)}else pensaEm(NADA,R0.volto*1000)})};segue()}
+jeito({son:R0.corpo.sono,ene:R0.corpo.energia,ale:R0.corpo.alegria,car:R0.corpo.saudade,ted:R0.corpo.tedio});const segue=()=>{if(est!=='ok'||!onde||X.area!==a0)return;if(X.ac||X.fila.length)return setTimeout(segue,250);compoe(R0.passos,()=>{if(filaEv){const e=filaEv;filaEv='';pensaEm(e,100)}else pensaEm(NADA,R0.volto*1000)})};segue()}
 // o corpo responde na hora, e a cabeca fica sabendo em seguida
 const reflexo=(l,ev,ms=1800)=>{if(est!=='ok'||!onde){return}larga();X.fica='';if(l.length)roteiro(l);pensaEm(ev,ms)};
-function casa(d,o){if(previa)return;const t=d.tv.toca,n={tv:!!d.tv.acesa,app:d.tv.acesa?d.tv.app||'':'',tit:t?.titulo||'',tp:t?(t.tipo||'')+t.app+(t.dur?t.titulo:''):'',toca:!!t?.toca,carga:d.bat?!!d.bat.carga:null,fraca:d.bat?d.bat.p<=20&&!d.bat.carga:false,chove:d.tempo?[51,53,55,56,57,61,63,65,66,67,80,81,82].includes(d.tempo.cod):null,raio:d.tempo?[95,96,99].includes(d.tempo.cod):null},a=ant1;ant1=n;if(!a||!o||X.naCama&&n.tv===a.tv&&!n.raio)return;
+function casa(d,o){if(previa)return;const t=d.tv.toca,n={tv:!!d.tv.acesa,app:d.tv.acesa?d.tv.app||'':'',tit:t?.titulo||'',tp:t?(t.tipo||'')+t.app+(t.dur?t.titulo:''):'',toca:!!t?.toca,carga:d.bat?!!d.bat.carga:null,fraca:d.bat?d.bat.p<=20&&!d.bat.carga:false,quente:(d.bat?.t||0)>=42,chove:d.tempo?[51,53,55,56,57,61,63,65,66,67,80,81,82].includes(d.tempo.cod):null,raio:d.tempo?[95,96,99].includes(d.tempo.cod):null},a=ant1;ant1=n;if(a){if(n.tv!==a.tv)sente(n.tv?{exc:.3,ten:.08,ted:-.2}:{ted:.15,exc:-.2});if(n.raio&&!a.raio)sente({ten:.6,car:.2,exc:.4});if(n.chove&&!a.chove)sente({car:.15,son:.1});if(!n.chove&&a.chove)sente({ale:.1});if(n.fraca&&!a.fraca)sente({ene:-.25,ten:.15});if(n.carga&&a.carga===false)sente({ene:.2,ale:.08});if(n.tit!==a.tit)sente({exc:.2,ted:-.25});if(n.tit===a.tit&&n.tit&&n.toca!==a.toca)sente(n.toca?{exc:.15}:{ted:.15,exc:-.15});if(n.quente&&!a.quente)sente({ene:-.15,ten:.1})}
+if(!a||!o||X.naCama&&n.tv===a.tv&&!n.raio)return;
 if(n.tv!==a.tv)return reflexo(n.tv?['susto','inclina']:['espia'],n.tv?'a TV ligou':'a TV desligou',n.tv?6000:2000);
 if(n.carga!==null&&a.carga!==null&&n.carga!==a.carga)return n.carga?reflexo(['calcanhar'],'colocaram o celular na tomada'):pensaEm('tiraram o celular da tomada',1500);
 if(n.fraca&&!a.fraca)return reflexo(['suspira'],'a bateria está acabando');
@@ -66,7 +67,7 @@ if(n.tit&&n.toca!==a.toca)return pensaEm(n.toca?`${n.tit} voltou a tocar`:`algu�
 if(n.app&&n.app!==a.app)return pensaEm('abriram '+n.app+' na TV',5000)}
 let tvEm=0;
 export const gol=(alvo,ms)=>{if(!ok||!dados?.cfg.av||falhou)return;golAte=Date.now()+ms-500};
-export const reage=t=>{if(!ok||!onde||est!=='ok')return;t==='tristinho'?reflexo([t],'o time da casa levou um gol'):reflexo([t],'aconteceu alguma coisa no jogo')};
+export const reage=t=>{sente(t==='tristinho'?{ale:-.35,ten:.2}:{ale:.25,exc:.5});if(!ok||!onde||est!=='ok')return;t==='tristinho'?reflexo([t],'o time da casa levou um gol'):reflexo([t],'aconteceu alguma coisa no jogo')};
 // ---------- toque ----------
 const rel=(x,y)=>{const l=pose().lugar;return[((x/W-.5)*r()-l.x)/l.s,((.5-y/H)*8-l.y)/l.s]};
 const vejo=()=>ok&&onde&&cv.isConnected&&(onde==='al'||onde==='gol'||el?._i===+cv.dataset.i);
