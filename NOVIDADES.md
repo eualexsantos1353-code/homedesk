@@ -1,7 +1,6 @@
-- O corpo do Moto vive sozinho o tempo todo, mesmo sem a IA e sem internet
-- Seis jeitos de andar, um para cada humor
-- Novos jeitos de tocar violão, ler, jogar, ouvir música e desenhar
-- Às vezes ele busca a coisa, às vezes já está com ela, larga no chão ou desiste
-- Quando a TV liga ele vem andando, com o que estiver na mão
-- Se abana no calor, arruma os números e tem um lugar favorito
-- O servidor do Moto se atualiza junto com o aplicativo
+- O Moto mexe no que está escrito na tela: empurra, encosta, espia por trás, derruba e conserta
+- Ele aparece também na tela do próximo jogo e no placar
+- Sem ciclo: momentos longos e curtos, que mudam com o que ele sente
+- Voltaram skate, balão, bolha de sabão, planta, corda, espelho e outras
+- Toque fantasma do vidro trincado é ignorado, e dá para travar o toque da tela
+- O menu do painel só abre depois de confirmar
