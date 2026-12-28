@@ -1,12 +1,12 @@
 // liga o Moto ao painel: decide onde ele fica, o que esta acontecendo na casa e quanto ele pode gastar
-import {inicia,passo,desenha,mente as X,cena,roteiro,falar,toque,vai,poe,faz,para,larga,compoe,jeito,sente,corpoJ,caminho,levaNaMao,favorito,feito,numeros,estadoNum,pose} from './vida.js';
+import {inicia,passo,desenha,mente as X,cena,roteiro,falar,toque,vai,poe,faz,para,larga,compoe,jeito,sente,corpoJ,caminho,levaNaMao,favorito,feito,numeros,estadoNum,pose,marca,mantem,passou,gente,guardaJ,voltaJ,forte,sinto} from './vida.js';
 import FALAS from './falas.json';
 const um=l=>l[Math.floor(Math.random()*l.length)],lim=(x,a,b)=>Math.max(a,Math.min(b,x)),CHAO=-3.52;
 let cv=null,ok=false,falhou=false,el=null,onde='',lug='',est='',W=1,H=1,digs=[],chDig='',previa=false,visto=0,tocou=Date.now(),dados=null,palco=null,ger=0,golAte=0,pedido=0,comecou=Date.now();
 // o relogio aparece primeiro e ele entra depois. se o 3D travou o painel duas vezes seguidas, desiste e o relogio normal volta
-let t0=0,marca=null;try{marca=localStorage}catch{}const trava=()=>+(marca?.getItem('moto3d')||0);
-function comeca(){if(ok||falhou)return ok;if(!t0){t0=Date.now();if(!previa&&trava()>=2){falhou=true;marca.setItem('moto3d','1')}return false}if(Date.now()-t0<900)return false;
-try{if(!previa)marca?.setItem('moto3d',trava()+1);cv=document.createElement('canvas');cv.className='avc';cv.setAttribute('aria-hidden','true');X.qual=Math.min(2.5,devicePixelRatio||1);inicia(cv);passo(0,1/180);ok=true;X.quieto=true;setTimeout(()=>{if(ok&&!previa)marca?.setItem('moto3d','0')},8000);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();falhou=true;ok=false;cv.remove()});requestAnimationFrame(anda)}catch(e){falhou=true;console.error(e)}return ok}
+let t0=0,marca0=null;try{marca0=localStorage}catch{}const trava=()=>+(marca0?.getItem('moto3d')||0);
+function comeca(){if(ok||falhou)return ok;if(!t0){t0=Date.now();if(!previa&&trava()>=2){falhou=true;marca0.setItem('moto3d','1')}return false}if(Date.now()-t0<900)return false;
+try{if(!previa)marca0?.setItem('moto3d',trava()+1);cv=document.createElement('canvas');cv.className='avc';cv.setAttribute('aria-hidden','true');X.qual=Math.min(2.5,devicePixelRatio||1);inicia(cv);passo(0,1/180);ok=true;X.quieto=true;lembraJ();setTimeout(()=>{if(ok&&!previa)marca0?.setItem('moto3d','0')},8000);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();falhou=true;ok=false;cv.remove()});requestAnimationFrame(anda)}catch(e){falhou=true;console.error(e)}return ok}
 const r=()=>8*W/H;
 // ---------- numeros do relogio: ele pisa, empurra e limpa ----------
 let LM=0;function larguraMax(){if(LM&&LMf===document.fonts.check('800 100px Onest'))return LM;LMf=document.fonts.check('800 100px Onest');const q=document.createElement('canvas').getContext('2d');q.font='800 100px Onest';const w=Math.max(...'0123456789'.split('').map(c=>q.measureText(c).width));return LM=(2*(w-3)+12)/100}let LMf=false;
@@ -49,7 +49,7 @@ let marc=0,desde=0;let marcEv='';const NADA='nada de especial, o tempo passou';
 // um acontecimento esperando a vez nunca e apagado por "o tempo passou"
 const pensaEm=(ev,ms)=>{if(previa||ev===NADA&&marc&&marcEv&&marcEv!==NADA)return;clearTimeout(tm);marc=Date.now()+ms;marcEv=ev;tm=setTimeout(()=>{marc=0;marcEv='';pensa(ev)},ms)};
 // de segundo em segundo: se ninguem marcou o proximo pensamento, ou se uma resposta se perdeu, recomeca
-const vigia=()=>{const n=Date.now();if(pensando&&n-desde>50000)pensando=false;if(palco)return;if(!X.hist&&!X.ac&&!X.fila.length)viver();if(cabeca&&!pensando&&(!marc||n>marc+5000))pensaEm(filaEv||NADA,4000)};
+const vigia=()=>{const n=Date.now();anotaJ();if(pensando&&n-desde>50000)pensando=false;if(palco)return;if(!X.hist&&!X.ac&&!X.fila.length)viver();if(cabeca&&!pensando&&(!marc||n>marc+5000))pensaEm(filaEv||NADA,4000)};
 // entre um pensamento e outro, e sem cabeca nenhuma, ele continua vivendo
 // ---------- as palavras da tela viram coisas: cada uma tem mola, e volta sozinha para o lugar ----------
 const PE={};let chA='';const SEL={tv:[['icone','.lu>:first-child'],['nome','.lu>span']],tvv:[['grande','.f b'],['titulo','.n b']],jogo:[['time1','.b .g:nth-child(1)'],['time2','.b .g:nth-child(2)']],placar:[['time1','.d.ca b span'],['time2','.d.v b span']]};
@@ -64,10 +64,11 @@ X.solta=()=>{for(const k in PE){const p=PE[k];p.tx=p.ty=p.tr=p.te=p.tl=0}X.frent
 function molas(dt){for(const k in PE){const p=PE[k];if(!p.viva)continue;const n=Math.min(6,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){p.vx+=((p.tx-p.x)*130-p.vx*11)*h;p.x+=p.vx*h;p.vy+=((p.ty-p.y)*150-p.vy*12)*h;p.y+=p.vy*h;p.vr+=((p.tr-p.r)*120-p.vr*9)*h;p.r+=p.vr*h}p.s+=(p.te-p.s)*Math.min(1,dt*9);p.l+=(p.tl-p.l)*Math.min(1,dt*9);const q=Math.abs(p.x)+Math.abs(p.y)+Math.abs(p.r)*.05+Math.abs(p.s)+Math.abs(p.l)+Math.abs(p.vx)+Math.abs(p.vy)+Math.abs(p.vr)*.05<.004&&!p.tx&&!p.ty&&!p.tr;const u=H/8;p.e.style.transition='none';p.e.style.transform=q?'':`translate(${(p.x*u).toFixed(2)}px,${(-p.y*u).toFixed(2)}px) rotate(${p.r.toFixed(2)}deg) scale(${(1+p.s).toFixed(3)})`;p.e.style.filter=p.l>.03?`brightness(${(1+p.l*.6).toFixed(2)})`:'';if(q){p.viva=0;p.x=p.y=p.r=p.vx=p.vy=p.vr=0}}}
 const viver=()=>{if(previa||est!=='ok'||!onde)return;const s=X.fica==='senta';compoe([{a:'vive'}],()=>{});X.senta=s};
 const estou=()=>{const L=X.local||'chao',x=pose().lugar.x/(r()*.42),t={chao:X.area==='canto'?'no canto da tela':'no chão',indo:'no chão',numero:'em cima de um número do relógio',perto:'colado no vidro',longe:'lá no fundo',borda:'meio escondido na beira',fora:'fora da tela, ninguém vê ele'}[L];if(L!==lugAnt){lugAnt=L;lugEm=Date.now()}return(X.naCama?'dormindo, ':X.fica==='senta'?'sentado, ':'')+t+(L==='fora'||X.area==='canto'?'':`, na posição x=${x.toFixed(1)}`)+`, há ${Math.round((Date.now()-lugEm)/6e4)} min nesse lugar`};
-let J1={ted:0};async function pensa(ev){if(!cabeca||!ok||previa)return;clearTimeout(tm);if(pensando){filaEv=ev;return}if(est!=='ok'||!onde){return}const f=proxP-Date.now();if(f>0){filaEv='';pensaEm(ev,f);return}pensando=true;desde=Date.now();const vez=++nVez;proxP=Date.now()+12000;const a0=X.area;let R0=null;try{J1=corpoJ();const J=J1;R0=await cabeca({evento:ev,corpo:{energia:J.ene,tedio:J.ted,saudade:J.car,alegria:J.ale,curiosidade:J.cur},tenso:J.ten,como:caminho(),fez:feito.splice(0).slice(-6),favorito:favorito(),onde:estou(),area:X.area,toque:/tocou/.test(ev)})}catch{}if(vez!==nVez)return;pensando=false;
+let J1={ted:0};async function pensa(ev){if(!cabeca||!ok||previa)return;clearTimeout(tm);if(pensando){filaEv=ev;return}if(est!=='ok'||!onde){return}const f=proxP-Date.now();if(f>0){filaEv='';pensaEm(ev,f);return}pensando=true;desde=Date.now();const vez=++nVez;proxP=Date.now()+12000;const a0=X.area;let R0=null;try{J1=corpoJ();const J=J1;R0=await cabeca({evento:ev,corpo:{energia:J.ene,tedio:J.ted,saudade:J.car,alegria:J.ale,curiosidade:J.cur},tenso:J.ten,sente:Object.fromEntries(forte().map(k=>[k,+J[k].toFixed(2)])),como:caminho(),fez:feito.splice(0).slice(-6),favorito:favorito(),onde:estou(),area:X.area,toque:/tocou/.test(ev)})}catch{}if(vez!==nVez)return;pensando=false;
 if(!R0?.passos){pensaEm(ev==='x'?'':ev,R0?.st==='indo'?6000:R0?.st==='fora'||!R0?.st?50000:120000);return}if(est!=='ok'||!onde||X.area!==a0){if(est==='ok'&&onde)pensaEm('a tela mudou',2000);return}
 Object.assign(X.vont,{ene:R0.corpo.energia,son:R0.corpo.sono,ted:R0.corpo.tedio,sau:R0.corpo.saudade});X.humor.ale=R0.corpo.alegria;X.humor.ene=R0.corpo.energia;
-jeito({son:R0.corpo.sono,ene:R0.corpo.energia,ale:R0.corpo.alegria,car:R0.corpo.saudade,ted:R0.corpo.tedio,cur:R0.corpo.curiosidade});const cl=R0.passos.find(q=>q.a==='assiste');if(cl&&dados?.tv.toca)climaDe=[dados.tv.toca.titulo,cl.como];
+// a cabeca muda o que ele sente aos poucos. so o sono vem direto, porque quem cuida dele e o servidor
+jeito({son:R0.corpo.sono});{const C=R0.corpo,q=(v,a)=>lim(((v??a)-a)*.7,-.3,.3);sente({ene:q(C.energia,J1.ene),ale:q(C.alegria,J1.ale),car:q(C.saudade,J1.car),ted:q(C.tedio,J1.ted),cur:q(C.curiosidade,J1.cur)})}const cl=R0.passos.find(q=>q.a==='assiste');if(cl&&dados?.tv.toca)climaDe=[dados.tv.toca.titulo,cl.como];
 // a cabeca pode pedir calma. se ele ja esta inquieto, a vontade do corpo vence
 const calma=R0.passos.every(q=>['fica','senta','olha'].includes(q.a)),fim=()=>{if(filaEv){const e=filaEv;filaEv='';pensaEm(e,100)}else pensaEm(NADA,R0.volto*1000)};
 let esp=0;const segue=()=>{if(est!=='ok'||!onde||X.area!==a0)return;if(calma&&X.vivo){sente({exc:-.1});fim();return}if(X.ac||X.fila.length||X.grande&&esp++<400)return setTimeout(segue,250);fim();compoe(R0.passos,viver)};segue()}
@@ -75,7 +76,22 @@ let esp=0;const segue=()=>{if(est!=='ok'||!onde||X.area!==a0)return;if(calma&&X.
 let climaDe=['',''];const climaTv=d=>{const t=d.tv.toca;if(!d.tv.acesa)return'';if(!t)return/^(Lumen|Vibe|YouTube)$/.test(d.tv.app)?'escolhe':'';if(!t.toca)return'espera';if(climaDe[0]===t.titulo)return climaDe[1];return t.tipo==='musica'?'danca':t.tipo==='audio'?'escuta':'curioso'};
 // o corpo responde na hora, e a cabeca fica sabendo em seguida
 const reflexo=(l,ev,ms=1800)=>{if(est!=='ok'||!onde){return}larga();X.fica='';if(l.length)roteiro(l);pensaEm(ev,ms)};
-function casa(d,o){if(previa)return;const t=d.tv.toca,n={tv:!!d.tv.acesa,app:d.tv.acesa?d.tv.app||'':'',tit:t?.titulo||'',tp:t?(t.tipo||'')+t.app+(t.dur?t.titulo:''):'',toca:!!t?.toca,carga:d.bat?!!d.bat.carga:null,fraca:d.bat?d.bat.p<=20&&!d.bat.carga:false,quente:(d.bat?.t||0)>=42,chove:d.tempo?[51,53,55,56,57,61,63,65,66,67,80,81,82].includes(d.tempo.cod):null,raio:d.tempo?[95,96,99].includes(d.tempo.cod):null},a=ant1;ant1=n;if(a){if(n.tv!==a.tv)sente(n.tv?{exc:.3,ten:.08,ted:-.2}:{ted:.15,exc:-.2});if(n.raio&&!a.raio)sente({ten:.6,car:.2,exc:.4});if(n.chove&&!a.chove)sente({car:.15,son:.1});if(!n.chove&&a.chove)sente({ale:.1});if(n.fraca&&!a.fraca)sente({ene:-.25,ten:.15});if(n.carga&&a.carga===false)sente({ene:.2,ale:.08});if(n.tit!==a.tit)sente({exc:.2,ted:-.25});if(n.tit===a.tit&&n.tit&&n.toca!==a.toca)sente(n.toca?{exc:.15}:{ted:.15,exc:-.15});if(n.quente&&!a.quente)sente({ene:-.15,ten:.1})}
+// o futebol fica nele por horas: gol anima, derrota deixa o resto do dia mais quieto
+let ultL=0;function lancesJ(d){const l=(d.lances||[]).filter(x=>!x.teste);if(!ultL){ultL=Math.max(comecou,...l.map(x=>x.id));return}for(const x of l){if(x.id<=ultL)continue;ultL=x.id;
+if(x.tipo==='gol'){sente({emp:.65,org:.35,ale:.3,cari:.15,fru:-.3,med:-.2});marca('ale',.2,7);marca('emp',.2,3)}
+else if(x.tipo==='contra'){sente({ale:-.3,ten:.2,fru:.35,emp:-.3});marca('ale',-.1,2)}
+else if(x.tipo==='fim'&&x.meu&&x.ele){const q=x.meu.gols-x.ele.gols;if(q>0){sente({org:.5,emp:.4,ali:.4,ale:.25});marca('ale',.22,8);marca('org',.2,5);reflexo(['calcanhar'],'o time da casa ganhou o jogo',2500)}else if(q<0){sente({ale:-.3,sau:.12,fru:.25,emp:-.4,org:-.3});marca('ale',-.2,7);marca('ene',-.08,4);reflexo(['suspira'],'o time da casa perdeu o jogo',2500)}else sente({fru:.15,ali:.15})}}}
+// o que ele sente fica guardado aqui e no servidor. ao abrir, vale o mais novo
+let humor=null,humEm=0,humS=0;const HK='moto-humor';export const ligaHumor=f=>{humor=f};
+const lembraJ=()=>{if(previa)return;try{voltaJ(JSON.parse(marca0?.getItem(HK)||'null'))}catch{}humEm=Date.now();humS=humEm-75000;const vai=k=>humor?.(null).then(r=>{if(r?.s)voltaJ(r.s)}).catch(()=>{if(k)setTimeout(()=>vai(k-1),8000)});vai(3)};
+const anotaJ=()=>{const n=Date.now();if(previa||n-humEm<20000)return;humEm=n;const o=guardaJ();try{marca0?.setItem(HK,JSON.stringify(o))}catch{}if(n-humS>90000){humS=n;humor?.(o).catch(()=>{})}};
+function casa(d,o){if(previa)return;const t=d.tv.toca,n={tv:!!d.tv.acesa,app:d.tv.acesa?d.tv.app||'':'',tit:t?.titulo||'',tp:t?(t.tipo||'')+t.app+(t.dur?t.titulo:''):'',toca:!!t?.toca,carga:d.bat?!!d.bat.carga:null,fraca:d.bat?d.bat.p<=20&&!d.bat.carga:false,quente:(d.bat?.t||0)>=42,chove:d.tempo?[51,53,55,56,57,61,63,65,66,67,80,81,82].includes(d.tempo.cod):null,raio:d.tempo?[95,96,99].includes(d.tempo.cod):null},a=ant1;ant1=n;lancesJ(d);if(a){if(n.tv!==a.tv){gente();sente(n.tv?{exc:.3,ten:.08,ted:-.2,emp:.12,sau:-.2}:{ted:.15,exc:-.2,sau:.05})}
+if(n.raio&&!a.raio){sente({ten:.5,med:.55,car:.2,exc:.4});marca('med',.2,3);marca('ten',.25,4)}else if(!n.raio&&a.raio){passou('med',.4);passou('ten',.7);sente({med:-.2,ali:.35})}
+if(n.chove&&!a.chove)sente({car:.15,son:.1,ali:.05});if(!n.chove&&a.chove)sente({ale:.1});
+if(n.fraca&&!a.fraca){sente({ene:-.25,ten:.12,med:.12});marca('ene',-.3,2)}if(n.carga&&a.carga===false){gente();passou('ene',n.quente?.8:.1);sente({ene:.2,ale:.08,ali:a.fraca?.5:.15,cari:.1})}
+if(n.quente&&!a.quente){sente({ene:-.15,ten:.1,fru:.1});marca('ene',-.28,2)}else if(!n.quente&&a.quente&&!n.fraca){passou('ene',.45);sente({ali:.3})}if(n.quente||n.fraca)mantem('ene');
+if(n.tit!==a.tit)sente({exc:.2,ted:-.25});if(n.tit===a.tit&&n.tit&&n.toca!==a.toca){gente();sente(n.toca?{exc:.15}:{ted:.15,exc:-.15})}}
+else{if(n.quente||n.fraca)marca('ene',-.28,2);if(n.raio)marca('ten',.2,3)}
 if(!a||!o||X.naCama&&n.tv===a.tv&&!n.raio)return;
 if(n.tv!==a.tv){const h=new Date().getHours();if(n.tv&&h>=1&&h<6)return reflexo(['susto','inclina'],'a TV ligou de madrugada',6000);return pensaEm(n.tv?'a TV ligou':'a TV desligou',9000)}
 if(n.carga!==null&&a.carga!==null&&n.carga!==a.carga)return n.carga?reflexo(['calcanhar'],'colocaram o celular na tomada'):pensaEm('tiraram o celular da tomada',1500);
@@ -89,7 +105,7 @@ if(n.tit&&n.toca!==a.toca)return pensaEm(n.toca?`${n.tit} voltou a tocar`:`algu�
 if(n.app&&n.app!==a.app)return pensaEm('abriram '+n.app+' na TV',5000)}
 let tvEm=0;
 export const gol=(alvo,ms)=>{if(!ok||!dados?.cfg.av||falhou)return;golAte=Date.now()+ms-500};
-export const reage=t=>{sente(t==='tristinho'?{ale:-.35,ten:.2}:{ale:.25,exc:.5});if(!ok||!onde||est!=='ok')return;t==='tristinho'?reflexo([t],'o time da casa levou um gol'):reflexo([t],'aconteceu alguma coisa no jogo')};
+export const reage=t=>{if(t!=='tristinho')sente({ale:.25,exc:.5});if(!ok||!onde||est!=='ok')return;t==='tristinho'?reflexo([t],'o time da casa levou um gol'):reflexo([t],'aconteceu alguma coisa no jogo')};
 // ---------- toque ----------
 const rel=(x,y)=>{const l=pose().lugar;return[((x/W-.5)*r()-l.x)/l.s,((.5-y/H)*8-l.y)/l.s]};
 const vejo=()=>ok&&onde&&cv.isConnected&&(onde==='al'||onde==='gol'||el?._i===+cv.dataset.i);

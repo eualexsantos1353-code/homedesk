@@ -1,6 +1,6 @@
-- O Moto fica bem maior nas telas com espaço preto vazio: Lumen, Vibe, outros aplicativos, vídeo sem capa, música e podcast
-- O nome do aplicativo vai para a esquerda e o resto da tela fica para ele
-- Quando começa um filme ou série com capa, ele vai andando e diminui no caminho
-- Parado ele não vira estátua: mexe na antena, balança, olha em volta, se estica, confere a barriga
-- Com o Lumen aberto ele também toca violão, desenha, lê, joga e toma café
-- Sumiu o risco branco na borda da tela em dia de jogo
+- O Moto agora tem 16 sentimentos, misturados, que passam devagar: entraram vergonha, orgulho, frustração, teimosia, saudade, medo, alívio, carinho e empolgação
+- No meio do violão, livro, desenho, jogo e fone ele decide: erra, tenta de novo devagar, insiste, ri, disfarça, mostra ou guarda e vai fazer outra coisa
+- O sentimento muda o corpo inteiro: andar, antena, respiração, braços, tamanho do gesto e paciência
+- Gol, derrota, trovão, bateria fraca e celular quente ficam nele por horas
+- Se o painel fechar, ele volta sentindo o que sentia
+- Vendo filme ou série, ele acompanha mais e anda menos de um lado para o outro
