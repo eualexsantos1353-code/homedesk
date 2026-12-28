@@ -1,6 +1,6 @@
-- O Moto mexe no que está escrito na tela: empurra, encosta, espia por trás, derruba e conserta
-- Ele aparece também na tela do próximo jogo e no placar
-- Sem ciclo: momentos longos e curtos, que mudam com o que ele sente
-- Voltaram skate, balão, bolha de sabão, planta, corda, espelho e outras
-- Toque fantasma do vidro trincado é ignorado, e dá para travar o toque da tela
-- O menu do painel só abre depois de confirmar
+- O Moto fica bem maior nas telas com espaço preto vazio: Lumen, Vibe, outros aplicativos, vídeo sem capa, música e podcast
+- O nome do aplicativo vai para a esquerda e o resto da tela fica para ele
+- Quando começa um filme ou série com capa, ele vai andando e diminui no caminho
+- Parado ele não vira estátua: mexe na antena, balança, olha em volta, se estica, confere a barriga
+- Com o Lumen aberto ele também toca violão, desenha, lê, joga e toma café
+- Sumiu o risco branco na borda da tela em dia de jogo

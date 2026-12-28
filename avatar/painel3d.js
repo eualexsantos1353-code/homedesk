@@ -19,16 +19,20 @@ function balanca(){const N=estadoNum();digs.forEach((b,i)=>{const n=N[i],p=Math.
 const l=el?.querySelector('.t[data-t=rel] .l');if(l){const o=onde==='rel'&&(pose().lugar.y>-1.6||pose().lugar.s>.8)?'.12':'';if(l._o!==o){l._o=o;l.style.transition='opacity .4s';l.style.opacity=o}}}
 // ---------- o painel chama a cada segundo ----------
 // d: dados da casa. op: { m (modo), l (telas), w, h, al, off, previa }
+// sem capa atras, metade da tela e preto vazio: ali ele cresce
+const AMPLO={y:-3.7,s:.7,a:.235,b:.4,l:.2,amplo:1};let espera=0;
 export function liga(alvo,d,op){dados=d;previa=!!op.previa;W=op.w;H=op.h;const m=op.m;let o=palco?'palco':Date.now()<golAte?'gol':op.al>=2?'al':op.off?'':m==='on'?(d.cfg.avtv===false?'':'tv'):m==='jo'?'hora':'rel';if((o==='rel'||o==='hora')&&!previa){const k=op.l[alvo._i];if(k==='jogo'||k==='placar')o=k}
 const tr=alvo.querySelector('.tr'),i=o==='tv'?op.l.indexOf('tv'):o==='hora'||o==='jogo'||o==='placar'?op.l.indexOf(o):op.l.indexOf('rel');
 if(d.cfg.av&&!falhou){if(o==='rel'||o==='hora')mede(tr.children[i]?.querySelector('.duo'));else if(o==='al')mede(alvo.querySelector('.al0 .duo'));else if(!op.off)digs=[]}
 if(!d.cfg.av||falhou){if(cv?.isConnected&&el===alvo)cv.remove();if(!d.cfg.av)onde='';return}if(!comeca())return;visto=Date.now();el=alvo;
 const noite=m==='no';X.hora=noite?2:null;X.noite=0;
-if(o==='al'||o==='gol'||o==='palco'){if(cv.parentNode!==alvo)alvo.append(cv);cv.style.left='0';cv.style.zIndex=11}else if(o&&i>=0){if(cv.parentNode!==tr||tr.lastChild!==cv)tr.append(cv);cv.style.left=i*W+'px';cv.style.zIndex=2}else{o='';cv.remove()}
+if(o==='al'||o==='gol'||o==='palco'){if(cv.parentNode!==alvo)alvo.append(cv);cv.style.left='0';cv.style.zIndex=11}else if(o&&i>=0){if(cv.parentNode!==tr||tr.lastChild!==cv)tr.append(cv);cv.style.left=i*(W+8)+'px';cv.style.zIndex=2}else{o='';cv.remove()}
 const muda=o!==onde;onde=o;cv.dataset.i=i;casa(d,o);if(!o){if(muda){larga();clearTimeout(tm);marc=0}return}
 // o alarme, o gol e a apresentacao tem lugar certo; no resto a tela e dele
-const PR={al:[0,.4,-1.98],gol:[-r()*.25,.74,CHAO],palco:[-r()*.25,.98,CHAO]}[o],area=o==='tv'||o==='jogo'||o==='placar'?'canto':PR?'':'livre',FX=o==='jogo'?{y:-3.66,s:.34,a:.12,b:.42,l:.2}:o==='placar'?{y:-3.8,s:.24,a:-.07,b:.07,l:.17}:null,pag=x=>x==='jogo'||x==='placar';
+const PR={al:[0,.4,-1.98],gol:[-r()*.25,.74,CHAO],palco:[-r()*.25,.98,CHAO]}[o],area=o==='tv'||o==='jogo'||o==='placar'?'canto':PR?'':'livre',FX=o==='jogo'?{y:-3.66,s:.34,a:.12,b:.42,l:.2}:o==='placar'?{y:-3.8,s:.24,a:-.07,b:.07,l:.17}:o==='tv'&&!(d.tv.toca?.dur>0&&d.capa)?AMPLO:null,pag=x=>x==='jogo'||x==='placar';
 const traz=muda&&levaNaMao();if(muda){para();X.faixa=FX;X.alvos=[];chA='';X.fica='';const trocou=area!==X.area;if(PR){X.local='chao';(lug===''||o==='al')?poeEm(...PR):vaiEm(...PR)}else if(trocou||pag(o)||pag(lug)||lug==='gol'||lug==='palco'||lug==='al'||!lug){X.local='chao';const P=area==='canto'?[r()*(FX?(FX.a+FX.b)/2:.4),FX?.s||.31,FX?.y||-3.72]:[lim(pose().lugar.x,-r()*.4,r()*.4),.42,CHAO];if((lug==='tv'||o==='tv'||pag(o)||pag(lug))&&lug&&lug!=='al'&&est==='ok'&&!previa){X.area=area;if(pag(o)||pag(lug))poeEm((pag(o)?-1:1)*(r()/2+2),P[1],P[2]);compoe([{a:'muda',x:P[0],sc:P[1],y:P[2],traz}],()=>viver())}else(!lug||lug==='tv'||o==='tv'||lug==='al')?poeEm(...P):vaiEm(...P)}X.area=area;lug=o}
+// o espaco mudou (comecou um filme com capa, ou voltou para o menu): ele vai andando e muda de tamanho no caminho
+if(!muda&&o==='tv'&&FX!==X.faixa&&est==='ok'&&!previa){if(++espera>1){espera=0;const tz=levaNaMao();X.faixa=FX;X.fica='';compoe([{a:'muda',x:r()*(FX?.3:.36),sc:FX?FX.s:.31,y:FX?FX.y:-3.72,traz:tz}],()=>viver())}}else espera=0;
 X.preso=!!PR;const e=o==='palco'?'palco':o==='gol'?'gol':o==='al'?'acorda':noite?'noite':'ok';
 if(e!==est||muda&&e!=='palco'&&!(X.hist&&e==='ok'&&est==='ok')){const an=est;est=e;if(e==='palco')return;cena(e==='noite'?'ok':e);X.quieto=true;if(e==='noite')noiteToda();if(e==='ok'&&an!=='ok')pensaEm(an==='gol'?'saiu um gol e a tela inteira comemorou':an==='acorda'?'o alarme da casa tocou e acordou todo mundo':an==='noite'?'a noite acabou, a tela acendeu':an==='palco'?'alguém pediu e eu me apresentei':cabeca?'a tela acendeu':'acordei',1500)}
 alvos(o,i);X.chove=!!ant1?.chove;X.graus=d.tempo?d.tempo.agora:null;X.tvClima=climaTv(d);if(est==='ok'&&!previa)vigia();
