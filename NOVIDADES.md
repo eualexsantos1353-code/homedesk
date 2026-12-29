@@ -1,4 +1,5 @@
-- O Moto ficou bem maior em todas as telas: relógio, Lumen, Vibe, série, filme, vídeo, placar e próximo jogo. Dá para ver de longe o que ele faz
-- O relógio, o placar e os textos foram para a esquerda e o espaço da direita é dele
-- Às vezes ele atravessa a tela inteira andando e volta
-- A capa do filme ficou mais escura para ele aparecer melhor
+- Cama nova, vista de lado: ele sobe, deita de verdade, põe a cabeça no travesseiro e puxa o cobertor
+- À noite ele veste pijama antes de dormir e tira quando amanhece
+- Os números do relógio viraram brinquedo: ele batuca, empurra um em cima do outro, arruma o que entortou
+- Às vezes ele traz uma bacia, sobe nos números, pula de um para o outro e mergulha
+- O pufe agora acompanha o tamanho dele

@@ -1,0 +1,12 @@
+// as roupas dele: uma casca por cima do corpo, que dobra junto, e mangas que seguem os bracos. uma de cada vez
+import * as T from 'three';
+import {raio,mole,vinil,mix,lim} from './corpo.js';
+const estampa=(fundo,l,n=26)=>{const k=document.createElement('canvas');k.width=512;k.height=256;const g=k.getContext('2d');g.fillStyle=fundo;g.fillRect(0,0,512,256);g.textAlign='center';g.textBaseline='middle';for(let i=0;i<n;i++){const [s,c,t]=l[i%l.length];g.font=`${t}px sans-serif`;g.fillStyle=c;g.save();g.translate((i*97+30)%512,(i*61+22)%240+8);g.rotate((i%5-2)*.25);g.fillText(s,0,0);g.restore()}const t=new T.CanvasTexture(k);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.anisotropy=4;return t};
+export function roupas(M,Tubo){const R={},casca=(y0,y1,f,ab,m)=>{const L=[];for(let y=y0;y<=y1+.001;y+=.1)L.push(new T.Vector2(raio(Math.max(.72,y))+f(y),y));const g=new T.Mesh(new T.LatheGeometry(L,72,ab,Math.PI*2-ab*2),mole(m));g.frustumCulled=false;return g};
+const RB=[.2,.33,.39,.41,.41,.4,.385,.375,.375,.39,.405,.41,.392];
+const faz=(n,o)=>{const g=new T.Group();g.add(...o.p);g.visible=false;M.G.add(g);const mg=M.br.map(b=>{const t=new Tubo(o.mm,11,16,RB.slice(0,12).map((r,i)=>r+(i<1?.12:i>9?.13:.09)));t.m.visible=false;M.G.add(t.m);return t});R[n]={g,mg,o,s:0}};
+{const pj=vinil('#ffffff',{map:estampa('#a98fda',[['☾','#ffe9b8',30],['✦','#f4edff',22],['•','#cdbbf2',26]]),roughness:.95,side:T.DoubleSide,envMapIntensity:.3}),fr=vinil('#efe6ff',{roughness:.9,side:T.DoubleSide,envMapIntensity:.3}),ln=vinil('#a98fda',{roughness:.95,envMapIntensity:.3});
+const ab=.4,beira=[-1,1].map(l=>{const p=[];for(let y=.78;y<=3.3;y+=.12){const r=raio(y)+.15;p.push(new T.Vector3(l*Math.sin(ab)*r,y,Math.cos(ab)*r))}const m=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p),40,.075,8),mole(fr));m.frustumCulled=false;return m}),gola=casca(3.12,3.42,y=>.16+.16*Math.sin((y-3.12)/.3*Math.PI),ab*1.05,fr),barra=casca(.72,.92,()=>.17,ab,fr);
+faz('pijama',{p:[casca(.74,3.3,y=>.11+Math.sin(y*7)*.012,ab,pj),...beira,gola,barra],mm:pj,perna:'#a98fda'})}
+const perna0=M.pes.map(p=>p.per.material.color.clone());
+return{R,desenha(n){for(const k in R){const r=R[k],v=k===n;r.g.visible=v;r.mg.forEach((t,i)=>{t.m.visible=v&&M.br[i].t.m.visible;if(t.m.visible&&M.br[i].P)t.faz(M.br[i].P.slice(0,12))})}M.pes.forEach((p,i)=>p.per.material.color.copy(perna0[i]));if(R[n])M.pes.forEach(p=>p.per.material.color.set(R[n].o.perna))}}}
