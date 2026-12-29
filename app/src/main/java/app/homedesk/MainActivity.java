@@ -69,7 +69,7 @@ public class MainActivity extends Activity {
         raiz.addView(web, new FrameLayout.LayoutParams(-1, -1)); montaCadeado(); if (!painel) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED); // saindo do painel, a tela volta a ficar em pe
         web.loadUrl(painel ? BASE + "painel" : BASE);
         travado = !painel && trancar(); cadeado.setVisibility(travado ? View.VISIBLE : View.GONE); Vigia.agenda(this);
-        if (painel) { sentidos = new Sentidos(this, (q, a, b) -> js("HDsente", q, a, b)); registerReceiver(apagou, new IntentFilter(Intent.ACTION_SCREEN_OFF)); ouvindo = true; Alarme.agenda(this); }
+        if (painel) { sentidos = new Sentidos(this, (q, v, w) -> js("HDsente", q, v, w)); registerReceiver(apagou, new IntentFilter(Intent.ACTION_SCREEN_OFF)); ouvindo = true; Alarme.agenda(this); }
     }
 
     // ---------- botao de ligar do Moto ----------
