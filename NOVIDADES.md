@@ -2,3 +2,4 @@
 - Ele tem um tamanho só, um pouco menor do que antes, e não cresce nem encolhe a cada atividade
 - Quando sai para buscar alguma coisa, ele some por inteiro
 - Toque que o vidro trincado faz sozinho não interrompe mais o que ele está fazendo
+- Sentado, o sapato não entra mais na barriga: as pernas vão para a frente e para os lados, e o braço passa por fora do corpo
