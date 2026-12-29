@@ -26,7 +26,7 @@ export const dura=n=>(CLIPE[n].h.length-1)/15;
 // n: movimento, t: segundos dentro dele, o.e: quanto entra (0 a 1), o.v: ritmo, o.l=-1: espelhado, o.pes: 0 deixa os pes dele em paz
 export function toca(a,n,t,o={}){const c=CLIPE[n],x=t*15*(o.v||1),e=(o.e??1)*sm(x/4)*sm((c.h.length-1-x)/4+.02),l=o.l||1,g=k=>cu(c[k],x)/100,q=(k,v)=>{a[k]=mix(a[k]??0,v,e)},am=o.amp||1;if(e<=0)return e;a.duro=1;const ba=Math.max(0,-g('h')),dn=sm((ba-.5)/.25);q('ag',Math.min(.5,ba*1.15));q('sq',1-Math.min(.28,ba*.5));q('sit',dn*.9);a.y=(a.y||0)+g('ar')*E*1.25*am*e;
 a.bz+=lim(g('bz')*.42-.05,-.4,.62)*e*am;a.bx+=lim(g('bx')*.6,-.4,.4)*l*e*am;a.tw+=lim(g('tw')*.7,-.5,.5)*l*e;if(!o.reto)a.yaw+=lim(g('yw')*.8,-1,1)*l*e;q('ox',lim(g('ox')*1.1,-1.1,1.1)*l);q('oy',lim(g('oy')*1.1+.25,-1,1));
-for(const[k,s]of[['E',1],['D',-1]]){const d=s*l,m=d<0?'l':'r';if(o.maos!==0){q(m+'x',lim(d*1.82+g('mx'+k)*l*3.0+d*.3,-3.6,3.6));q(m+'y',lim(3.45+g('my'+k)*3.05,.8,6.7));q(m+'z',lim(.05+g('mz'+k)*3.1,-2,3.4))}
+for(const[k,s]of[['E',1],['D',-1]]){const d=s*l,m=d<0?'l':'r';if(o.maos!==0){let vx=g('mx'+k)*l*2.7+d*.18,vy=g('my'+k)*2.75,vz=g('mz'+k)*2.8;const n=Math.hypot(vx,vy,vz)||1,c2=lim(n,1.5,2.42)/n;q(m+'x',d*1.82+vx*c2);q(m+'y',3.45+vy*c2);q(m+'z',.05+vz*c2)}
 if(o.pes!==0){const P=d<0?'pl':'pr';{const mn=.5+ba*.75;a[P+'x']=lim(d*.3+g('x'+k)*l*E*.95,d<0?-1.9:mn,d<0?-mn:1.9)}a[P+'y']=Math.min(1.7,g('y'+k)*E*1.05);a[P+'z']=Math.max(lim(.32+g('z'+k)*E*.9,-1.1,1.8),-1.1+ba*3.6);a[P+'p']=-lim(g('p'+k),-1,.7)*.7}}if(o.pes!==0)a.mo=e*(1-dn);return e}
 // quanto o corpo da pessoa andou (para a esquerda dela e para a frente)
 export const anda=(n,t,o={})=>{const c=CLIPE[n],x=t*15*(o.v||1);return{x:cu(c.rx,x)/100*E*(o.l||1),z:cu(c.rz,x)/100*E}};

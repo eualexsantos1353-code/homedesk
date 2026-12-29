@@ -11,7 +11,8 @@ adb root; sleep 3; adb wait-for-device; adb shell settings put global hide_error
 adb shell svc wifi enable; for i in $(seq 1 20); do adb shell ip -4 addr show wlan0 2>/dev/null | grep -q "inet " && break; sleep 3; done
 adb shell am start -n app.homedesk/.MainActivity; sleep 6; foto 1-entrada
 # o emulador esta na rede 10.0.2.x e o Moto simulado responde em 10.0.2.2: ele tem que achar sozinho
-python3 teste/toca.py --ver "Moto encontrado" || { adb shell svc wifi enable; sleep 15; python3 teste/toca.py "Procurar de novo"; python3 teste/toca.py --ver "Moto encontrado"; } || morreu
+acha(){ python3 teste/toca.py --ver "Moto encontrado" && return 0; for i in 1 2 3; do adb shell svc wifi disable; sleep 4; adb shell svc wifi enable; for j in $(seq 1 20); do adb shell ip -4 addr show wlan0 2>/dev/null | grep -q "inet " && break; sleep 3; done; sleep 8; python3 teste/toca.py "Procurar de novo"; python3 teste/toca.py --ver "Moto encontrado" && return 0; done; return 1; }
+acha || morreu
 adb shell input tap 540 1250; sleep 2 # o campo de senha nao aparece por nome no leitor de tela do teste
 adb shell input text abc123; sleep 1; foto 2-senha; adb shell input keyevent 66
 python3 teste/toca.py --ver "Tudo certo?" || morreu
