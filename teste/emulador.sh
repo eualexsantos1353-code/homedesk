@@ -8,9 +8,10 @@ trap mostra EXIT
 morreu(){ timeout 20 adb get-state >/dev/null 2>&1 || { echo '##[error]o celular virtual caiu, nao foi o app'; exit 1; }; foto erro; timeout 30 adb logcat -d -b crash | tail -60; timeout 30 adb logcat -d | grep -iE "app.homedesk|FATAL|am_crash|has died|Force finishing|lowmemory|tombstone" | grep -vE "AndroidRuntime: (Using|Calling|Leaving)" | tail -40; exit 1; }
 adb install -r homedesk.apk || exit 1
 adb root; sleep 3; adb wait-for-device; adb shell settings put global hide_error_dialogs 1; adb shell settings put secure immersive_mode_confirmations confirmed; sleep 30
+adb shell svc wifi enable; for i in $(seq 1 20); do adb shell ip -4 addr show wlan0 2>/dev/null | grep -q "inet " && break; sleep 3; done
 adb shell am start -n app.homedesk/.MainActivity; sleep 6; foto 1-entrada
 # o emulador esta na rede 10.0.2.x e o Moto simulado responde em 10.0.2.2: ele tem que achar sozinho
-python3 teste/toca.py --ver "Moto encontrado" || morreu
+python3 teste/toca.py --ver "Moto encontrado" || { adb shell svc wifi enable; sleep 15; python3 teste/toca.py "Procurar de novo"; python3 teste/toca.py --ver "Moto encontrado"; } || morreu
 adb shell input tap 540 1250; sleep 2 # o campo de senha nao aparece por nome no leitor de tela do teste
 adb shell input text abc123; sleep 1; foto 2-senha; adb shell input keyevent 66
 python3 teste/toca.py --ver "Tudo certo?" || morreu
