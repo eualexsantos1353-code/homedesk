@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
     private static final String BASE = "https://homedesk.app/";
     private WebView web; private View cadeado; private FrameLayout raiz;
     private final ExecutorService fila = Executors.newCachedThreadPool(), teclas = Executors.newSingleThreadExecutor();
-    private volatile boolean tvAcesa, painel, pausaLigar = true, segura; private static WeakReference<MainActivity> aqui = new WeakReference<>(null); private boolean naFrente, ouvindo; private long saiuFrente; private boolean travado, pedindo; private long saiu, ultTecla;
+    private volatile boolean tvAcesa, painel, pausaLigar = true, segura; private static WeakReference<MainActivity> aqui = new WeakReference<>(null); private boolean naFrente, ouvindo; private long saiuFrente; private boolean travado, pedindo; private long saiu, ultTecla; private Sentidos sentidos;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b); aqui = new WeakReference<>(this); painel = liga("painel", false) && Moto.logado(this); if (painel) preparaPainel();
@@ -69,7 +69,7 @@ public class MainActivity extends Activity {
         raiz.addView(web, new FrameLayout.LayoutParams(-1, -1)); montaCadeado(); if (!painel) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED); // saindo do painel, a tela volta a ficar em pe
         web.loadUrl(painel ? BASE + "painel" : BASE);
         travado = !painel && trancar(); cadeado.setVisibility(travado ? View.VISIBLE : View.GONE); Vigia.agenda(this);
-        if (painel) { registerReceiver(apagou, new IntentFilter(Intent.ACTION_SCREEN_OFF)); ouvindo = true; Alarme.agenda(this); }
+        if (painel) { sentidos = new Sentidos(this, (q, a, b) -> js("HDsente", q, a, b)); registerReceiver(apagou, new IntentFilter(Intent.ACTION_SCREEN_OFF)); ouvindo = true; Alarme.agenda(this); }
     }
 
     // ---------- botao de ligar do Moto ----------
@@ -143,6 +143,8 @@ public class MainActivity extends Activity {
         /** Copia da vida do Moto, guardada neste celular para trazer ele de volta se o aparelho dele pifar. */
         @JavascriptInterface public void almaGuarda(String t) { if (t == null || t.isEmpty() || t.length() > 200000) return; File f = new File(getFilesDir(), "moto.alma"), n = new File(getFilesDir(), "moto.alma.t"); try (java.io.FileOutputStream o = new java.io.FileOutputStream(n)) { o.write(t.getBytes(java.nio.charset.StandardCharsets.US_ASCII)); } catch (IOException e) { return; } if (n.renameTo(f)) Moto.prefs(MainActivity.this).edit().putLong("almaEm", System.currentTimeMillis()).apply(); }
         @JavascriptInterface public String almaPega() { try { return new String(java.nio.file.Files.readAllBytes(new File(getFilesDir(), "moto.alma").toPath()), java.nio.charset.StandardCharsets.US_ASCII); } catch (IOException e) { return ""; } }
+        /** A tela carregou: conta de novo como esta a luz agora. */
+        @JavascriptInterface public void sentidos() { runOnUiThread(() -> { if (sentidos != null && naFrente) { sentidos.desliga(); sentidos.liga(); } }); }
         @JavascriptInterface public void botao(boolean v) { pausaLigar = v; }
         @JavascriptInterface public void alarmes(String t) { if (t != null && t.length() < 40000 && Moto.prefs(MainActivity.this).getString("ip", "").equals("127.0.0.1")) Alarme.guarda(MainActivity.this, t); }
         @JavascriptInterface public String alarme() { return String.valueOf(Despertador.tocando); }
@@ -188,8 +190,8 @@ public class MainActivity extends Activity {
         cadeado = l; raiz.addView(l, new ViewGroup.LayoutParams(-1, -1));
     }
     private void abreCadeado() { pergunta(() -> { travado = false; cadeado.setVisibility(View.GONE); }, () -> { }); }
-    @Override protected void onResume() { super.onResume(); naFrente = true; if (!painel) js("HDinfo"); }
-    @Override protected void onPause() { super.onPause(); naFrente = false; saiuFrente = SystemClock.elapsedRealtime(); }
+    @Override protected void onResume() { super.onResume(); naFrente = true; if (sentidos != null) sentidos.liga(); if (!painel) js("HDinfo"); }
+    @Override protected void onPause() { super.onPause(); naFrente = false; if (sentidos != null) sentidos.desliga(); saiuFrente = SystemClock.elapsedRealtime(); }
     @Override protected void onStart() { super.onStart(); if (!painel && saiu > 0 && SystemClock.elapsedRealtime() - saiu > 60000 && trancar()) { travado = true; cadeado.setVisibility(View.VISIBLE); } if (travado) cadeado.post(this::abreCadeado); web.onResume(); }
     @Override protected void onStop() { super.onStop(); saiu = SystemClock.elapsedRealtime(); web.onPause(); }
     @Override protected void onDestroy() { super.onDestroy(); if (ouvindo) unregisterReceiver(apagou); if (aqui.get() == this) aqui.clear(); fila.shutdown(); teclas.shutdown(); web.destroy(); }

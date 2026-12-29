@@ -1,5 +1,6 @@
-- O Moto não fica mais só em pé e sentado: a cabeça dele dá a ideia, mas não manda mais ele parar
-- Ele tem um tamanho só, um pouco menor do que antes, e não cresce nem encolhe a cada atividade
-- Quando sai para buscar alguma coisa, ele some por inteiro
-- Toque que o vidro trincado faz sozinho não interrompe mais o que ele está fazendo
-- Sentado, o sapato não entra mais na barriga: as pernas vão para a frente e para os lados, e o braço passa por fora do corpo
+- O Moto sente a casa: a luz da sala, o móvel balançando, batidinhas, o celular inclinado, uma mão chegando perto e alguém chegando ou saindo (pelo Wi-Fi, sem saber quem)
+- Ele junta as pistas: sala escura e TV desligada, a casa foi dormir; sala escura e filme, virou cinema; fim de jogo apertado, ele prende a respiração
+- Ele percebe o que você muda no aplicativo e quando ele mesmo muda de versão
+- Chuva de verdade: pingos nele, corre, escorrega, pula na poça, se esconde atrás dos números, capa amarela, guarda-chuva maior que ele, vento levando e cabaninha para se secar
+- Passar a mão na frente ou dar duas batidinhas no móvel pausa a TV; brilho que acompanha a luz da sala; a TV desliga se todo mundo dormiu; aviso se mexerem no Moto sem ninguém em casa
+- A mão segura os brinquedos, a água cai no lugar certo, a bacia é levada com as duas mãos e o pulo nos números ficou mais rápido

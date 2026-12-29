@@ -34,6 +34,7 @@ public class Vigia extends JobService {
         if ("dono".equals(j.optString("papel"))) {
             JSONObject b = j.optJSONObject("bat"); boolean baixa = b != null && b.optInt("p", 100) <= 20 && !b.optBoolean("carga"), quente = b != null && b.optDouble("t") >= 45, parada = !j.optBoolean("ponte", true);
             uma(c, s, e, "v_baixa", baixa, 2, "Bateria do Moto baixa", b == null ? "" : "Está em " + b.optInt("p") + "%. Coloca ele na tomada."); uma(c, s, e, "v_quente", quente, 3, "O Moto está quente", b == null ? "" : b.optDouble("t") + " °C. Tira ele da tomada."); uma(c, s, e, "v_parada", parada, 4, "A ponte da TV parou", "Abre o HomeDesk e toca em Tudo certo?");
+            long me = j.optLong("mexeram"); if (me > s.getLong("v_mexeram", 0)) { e.putLong("v_mexeram", me); if (System.currentTimeMillis() - me < 36 * 3600000L) avisa(c, 7, "Mexeram no Moto", "Foi " + new java.text.SimpleDateFormat("dd/MM 'às' HH:mm", java.util.Locale.forLanguageTag("pt-BR")).format(new java.util.Date(me)) + ", sem nenhum celular da casa no Wi-Fi."); }
             String l = j.optString("lumen"), antes = s.getString("v_lumen", ""); if (!l.isEmpty()) { if (!antes.isEmpty() && !antes.equals(l)) avisa(c, 5, "Lumen " + l + " na TV", "A TV já está com essa versão."); e.putString("v_lumen", l); }
         }
         e.apply(); Widget.mostra(c, null, null);
