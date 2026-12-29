@@ -1,6 +1,4 @@
-- O Moto agora tem 16 sentimentos, misturados, que passam devagar: entraram vergonha, orgulho, frustração, teimosia, saudade, medo, alívio, carinho e empolgação
-- No meio do violão, livro, desenho, jogo e fone ele decide: erra, tenta de novo devagar, insiste, ri, disfarça, mostra ou guarda e vai fazer outra coisa
-- O sentimento muda o corpo inteiro: andar, antena, respiração, braços, tamanho do gesto e paciência
-- Gol, derrota, trovão, bateria fraca e celular quente ficam nele por horas
-- Se o painel fechar, ele volta sentindo o que sentia
-- Vendo filme ou série, ele acompanha mais e anda menos de um lado para o outro
+- O Moto ficou bem maior em todas as telas: relógio, Lumen, Vibe, série, filme, vídeo, placar e próximo jogo. Dá para ver de longe o que ele faz
+- O relógio, o placar e os textos foram para a esquerda e o espaço da direita é dele
+- Às vezes ele atravessa a tela inteira andando e volta
+- A capa do filme ficou mais escura para ele aparecer melhor
