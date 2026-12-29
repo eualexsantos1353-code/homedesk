@@ -21,7 +21,7 @@ const l=el?.querySelector('.t[data-t=rel] .l');if(l){const o=onde==='rel'&&!X.fa
 // d: dados da casa. op: { m (modo), l (telas), w, h, al, off, previa }
 // sem capa atras, metade da tela e preto vazio: ali ele cresce
 // quem olha de longe precisa ver o que ele faz: ele ocupa quase a altura toda, em todas as telas
-const AMPLO={y:-3.56,s:.9,a:.262,b:.39,l:.64,amplo:1},FILME={...AMPLO,filme:1};let espera=0;
+const AMPLO={y:-3.56,s:.7,a:.222,b:.415,l:.7,amplo:1},FILME={...AMPLO,filme:1};let espera=0;
 export function liga(alvo,d,op){dados=d;previa=!!op.previa;W=op.w;H=op.h;const m=op.m;let o=palco?'palco':Date.now()<golAte?'gol':op.al>=2?'al':op.off?'':m==='on'?(d.cfg.avtv===false?'':'tv'):m==='jo'?'hora':'rel';if((o==='rel'||o==='hora')&&!previa){const k=op.l[alvo._i];if(k==='jogo'||k==='placar')o=k}
 const tr=alvo.querySelector('.tr'),i=o==='tv'?op.l.indexOf('tv'):o==='hora'||o==='jogo'||o==='placar'?op.l.indexOf(o):op.l.indexOf('rel');
 if(d.cfg.av&&!falhou){if(o==='rel'||o==='hora')mede(tr.children[i]?.querySelector('.duo'));else if(o==='al')mede(alvo.querySelector('.al0 .duo'));else if(!op.off)digs=[]}
@@ -69,11 +69,11 @@ const estou=()=>{const L=X.local||'chao',x=pose().lugar.x/(r()*.42),t={chao:X.ar
 let J1={ted:0};async function pensa(ev){if(!cabeca||!ok||previa)return;clearTimeout(tm);if(pensando){filaEv=ev;return}if(est!=='ok'||!onde){return}const f=proxP-Date.now();if(f>0){filaEv='';pensaEm(ev,f);return}pensando=true;desde=Date.now();const vez=++nVez;proxP=Date.now()+12000;const a0=X.area;let R0=null;try{J1=corpoJ();const J=J1;R0=await cabeca({evento:ev,corpo:{energia:J.ene,tedio:J.ted,saudade:J.car,alegria:J.ale,curiosidade:J.cur},tenso:J.ten,sente:Object.fromEntries(forte().map(k=>[k,+J[k].toFixed(2)])),como:caminho(),fez:feito.splice(0).slice(-6),favorito:favorito(),onde:estou(),area:X.area,toque:/tocou/.test(ev)})}catch{}if(vez!==nVez)return;pensando=false;
 if(!R0?.passos){pensaEm(ev==='x'?'':ev,R0?.st==='indo'?6000:R0?.st==='fora'||!R0?.st?50000:120000);return}if(est!=='ok'||!onde||X.area!==a0){if(est==='ok'&&onde)pensaEm('a tela mudou',2000);return}
 Object.assign(X.vont,{ene:R0.corpo.energia,son:R0.corpo.sono,ted:R0.corpo.tedio,sau:R0.corpo.saudade});X.humor.ale=R0.corpo.alegria;X.humor.ene=R0.corpo.energia;
-// a cabeca muda o que ele sente aos poucos. so o sono vem direto, porque quem cuida dele e o servidor
-jeito({son:R0.corpo.sono});{const C=R0.corpo,q=(v,a)=>lim(((v??a)-a)*.7,-.3,.3);sente({ene:q(C.energia,J1.ene),ale:q(C.alegria,J1.ale),car:q(C.saudade,J1.car),ted:q(C.tedio,J1.ted),cur:q(C.curiosidade,J1.cur)})}const cl=R0.passos.find(q=>q.a==='assiste');if(cl&&dados?.tv.toca)climaDe=[dados.tv.toca.titulo,cl.como];
-// a cabeca pode pedir calma. se ele ja esta inquieto, a vontade do corpo vence
-const calma=R0.passos.every(q=>['fica','senta','olha'].includes(q.a)),fim=()=>{if(filaEv){const e=filaEv;filaEv='';pensaEm(e,100)}else pensaEm(NADA,R0.volto*1000)};
-let esp=0;const segue=()=>{if(est!=='ok'||!onde||X.area!==a0)return;if(calma&&X.vivo){sente({exc:-.1});fim();return}if(X.ac||X.fila.length||X.grande&&esp++<400)return setTimeout(segue,250);fim();compoe(R0.passos,viver)};segue()}
+// a cabeca muda o que ele sente aos poucos. sono e cansaco sao do corpo: a cabeca nao pode deixar ele largado
+{const C=R0.corpo,q=(v,a)=>lim(((v??a)-a)*.4,a<.45?-.02:-.08,.12);sente({ene:q(C.energia,J1.ene),ale:q(C.alegria,J1.ale),car:q(C.saudade,J1.car),ted:q(C.tedio,J1.ted),cur:q(C.curiosidade,J1.cur)})}const cl=R0.passos.find(q=>q.a==='assiste');if(cl&&dados?.tv.toca)climaDe=[dados.tv.toca.titulo,cl.como];
+// a cabeca da a ideia, quem vive e o corpo: "fica parado" e "senta" nunca mandam nele, e nada interrompe o que ele esta fazendo
+let leves=0;const ideia=R0.passos.filter(q=>!['fica','senta','olha','vive'].includes(q.a)||leves++<1).map(q=>['fica','senta','olha'].includes(q.a)?{...q,s:Math.min(q.s||3,4)}:q),so1=ideia.every(q=>['fica','senta','olha'].includes(q.a)),fim=()=>{if(filaEv){const e=filaEv;filaEv='';pensaEm(e,100)}else pensaEm(NADA,R0.volto*1000)};
+fim();if(so1)return;if(X.vivo&&X.hist)X.pede=ideia;else if(!X.ac&&!X.fila.length)compoe(ideia,viver)}
 // sem a cabeca dizer nada, o clima da TV vem so do que da para saber
 let climaDe=['',''];const climaTv=d=>{const t=d.tv.toca;if(!d.tv.acesa)return'';if(!t)return/^(Lumen|Vibe|YouTube)$/.test(d.tv.app)?'escolhe':'';if(!t.toca)return'espera';if(climaDe[0]===t.titulo)return climaDe[1];return t.tipo==='musica'?'danca':t.tipo==='audio'?'escuta':'curioso'};
 // o corpo responde na hora, e a cabeca fica sabendo em seguida
@@ -113,8 +113,9 @@ const rel=(x,y)=>{const l=pose().lugar;return[((x/W-.5)*r()-l.x)/l.s,((.5-y/H)*8
 const vejo=()=>ok&&onde&&cv.isConnected&&(onde==='al'||onde==='gol'||el?._i===+cv.dataset.i);
 export const olha=(x,y)=>{if(!vejo())return;tocou=Date.now();const[u,v]=rel(x,y);X.dedo={x:lim(u/3.2,-1.3,1.3),y:lim((v-4.4)/3,-1.1,1.3),t:1.3}};
 export const acerta=(x,y)=>{if(!vejo()||onde==='gol')return false;const[u,v]=rel(x,y);return Math.abs(u)<2.7&&v>-.4&&v<7.6};
-export const toca=(x,y)=>{tocou=Date.now();const v=rel(x,y)[1];if(est==='palco')return;if(X.naCama){toque('barriga');return}const z=v>3.6?'cabeca':v>.9?'barriga':'pe',dorm=X.fica==='dorme'||X.hist?.p?.dm;seg=Date.now()-ultT<6000?seg+1:1;ultT=Date.now();toque(z);if(est==='ok')pensaEm((dorm?'eu estava dormindo e ':'')+'alguém tocou '+(z==='cabeca'?'na minha cabeça':z==='barriga'?'na minha barriga':'nos meus pés')+(seg>2?`, já são ${seg} toques seguidos`:''),2600)};
-let ultT=0;export const tocaFora=(x,y)=>{if(!vejo()||est!=='ok')return;tocou=Date.now();if(X.naCama)return;if(X.hist?.p?.ate==null)pensaEm(`alguém tocou na tela em x=${(x/W*2-1).toFixed(1)}, longe de mim`+(X.local==='fora'?', e eu estou fora da tela':''),1800)};
+const TOQ=[];const cansou=(x,y)=>{const n=Date.now();while(TOQ.length&&n-TOQ[0].n>4*6e4)TOQ.shift();let k=0,u=0;for(const q of TOQ)if(Math.hypot(q.x-x,q.y-y)<W*.05&&q.n-u>4000){k++;u=q.n}TOQ.push({x,y,n});return k>=3||TOQ.length>14};
+export const toca=(x,y)=>{if(cansou(x,y)&&!X.naCama){X.sorri=1.2;return}tocou=Date.now();const v=rel(x,y)[1];if(est==='palco')return;if(X.naCama){toque('barriga');return}const z=v>3.6?'cabeca':v>.9?'barriga':'pe',dorm=X.fica==='dorme'||X.hist?.p?.dm;seg=Date.now()-ultT<6000?seg+1:1;ultT=Date.now();toque(z);if(est==='ok')pensaEm((dorm?'eu estava dormindo e ':'')+'alguém tocou '+(z==='cabeca'?'na minha cabeça':z==='barriga'?'na minha barriga':'nos meus pés')+(seg>2?`, já são ${seg} toques seguidos`:''),2600)};
+let ultT=0;export const tocaFora=(x,y)=>{if(!vejo()||est!=='ok'||cansou(x,y))return;tocou=Date.now();if(X.naCama)return;if(X.hist?.p?.ate==null)pensaEm(`alguém tocou na tela em x=${(x/W*2-1).toFixed(1)}, longe de mim`+(X.local==='fora'?', e eu estou fora da tela':''),1800)};
 // ---------- voz e apresentacao ----------
 let som=null,med=null,voz=null,no=null;const boca=new Uint8Array(1024);
 const diz=async(t,fim)=>{const g=++ger,i=FALAS.indexOf(t);let b=null;if(dados.cfg.voz!==false&&i>=0)try{som??=new AudioContext();som.resume();if(!med){med=som.createAnalyser();med.fftSize=1024;const g=som.createGain(),k=som.createDynamicsCompressor();g.gain.value=2.4;k.threshold.value=-9;k.knee.value=6;k.ratio.value=16;k.attack.value=.003;k.release.value=.12;med.connect(g);g.connect(k);k.connect(som.destination)}voz??=fetch('/voz.json').then(x=>x.json());const l=await voz;b=await som.decodeAudioData(Uint8Array.from(atob(l[i]),c=>c.charCodeAt(0)).buffer)}catch{voz=null}if(g!==ger||!palco)return;

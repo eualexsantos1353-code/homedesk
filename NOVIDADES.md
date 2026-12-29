@@ -1,5 +1,4 @@
-- Cama nova, vista de lado: ele sobe, deita de verdade, põe a cabeça no travesseiro e puxa o cobertor
-- À noite ele veste pijama antes de dormir e tira quando amanhece
-- Os números do relógio viraram brinquedo: ele batuca, empurra um em cima do outro, arruma o que entortou
-- Às vezes ele traz uma bacia, sobe nos números, pula de um para o outro e mergulha
-- O pufe agora acompanha o tamanho dele
+- O Moto não fica mais só em pé e sentado: a cabeça dele dá a ideia, mas não manda mais ele parar
+- Ele tem um tamanho só, um pouco menor do que antes, e não cresce nem encolhe a cada atividade
+- Quando sai para buscar alguma coisa, ele some por inteiro
+- Toque que o vidro trincado faz sozinho não interrompe mais o que ele está fazendo
