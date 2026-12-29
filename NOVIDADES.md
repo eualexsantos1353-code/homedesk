@@ -3,3 +3,5 @@
 - Rir, comemorar, ficar triste, sentir medo e se espreguiçar também vieram de gente de verdade
 - No trampolim ele não muda mais de tamanho: quem encolhe e desce é o relógio, e depois ele levanta tudo de volta
 - Uma animação para cada aplicativo da TV: claquete e óculos 3D no Lumen e nos outros de filme, câmera no tripé no YouTube, mesa de DJ ou microfone no Vibe, controle remoto na TV, lupa no que ele não conhece, bandeira e corneta com jogo rolando
+- Todas as animações refeitas por cima: toma impulso antes do gesto, vai rápido, passa um pouquinho e assenta; o peso vai para um pé, o calcanhar levanta, o corpo vira junto com o rosto, os braços chegam um tiquinho depois e a mão faz curva em vez de linha reta
+- Parado lendo, vendo TV ou segurando alguma coisa, ele não congela mais: balança, troca o apoio e mexe os pés
