@@ -38,3 +38,8 @@
 - O relógio encolhe em todas as brincadeiras grandes, e ele pode trocar de roupa escondido atrás dos números
 - Ouvir a sala (começa desligado): "Moto!", pausa, continua, liga e desliga a TV, boa noite e que horas são. O som não é gravado nem sai do aparelho
 - O ouvido agora escuta voz baixa e de longe, e entende melhor com a TV falando. Novo: "Moto, se apresenta"
+- O Moto ganhou vida própria de verdade: motivo para cada sentimento, humor do dia, jeito que muda com as semanas, vontades que enchem e transbordam, o que ele espera que aconteça, desabafo e atenção
+- Com o ouvido ligado, ele acha a batida da música que toca na sala e dança no tempo dela. Só o ritmo é medido, nunca o som
+- Fim de jogo: quando você para de jogar no PS4, aparece quanto tempo foi e os troféus do dia
+- Cópia completa no seu celular: a vida do Moto, o painel e os alarmes. Senhas e chaves ficam de fora
+- Aviso quando a conta da PlayStation está para vencer ou venceu, e quando a bateria do Moto fica dias em 100%

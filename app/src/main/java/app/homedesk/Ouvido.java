@@ -29,14 +29,15 @@ import java.util.zip.ZipInputStream;
  *  A unica coisa que vem da internet e o dicionario de portugues, baixado uma vez quando ligam o ouvido. */
 final class Ouvido {
     interface Conta { void conta(String que, double nivel); }
+    interface Bate { void bate(double bpm, double desde); }
     private static final String URL_PT = "https://raw.githubusercontent.com/eualexsantos1353-code/homedesk/main/modelo/ouvido-pt.zip", SHA_PT = "50ca867d8da4d739317c625c0b35d69755863ee91e14250cd6f7dd293a3813e1";
     private static final int TAXA = 16000, BLOCO = 1600; // um decimo de segundo
     private static final String[] FRASES = {"moto", "moto pausa", "moto pausar", "moto continua", "moto liga a televisão", "moto desliga a televisão", "moto ligar a televisão", "moto desligar a televisão", "moto liga a teve", "moto desliga a teve", "moto boa noite", "moto que horas são", "moto se apresenta", "moto se apresente", "a moto", "da moto", "minha moto", "uma moto", "de moto", "[unk]"};
     // palavras parecidas entram de isca, para "motor", "foto" e "muito" nao virarem Moto
     private static final String ISCA = "motor morto noto nota foto fotos muito muita muitos todo toda tudo outro outra o obrigado voto pouco louco doutor por favor não sim eu você ele ela que como quando onde isso esse essa vai vamos foi tem aqui agora hoje amanhã ontem casa carro mais menos bom bem boa";
-    private final Context c; private final Conta conta; private volatile Thread fio; private volatile boolean surdo;
+    private final Context c; private final Conta conta; private final Bate bate; private volatile Thread fio; private volatile boolean surdo;
 
-    Ouvido(Context c, Conta k) { this.c = c.getApplicationContext(); conta = k; }
+    Ouvido(Context c, Conta k, Bate b) { this.c = c.getApplicationContext(); conta = k; bate = b; }
     static boolean pode(Context c) { return c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED; }
     boolean ligado() { return fio != null; }
     void liga() { if (fio != null || !pode(c)) return; Thread t = new Thread(this::vive, "ouvido"); fio = t; t.start(); }
@@ -50,17 +51,18 @@ final class Ouvido {
             File d = modelo(eu); if (d == null || fio != eu) return; LibVosk.setLogLevel(LogLevel.WARNINGS); m = new Model(d.getPath()); r = new Recognizer(m, TAXA, frases()); r.setWords(true);
             int min = AudioRecord.getMinBufferSize(TAXA, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
             a = new AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, TAXA, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, Math.max(min, BLOCO * 8)); if (a.getState() != AudioRecord.STATE_INITIALIZED) { conta.conta("erro", 0); return; }
-            a.startRecording(); conta.conta("pronto", 0); short[] b = new short[BLOCO], antes = new short[BLOCO * 3]; Nivel n = new Nivel(); int resto = 0; float ganho = 1;
+            a.startRecording(); conta.conta("pronto", 0); short[] b = new short[BLOCO], antes = new short[BLOCO * 3]; Nivel n = new Nivel(); Ritmo rit = new Ritmo(); int resto = 0; float ganho = 1;
             while (fio == eu) {
                 int l = a.read(b, 0, BLOCO); if (l <= 0) { if (l < 0) { conta.conta("erro", 0); return; } continue; }
-                if (surdo) { if (resto > 0) { r.reset(); resto = 0; } continue; }
+                if (surdo) { if (rit.bpm > 0) bate.bate(0, 0); rit.zera(); if (resto > 0) { r.reset(); resto = 0; } continue; }
+                if (rit.le(b, l)) bate.bate(rit.bpm, rit.desde); // musica tocando: conta so o ritmo
                 int q = n.le(b, l); if ((q & 2) != 0) conta.conta("grito", n.forte());
                 if ((q & 1) != 0) { if (resto == 0) { ganho = n.ganho(); r.acceptWaveForm(alto(antes, antes.length, ganho), antes.length); } resto = 9; } // comecou alguem a falar: inclui o pedacinho de antes
                 if (resto > 0) { if (r.acceptWaveForm(alto(b, l, ganho), l)) fala(r.getResult()); if (--resto == 0) { fala(r.getFinalResult()); r.reset(); } }
                 System.arraycopy(antes, l, antes, 0, antes.length - l); System.arraycopy(b, 0, antes, antes.length - l, l);
             }
         } catch (Throwable e) { if (fio == eu) conta.conta("erro", 0); }
-        finally { try { if (a != null) { a.stop(); a.release(); } } catch (Exception ignored) { } if (r != null) r.close(); if (m != null) m.close(); if (fio == eu) fio = null; }
+        finally { bate.bate(0, 0); try { if (a != null) { a.stop(); a.release(); } } catch (Exception ignored) { } if (r != null) r.close(); if (m != null) m.close(); if (fio == eu) fio = null; }
     }
     // quem fala de longe chega bem baixinho no microfone: aumenta antes de reconhecer
     private static short[] alto(short[] b, int l, float g) { short[] o = new short[l]; for (int i = 0; i < l; i++) o[i] = (short) Math.max(-32767, Math.min(32767, b[i] * g)); return o; }

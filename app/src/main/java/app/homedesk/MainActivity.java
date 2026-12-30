@@ -69,7 +69,7 @@ public class MainActivity extends Activity {
         raiz.addView(web, new FrameLayout.LayoutParams(-1, -1)); montaCadeado(); if (!painel) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED); // saindo do painel, a tela volta a ficar em pe
         web.loadUrl(painel ? BASE + "painel" : BASE);
         travado = !painel && trancar(); cadeado.setVisibility(travado ? View.VISIBLE : View.GONE); Vigia.agenda(this);
-        if (painel) { sentidos = new Sentidos(this, (q, v, w) -> js("HDsente", q, v, w)); registerReceiver(apagou, new IntentFilter(Intent.ACTION_SCREEN_OFF)); ouvindo = true; Alarme.agenda(this); ouvido = new Ouvido(this, (q, v) -> js("HDouve", q, v)); }
+        if (painel) { sentidos = new Sentidos(this, (q, v, w) -> js("HDsente", q, v, w)); registerReceiver(apagou, new IntentFilter(Intent.ACTION_SCREEN_OFF)); ouvindo = true; Alarme.agenda(this); ouvido = new Ouvido(this, (q, v) -> js("HDouve", q, v), (v, w) -> js("HDritmo", v, w)); }
     }
 
     // ---------- botao de ligar do Moto ----------
@@ -141,7 +141,7 @@ public class MainActivity extends Activity {
         /** Volume da voz do Moto. So no painel. */
         @JavascriptInterface public void som(int v) { if (!painel) return; android.media.AudioManager m = getSystemService(android.media.AudioManager.class); int t = m.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC); try { m.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, Math.round(t * Math.max(0, Math.min(100, v)) / 100f), 0); } catch (SecurityException ignored) { } }
         /** Copia da vida do Moto, guardada neste celular para trazer ele de volta se o aparelho dele pifar. */
-        @JavascriptInterface public void almaGuarda(String t) { if (t == null || t.isEmpty() || t.length() > 200000) return; File f = new File(getFilesDir(), "moto.alma"), n = new File(getFilesDir(), "moto.alma.t"); try (java.io.FileOutputStream o = new java.io.FileOutputStream(n)) { o.write(t.getBytes(java.nio.charset.StandardCharsets.US_ASCII)); } catch (IOException e) { return; } if (n.renameTo(f)) Moto.prefs(MainActivity.this).edit().putLong("almaEm", System.currentTimeMillis()).apply(); }
+        @JavascriptInterface public void almaGuarda(String t) { if (t == null || t.isEmpty() || t.length() > 1500000) return; File f = new File(getFilesDir(), "moto.alma"), n = new File(getFilesDir(), "moto.alma.t"); try (java.io.FileOutputStream o = new java.io.FileOutputStream(n)) { o.write(t.getBytes(java.nio.charset.StandardCharsets.US_ASCII)); } catch (IOException e) { return; } if (n.renameTo(f)) Moto.prefs(MainActivity.this).edit().putLong("almaEm", System.currentTimeMillis()).apply(); }
         @JavascriptInterface public String almaPega() { try { return new String(java.nio.file.Files.readAllBytes(new File(getFilesDir(), "moto.alma").toPath()), java.nio.charset.StandardCharsets.US_ASCII); } catch (IOException e) { return ""; } }
         /** O ouvido do Moto. So no painel, e so depois que ligam nos ajustes e deixam aqui no aparelho. */
         @JavascriptInterface public String ouvido(boolean v) { if (!painel) return ""; boolean pode = Ouvido.pode(MainActivity.this); runOnUiThread(() -> { querOuvir = v; if (ouvido == null) return; if (!v) { ouvido.desliga(); pediuMic = false; } else if (Ouvido.pode(MainActivity.this)) { if (naFrente) ouvido.liga(); } else if (!pediuMic) { pediuMic = true; requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 8); } }); return pode ? "sim" : "pede"; }
