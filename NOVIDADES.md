@@ -25,3 +25,15 @@
 - Corrigido: ao sair de um vídeo do YouTube a tela ficava preta, só com o Moto parado
 - PS4: conecte a sua PlayStation em Moto, Painel, PS4. O painel mostra o jogo com a capa, e ele joga junto
 - Troféu novo no PS4 ele ergue a taça
+- Passar a mão na frente agora liga a TV quando ela está desligada, e a batidinha no móvel ficou bem mais sensível, sem se confundir com o grave do som
+- Futebol no tempo da sua TV: aperte "O juiz apitou" no aviso ou no aplicativo, ou acerte pelo relógio da transmissão, e ele só comemora quando você vê
+- Pênalti, bola na trave, quase gol e VAR, quando a narração do placar conta. Antes do jogo ele fica ansioso, e no intervalo alonga e bebe água
+- Seis sentimentos novos: inveja, culpa, nostalgia, compaixão, desprezo e solidão
+- Camisas da temporada do Corinthians e uma retrô, sem escudo nem marca, com as cores atualizadas sozinhas
+- Calor com leque, língua de fora ou ventiladorzinho; vento que mexe em tudo; sol ou lua conforme a hora
+- A corujinha dorme de dia no cantinho, ele cobre ela com a mantinha, e à noite brincam de esconde-esconde
+- Ele cola o desenho na tela até o dia virar, e as conquistas ganharam cama, capa, moldura e camisa
+- Carinho que cresce: passando a mão devagar, ele se entrega até abraçar a tela
+- Aprende a hora em que a casa chega e dorme, e sonha com o que aconteceu no dia
+- O relógio encolhe em todas as brincadeiras grandes, e ele pode trocar de roupa escondido atrás dos números
+- Ouvir a sala (começa desligado): "Moto!", pausa, continua, liga e desliga a TV, boa noite e que horas são. O som não é gravado nem sai do aparelho
