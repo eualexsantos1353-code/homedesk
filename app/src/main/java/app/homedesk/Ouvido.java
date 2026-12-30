@@ -31,7 +31,7 @@ final class Ouvido {
     interface Conta { void conta(String que, double nivel); }
     private static final String URL_PT = "https://raw.githubusercontent.com/eualexsantos1353-code/homedesk/main/modelo/ouvido-pt.zip", SHA_PT = "50ca867d8da4d739317c625c0b35d69755863ee91e14250cd6f7dd293a3813e1";
     private static final int TAXA = 16000, BLOCO = 1600; // um decimo de segundo
-    private static final String[] FRASES = {"moto", "moto pausa", "moto pausar", "moto continua", "moto liga a televisão", "moto desliga a televisão", "moto ligar a televisão", "moto desligar a televisão", "moto liga a teve", "moto desliga a teve", "moto boa noite", "moto que horas são", "a moto", "da moto", "minha moto", "uma moto", "de moto", "[unk]"};
+    private static final String[] FRASES = {"moto", "moto pausa", "moto pausar", "moto continua", "moto liga a televisão", "moto desliga a televisão", "moto ligar a televisão", "moto desligar a televisão", "moto liga a teve", "moto desliga a teve", "moto boa noite", "moto que horas são", "moto se apresenta", "moto se apresente", "a moto", "da moto", "minha moto", "uma moto", "de moto", "[unk]"};
     // palavras parecidas entram de isca, para "motor", "foto" e "muito" nao virarem Moto
     private static final String ISCA = "motor morto noto nota foto fotos muito muita muitos todo toda tudo outro outra o obrigado voto pouco louco doutor por favor não sim eu você ele ela que como quando onde isso esse essa vai vamos foi tem aqui agora hoje amanhã ontem casa carro mais menos bom bem boa";
     private final Context c; private final Conta conta; private volatile Thread fio; private volatile boolean surdo;
@@ -50,37 +50,52 @@ final class Ouvido {
             File d = modelo(eu); if (d == null || fio != eu) return; LibVosk.setLogLevel(LogLevel.WARNINGS); m = new Model(d.getPath()); r = new Recognizer(m, TAXA, frases()); r.setWords(true);
             int min = AudioRecord.getMinBufferSize(TAXA, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
             a = new AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, TAXA, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, Math.max(min, BLOCO * 8)); if (a.getState() != AudioRecord.STATE_INITIALIZED) { conta.conta("erro", 0); return; }
-            a.startRecording(); conta.conta("pronto", 0); short[] b = new short[BLOCO], antes = new short[BLOCO * 3]; Nivel n = new Nivel(); int resto = 0;
+            a.startRecording(); conta.conta("pronto", 0); short[] b = new short[BLOCO], antes = new short[BLOCO * 3]; Nivel n = new Nivel(); int resto = 0; float ganho = 1;
             while (fio == eu) {
                 int l = a.read(b, 0, BLOCO); if (l <= 0) { if (l < 0) { conta.conta("erro", 0); return; } continue; }
                 if (surdo) { if (resto > 0) { r.reset(); resto = 0; } continue; }
                 int q = n.le(b, l); if ((q & 2) != 0) conta.conta("grito", n.forte());
-                if ((q & 1) != 0) { if (resto == 0) r.acceptWaveForm(antes, antes.length); resto = 9; } // comecou alguem a falar: inclui o pedacinho de antes
-                if (resto > 0) { if (r.acceptWaveForm(b, l)) fala(r.getResult()); if (--resto == 0) { fala(r.getFinalResult()); r.reset(); } }
+                if ((q & 1) != 0) { if (resto == 0) { ganho = n.ganho(); r.acceptWaveForm(alto(antes, antes.length, ganho), antes.length); } resto = 9; } // comecou alguem a falar: inclui o pedacinho de antes
+                if (resto > 0) { if (r.acceptWaveForm(alto(b, l, ganho), l)) fala(r.getResult()); if (--resto == 0) { fala(r.getFinalResult()); r.reset(); } }
                 System.arraycopy(antes, l, antes, 0, antes.length - l); System.arraycopy(b, 0, antes, antes.length - l, l);
             }
         } catch (Throwable e) { if (fio == eu) conta.conta("erro", 0); }
         finally { try { if (a != null) { a.stop(); a.release(); } } catch (Exception ignored) { } if (r != null) r.close(); if (m != null) m.close(); if (fio == eu) fio = null; }
     }
+    // quem fala de longe chega bem baixinho no microfone: aumenta antes de reconhecer
+    private static short[] alto(short[] b, int l, float g) { short[] o = new short[l]; for (int i = 0; i < l; i++) o[i] = (short) Math.max(-32767, Math.min(32767, b[i] * g)); return o; }
     private void fala(String json) { String q = entende(json); if (!q.isEmpty()) conta.conta(q, 0); }
 
-    /** So vale se a frase comeca com "moto". */
+    /** Com a TV falando, a frase dele vem grudada na dela. "Moto" vale no comeco, depois de uma pausa ou de som desconhecido; no meio da fala, so com um comando e nunca em "a moto", "da moto". */
     static String entende(String json) {
-        try { JSONObject o = new JSONObject(json); String t = o.optString("text").trim(); if (!t.equals("moto") && !t.startsWith("moto ")) return ""; JSONArray l = o.optJSONArray("result"); if (l == null || l.length() == 0 || l.getJSONObject(0).optDouble("conf") < .5) return ""; return comando(t); } catch (Exception e) { return ""; }
+        try {
+            JSONArray l = new JSONObject(json).optJSONArray("result"); if (l == null) return "";
+            for (int i = 0; i < l.length(); i++) {
+                JSONObject w = l.getJSONObject(i); if (!w.optString("word").equals("moto") || w.optDouble("conf") < .5) continue;
+                JSONObject v = i > 0 ? l.getJSONObject(i - 1) : null; String va = v == null ? "" : v.optString("word"); boolean livre = v == null || va.equals("[unk]") || w.optDouble("start") - v.optDouble("end") >= .25;
+                if (!livre && " a da de minha uma o do moto ".contains(" " + va + " ")) continue;
+                StringBuilder t = new StringBuilder("moto"); double certo = 1; for (int j = i + 1; j < Math.min(l.length(), i + 4); j++) { JSONObject x = l.getJSONObject(j); if (x.optString("word").equals("[unk]") || x.optDouble("start") - l.getJSONObject(j - 1).optDouble("end") > 1) break; if (j == i + 1) certo = x.optDouble("conf"); t.append(' ').append(x.optString("word")); }
+                String q = comando(t.toString()); if (q.isEmpty() || certo < .5) continue;
+                if (q.equals("chama") && !(livre && (l.length() == 1 || w.optDouble("conf") > .9 && w.optDouble("end") - w.optDouble("start") > .25))) continue;
+                return q;
+            }
+        } catch (Exception ignored) { }
+        return "";
     }
     static String comando(String t) {
-        String s = t.length() <= 5 ? "" : t.substring(5); return s.isEmpty() ? "chama" : s.startsWith("pausa") ? "pausa" : s.equals("continua") ? "continua" : s.startsWith("desliga") ? "desliga" : s.startsWith("liga") ? "liga" : s.equals("boa noite") ? "noite" : s.startsWith("que horas") ? "horas" : "";
+        String s = t.length() <= 5 ? "" : t.substring(5); return s.isEmpty() ? "chama" : s.startsWith("pausa") ? "pausa" : s.equals("continua") ? "continua" : s.startsWith("desliga") ? "desliga" : s.startsWith("liga") ? "liga" : s.equals("boa noite") ? "noite" : s.startsWith("que horas") ? "horas" : s.startsWith("se apresent") ? "apresenta" : "";
     }
     private static String frases() { JSONArray l = new JSONArray(); for (String s : FRASES) l.put(s); for (String s : ISCA.split(" ")) l.put(s); return l.toString(); }
 
     /** Mede o volume. Bit 1: tem alguem falando. Bit 2: barulho bem alto, tipo grito de gol. */
     static final class Nivel {
-        private double chao = 120, pico; private int altos, pausa;
+        private double chao = 30, pico; private int altos, pausa;
         int le(short[] b, int l) {
-            double s = 0; for (int i = 0; i < l; i++) s += b[i] * (double) b[i]; double v = Math.sqrt(s / l); chao += (v - chao) * (v < chao ? .2 : .006); chao = Math.max(30, Math.min(3000, chao)); pico = Math.max(v, pico * .9);
-            int q = v > chao * 1.9 && v > 110 ? 1 : 0; if (pausa > 0) pausa--; altos = v > Math.max(5200, chao * 6) ? altos + 1 : 0; if (altos >= 3 && pausa == 0) { pausa = 250; altos = 0; q |= 2; } return q;
+            double s = 0; for (int i = 0; i < l; i++) s += b[i] * (double) b[i]; double v = Math.sqrt(s / l); chao += (v - chao) * (v < chao ? .2 : .006); chao = Math.max(4, Math.min(3000, chao)); pico = Math.max(v, pico * .9);
+            int q = v > chao * 1.6 && v > 12 ? 1 : 0; if (pausa > 0) pausa--; altos = v > Math.max(1400, chao * 6) ? altos + 1 : 0; if (altos >= 3 && pausa == 0) { pausa = 250; altos = 0; q |= 2; } return q;
         }
-        double forte() { return Math.min(1, pico / 16000); }
+        float ganho() { return (float) Math.max(1, Math.min(30, 2500 / Math.max(1, chao * 6))); }
+        double forte() { return Math.min(1, pico / 6000); }
     }
 
     private File modelo(Thread eu) {
