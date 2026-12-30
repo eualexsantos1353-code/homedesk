@@ -1,11 +1,10 @@
 - O Moto anda, corre e pula com o ritmo, o peso e o balanço tirados de gravações de pessoas, e cada sentimento anda do seu jeito: feliz, criança, triste, cansado, bravo, orgulhoso e com vergonha
-- Brincadeiras novas: amarelinha, bola, dança, polichinelo, equilibrar num pé só, "cadê? achou!" e varrer a casa com a vassoura maior que ele
+- Brincadeiras novas: bola, dança, polichinelo, equilibrar num pé só, "cadê? achou!" e varrer a casa com a vassoura maior que ele
 - Rir, comemorar, ficar triste, sentir medo e se espreguiçar também vieram de gente de verdade
 - No trampolim ele não muda mais de tamanho: quem encolhe e desce é o relógio, e depois ele levanta tudo de volta
 - Uma animação para cada aplicativo da TV: claquete e óculos 3D no Lumen e nos outros de filme, câmera no tripé no YouTube, mesa de DJ ou microfone no Vibe, controle remoto na TV, lupa no que ele não conhece, bandeira e corneta com jogo rolando
 - Todas as animações refeitas por cima: toma impulso antes do gesto, vai rápido, passa um pouquinho e assenta; o peso vai para um pé, o calcanhar levanta, o corpo vira junto com o rosto, os braços chegam um tiquinho depois e a mão faz curva em vez de linha reta
 - Parado lendo, vendo TV ou segurando alguma coisa, ele não congela mais: balança, troca o apoio e mexe os pés
-- Amarelinha de verdade: risca as casas, joga a pedrinha, pula num pé só e nos dois, pula a casa da pedra, dá a volta no céu e pega a pedra na volta
 - Bola nas mãos de verdade, dança montada em passos (robô, passo da lua, disco, giro), polichinelo sem esticar o braço, vassoura que ele segura pelo cabo e chuva com cada gota caindo num lugar
 - Ele mostra o ícone do aplicativo que abriram na TV, e o ícone do Vibe ficou o certo
 - Trampolim: o relógio encolhe liso e a bacia não muda mais de tamanho
