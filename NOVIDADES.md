@@ -37,3 +37,4 @@
 - Aprende a hora em que a casa chega e dorme, e sonha com o que aconteceu no dia
 - O relógio encolhe em todas as brincadeiras grandes, e ele pode trocar de roupa escondido atrás dos números
 - Ouvir a sala (começa desligado): "Moto!", pausa, continua, liga e desliga a TV, boa noite e que horas são. O som não é gravado nem sai do aparelho
+- O ouvido agora escuta voz baixa e de longe, e entende melhor com a TV falando. Novo: "Moto, se apresenta"
