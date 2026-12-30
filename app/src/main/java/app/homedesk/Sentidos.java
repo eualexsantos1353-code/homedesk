@@ -13,18 +13,18 @@ import android.os.SystemClock;
 final class Sentidos implements SensorEventListener {
     interface Conta { void conta(String que, double a, double b); }
     private final SensorManager m; private final Conta conta; private final Handler h = new Handler(Looper.getMainLooper());
-    private boolean ligado; private final float[] g = new float[3]; private final float[] base = new float[3]; private boolean temG, emTranco, torto; private long mexeu, contou, comecou, pertoEm, desde, inicioT, fimT, antesT, sujo, retoEm, incEm; private int batidas;
+    private final Batida bt = new Batida(); private long lento; private boolean ligado; private final float[] g = new float[3]; private final float[] base = new float[3]; private boolean temG, torto; private long mexeu, contou, comecou, pertoEm, desde, retoEm, incEm;
     private double pico, lado, luz = -1, luzDita = -1, luzNova = -1; private float longe = 1; private int quantos; private boolean perto;
 
     Sentidos(Context c, Conta k) { m = c.getSystemService(SensorManager.class); conta = k; }
 
     void liga() {
-        if (ligado || m == null) return; ligado = true; temG = false; desde = SystemClock.elapsedRealtime(); luzDita = -1;
+        if (ligado || m == null) return; ligado = true; temG = false; bt.zera(); lento = 0; desde = SystemClock.elapsedRealtime(); luzDita = -1;
         Sensor l = m.getDefaultSensor(Sensor.TYPE_LIGHT), a = m.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), p = m.getDefaultSensor(Sensor.TYPE_PROXIMITY);
-        try { if (l != null) m.registerListener(this, l, SensorManager.SENSOR_DELAY_NORMAL, h); if (a != null) m.registerListener(this, a, 20000, h); if (p != null) { longe = p.getMaximumRange(); m.registerListener(this, p, SensorManager.SENSOR_DELAY_NORMAL, h); } } catch (RuntimeException ignored) { }
+        try { if (l != null) m.registerListener(this, l, SensorManager.SENSOR_DELAY_NORMAL, h); if (a != null) m.registerListener(this, a, 5000, h); if (p != null) { longe = p.getMaximumRange(); m.registerListener(this, p, SensorManager.SENSOR_DELAY_NORMAL, h); } } catch (RuntimeException ignored) { }
         conta.conta("tem", (l != null ? 1 : 0) + (a != null ? 2 : 0) + (p != null ? 4 : 0), 0);
     }
-    void desliga() { if (!ligado) return; ligado = false; m.unregisterListener(this); h.removeCallbacks(firma); h.removeCallbacks(contaB); }
+    void desliga() { if (!ligado) return; ligado = false; m.unregisterListener(this); h.removeCallbacks(firma); }
 
     // a luz so conta quando muda de verdade e fica: farol passando e a propria tela nao valem
     private final Runnable firma = new Runnable() { @Override public void run() { if (!ligado || luz < 0) return; if (Math.abs(Math.log((luz + 1) / (luzNova + 1))) > .5) { luzNova = luz; h.postDelayed(this, 900); return; } conta.conta("luz", luz, luzDita); luzDita = luz; } };
@@ -36,12 +36,14 @@ final class Sentidos implements SensorEventListener {
             h.removeCallbacks(firma); if (Math.abs(Math.log((luz + 1) / (luzDita + 1))) > .75) { luzNova = luz; h.postDelayed(firma, 900); }
         } else if (e.sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
             if (!temG) { System.arraycopy(e.values, 0, g, 0, 3); System.arraycopy(e.values, 0, base, 0, 3); temG = true; retoEm = n; return; }
+            int q = bt.le(e.timestamp, e.values[0], e.values[1], e.values[2]); if (q > 0 && n - desde > 2500 && n - contou > 900) conta.conta("bate", q, 0);
+            if (e.timestamp - lento < 17000000L) return; lento = e.timestamp; // o resto continua no passo de antes, umas 50 vezes por segundo
             float x = e.values[0] - g[0], y = e.values[1] - g[1], z = e.values[2] - g[2]; for (int i = 0; i < 3; i++) g[i] += (e.values[i] - g[i]) * .035f;
             double f = Math.sqrt(x * x + y * y + z * z); if (n - desde < 2500) { System.arraycopy(g, 0, base, 0, 3); return; }
-            balanca(n, f, y); batida(n, f); inclina(n);
+            balanca(n, f, y); inclina(n);
         } else if (e.sensor.getType() == Sensor.TYPE_PROXIMITY) {
             boolean p = e.values[0] < Math.min(longe, 5f); if (p == perto) return; perto = p; if (n - desde < 1500) return; // passou rapido na frente: e um aceno. ficou: tem uma mao ali
-            if (p) { pertoEm = n; conta.conta("perto", 1, 0); } else { conta.conta("perto", 0, 0); if (pertoEm > 0 && n - pertoEm > 60 && n - pertoEm < 1100 && !presa(n)) conta.conta("mao", 1, 0); pertoEm = 0; }
+            if (p) { pertoEm = n; conta.conta("perto", 1, 0); } else { conta.conta("perto", 0, 0); if (pertoEm > 0 && n - pertoEm > 60 && n - pertoEm < 1900 && !presa(n)) conta.conta("mao", 1, 0); pertoEm = 0; }
         }
     }
     // sensor preso ou tela trincada: se ele pisca sem parar, nao e mao de ninguem
@@ -52,12 +54,6 @@ final class Sentidos implements SensorEventListener {
         if (f > .55) { if (n - mexeu > 1200) { pico = 0; quantos = 0; comecou = n; } mexeu = n; quantos++; if (f > pico) { pico = f; lado = y; } }
         if (n - comecou > 260 && n - mexeu < 500 && quantos > 5 && n - contou > 220) { contou = n; conta.conta("mexe", pico, lado); pico *= .5; }
     }
-    // batidinha: um tranco curto e seco, com silencio antes e depois. o grave da TV e continuo, entao nao conta
-    private void batida(long n, double f) {
-        if (f > .32) { if (!emTranco) { emTranco = true; inicioT = n; antesT = n - fimT; } fimT = n; return; }
-        if (emTranco && n - fimT > 90) { emTranco = false; long dur = fimT - inicioT; if (dur > 170 || (batidas == 0 && antesT < 1200)) { batidas = 0; sujo = n; return; } if (n - sujo < 1200) return; batidas++; h.removeCallbacks(contaB); h.postDelayed(contaB, 650); }
-    }
-    private final Runnable contaB = new Runnable() { @Override public void run() { int b = batidas; batidas = 0; if (ligado && b > 0 && b < 4 && !emTranco && SystemClock.elapsedRealtime() - sujo > 1200) conta.conta("bate", b, 0); } };
     // quanto a tela inclinou para o lado, comparado com o jeito em que ele costuma ficar
     private void inclina(long n) {
         double a = Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, g[1] / 9.81))) - Math.asin(Math.max(-1, Math.min(1, base[1] / 9.81))));
