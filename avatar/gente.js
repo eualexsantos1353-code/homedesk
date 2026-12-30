@@ -4,8 +4,9 @@ import {mix,lim,sm,raio} from './corpo.js';
 import {PASSO,PULO,CLIPE as CL} from './gestos.js';
 import {FEITO} from './gestos2.js';
 import {COMUM} from './gestos3.js';
-const CLIPE={...CL,...FEITO,...COMUM},F=c=>c.f||15;
-const C=Math.cos,S=Math.sin,PI=Math.PI,E=1.62;
+import {PESQ} from './gestos4.js';
+const CLIPE={...CL,...FEITO,...COMUM,...PESQ},F=c=>c.f||15;
+export const TODOS=CLIPE;const C=Math.cos,S=Math.sin,PI=Math.PI,E=1.62;
 // ---------- andar: cada sentimento anda do jeito que uma pessoa anda quando sente aquilo ----------
 export const NOMES=Object.keys(PASSO);
 export const mistura=(v,J)=>{const cor=sm((v-3.3)/1.2),p=(x,b,g)=>Math.max(0,x-b)*g,W={normal:.35,cansado:p(J.son,.45,2.6),triste:p(.45-J.ale,0,3.4)+p(J.sau,.3,1.8),alegre:p(J.ale,.55,2.2),crianca:p(J.emp,.3,2.6)+p(J.exc,.55,1),bravo:p(J.fru,.3,3)+p(J.tei,.45,1.4),orgulho:p(J.org,.35,3),timido:p(J.ver,.25,3.4)+p(J.med,.3,2.8),solto2:p(J.ene,.7,1.6)};let s=0;for(const n in W){W[n]=W[n]**1.6;s+=W[n]}for(const n in W)W[n]*=(1-cor)/s;W.corre=cor;return W};

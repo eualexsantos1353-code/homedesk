@@ -1,37 +1,13 @@
-// brincadeiras tiradas de gente brincando de verdade: amarelinha, bola, danca, polichinelo, um pe so, esconde-esconde e vassoura
+// brincadeiras tiradas de gente brincando de verdade: bola, danca, polichinelo, um pe so, esconde-esconde e vassoura
 import {mix,lim,sm} from './corpo.js';
 import * as GE from './gente.js';
 const S=Math.sin,PI=Math.PI,um=l=>l[Math.floor(Math.random()*l.length)],R=(a,b)=>a+Math.random()*(b-a),b=k=>S(lim(k,0,1)*PI);
-export const DE_B={amarelinha:{ene:.8,emp:.7,ale:.5,son:-.7},bola:{ene:.7,ale:.4,ted:.5,emp:.3},dancinha:{ale:.9,emp:.6,exc:.4,ver:-.7},polichinelo:{ene:1,ted:.4,son:-.6},umpe:{ted:.6,cur:.4,tei:.3},cade:{car:.7,ale:.6,ver:.3},varre:{ten:.5,org:.4,ted:.4,ene:.2},
-am_perto:{cuid:.4,son:.3},am_longe:{emp:.7,ene:.4},passo:{ale:.6},robo:{cur:.5,emp:.3},lua:{org:.8,emp:.3},disco:{emp:.8,ene:.4},twist:{ale:.5},gira:{ene:.8,emp:.4},am_volta:{ene:.7,emp:.5},am_erra:{cuid:-.8,pre:.6,emp:.4},am_basta:{ene:-.8,son:.4},bo_chuta:{ene:.6,fru:.6,emp:.4},bo_joga:{ale:.6,cur:.4},bo_basta:{ene:-.7,ted:.4},d_twist:{ale:.6,emp:.3},d_galinha:{ale:.9,ver:-.6},d_russa:{ene:1,emp:.7},d_mickey:{ale:.5,emp:.5},p_firme:{cuid:.5,org:.4},p_cai:{exc:.5,son:.4,ten:.4},v_espirra:{cur:.3},v_danca:{ale:1,ene:.4},v_orgulho:{org:.9}};
-export const DEIXA_B={amarelinha:{ene:-.18,ted:-.45,ale:.15},bola:{ene:-.15,ted:-.45,ale:.12},dancinha:{ene:-.15,ale:.18,ted:-.4},polichinelo:{ene:-.22,ted:-.3},umpe:{ted:-.3},cade:{car:-.3,ale:.15,ted:-.2},varre:{ten:-.25,org:.3,ted:-.3},am_erra:{ver:.2,ale:.05},am_volta:{emp:.1},bo_chuta:{fru:-.35},p_firme:{org:.35},p_cai:{ver:.2},v_orgulho:{org:.15}};
+export const DE_B={bola:{ene:.7,ale:.4,ted:.5,emp:.3},dancinha:{ale:.9,emp:.6,exc:.4,ver:-.7},polichinelo:{ene:1,ted:.4,son:-.6},umpe:{ted:.6,cur:.4,tei:.3},cade:{car:.7,ale:.6,ver:.3},varre:{ten:.5,org:.4,ted:.4,ene:.2},
+passo:{ale:.6},robo:{cur:.5,emp:.3},lua:{org:.8,emp:.3},disco:{emp:.8,ene:.4},twist:{ale:.5},gira:{ene:.8,emp:.4},bo_chuta:{ene:.6,fru:.6,emp:.4},bo_joga:{ale:.6,cur:.4},bo_basta:{ene:-.7,ted:.4},d_twist:{ale:.6,emp:.3},d_galinha:{ale:.9,ver:-.6},d_russa:{ene:1,emp:.7},d_mickey:{ale:.5,emp:.5},p_firme:{cuid:.5,org:.4},p_cai:{exc:.5,son:.4,ten:.4},v_espirra:{cur:.3},v_danca:{ale:1,ene:.4},v_orgulho:{org:.9}};
+export const DEIXA_B={bola:{ene:-.15,ted:-.45,ale:.12},dancinha:{ene:-.15,ale:.18,ted:-.4},polichinelo:{ene:-.22,ted:-.3},umpe:{ted:-.3},cade:{car:-.3,ale:.15,ted:-.2},varre:{ten:-.25,org:.3,ted:-.3},bo_chuta:{fru:-.35},p_firme:{org:.35},p_cai:{ver:.2},v_orgulho:{org:.15}};
 export function brincadeiras(H){const{pe,so,MM,ges,ramo,vaA,sai,desce,naTela,sente,X,L,BA,lar,FORA,B,CHAO,troca}=H,J=()=>H.J();
 const clipe=(n,o={})=>{const v=(o.v||1)*(1+(J().ene-.5)*.16),D=(o.ate??GE.dura(n))/v,t0=o.de||0;return{d:D-t0/v,i:o.i,f:(a,t,k)=>{GE.toca(a,n,t+t0/v,{...o,v,cab:X.cab});o.f?.(a,t+t0/v,k,v)}}},alegre=(a,x=1)=>{a.sor=1;a.bo=.35*x;a.boc=1.2};
 return{
-// amarelinha de verdade: risca as casas no chao, joga a pedrinha, pula num pe so e nos dois, pula a casa da pedra, da a volta no ceu e pega a pedra na volta
-*amarelinha(){yield*desce();const s=L.s,xd=naTela(9)+.2,w=Math.min(2.25,(xd+lar()*.27)/4.6),x0=xd+w*.5,x1=x0-5*w,cx=i=>x0-(i+.5)*w,K=B().tem('riscos',{s,n:0,x0,x1,op:1,pe:null}).o;
-yield*vaA(cx(0)+1.3*s);B().tem('giz');
-// risca andando de costas para o fim, abaixado, uma casa de cada vez
-const risca=(a,t)=>{a.bz+=.34;a.oy=-1;a.ox=-.5;a.lin=.6;so(a,-1,1,1.1+S(t*15)*.4,1.15+Math.abs(S(t*7.5))*.25,2.9);so(a,1,1,1.8,1.7,1)};for(let i=0;i<5;i++)yield{ate:cx(i)+1.3*s,v:2.6,est:'normal',f:(a,t,k)=>{risca(a,t);K.n=Math.max(K.n,i+k*.96)}};K.n=5;
-yield pe(.8,(a,t)=>{MM(a,1.6,2.1+S(t*18)*.4,2.4);a.oy=-.4;a.ox=.7;a.sor=.9});B().tira('giz');yield{ate:cx(-1)-.1,v:3.4,est:'normal'};
-// a pedrinha: mira e joga
-const alvo=ramo('pedra',[['am_perto',.5],['am_longe',.4+J().emp*.3]])=='am_perto'?0:2,px=cx(alvo),mao=()=>[L.x-1.2*s,L.y+3.1*s,2.4*s];
-yield{d:1.1,f:(a,t,k)=>{a.yaw=-.75;const q=S(k*PI*3)*.5;so(a,-1,1,1.2+q*.3,2.9-q*.6,2.7);so(a,1,1,2,1.8,.4);K.pe=mao();a.ox=-.7;a.oy=-.6;a.lin=.6;a.bz+=.1+q*.08}};
-yield{d:.55,f:(a,t,k)=>{a.yaw=-.75;so(a,-1,1,mix(1.2,1.9,sm(k*4)),mix(2.4,3.9,sm(k*4)),2.6);const u=lim(k*1.15,0,1),m=mao();K.pe=[mix(m[0],px,u),mix(m[1],-3.36,u)+1.9*u*(1-u)*2,mix(m[2],.9,u)];a.ox=-.9;a.oy=-.3;a.bz-=.05}};K.pe=[px,-3.36,.9];yield pe(.5,a=>{a.yaw=-.75;a.ox=-.8;a.oy=-.7;a.sor=1;a.sob=.7});
-// um pulo: agacha, voa em curva e amortece. par: cai com os dois pes abertos; senao, num pe so
-let lado=1;const pula=function*(x,par,{h=1.05,yw=-1,y2=yw,gira=0}={}){const xa=L.x,D=Math.abs(x-xa),hh=h+Math.max(0,D-w*1.1)*.28,V=2*Math.sqrt(2*hh/30),l=par?0:(lado=-lado);
-const pes=(a,e,ar)=>{a.mo=1;for(const d of[-1,1]){const P=d<0?'pl':'pr',sobe=!par&&d!=l;a[P+'x']=mix(d*.8,par?d*1.0:sobe?d*.62:d*.22,e);a[P+'y']=(sobe?1.15*e:0)+ar*(sobe?.1:.12);a[P+'z']=mix(.32,sobe?-1.35:.3,e);a[P+'p']=sobe?.75*e:ar*.45}};
-yield{d:.13,f:(a,t,k)=>{a.duro=1;a.yaw=yw;const e=S(k*PI/2);a.ag=.26*e;a.sq=1-.1*e;a.bz+=.14*e;MM(a,2.1,1.7,-.7);pes(a,PF.e,0);a.oy=-.7;a.ox=-.3;a.sor=.8}};
-yield{d:V,f:(a,t,k)=>{a.duro=1;L.x=L.X=mix(xa,x,k);a.y=4*hh*k*(1-k);a.yaw=mix(yw,y2,sm(k));a.giro=gira*2*PI*sm(k);const m=Math.abs(1-2*k);a.sq=1.02+.06*m;a.bz+=k<.5?-.04:.1;MM(a,mix(2.3,2.75,S(k*PI)),mix(2.2,4.7,S(k*PI)),.5);PF.par=par;pes(a,sm(k*1.6),S(k*PI));a.sor=1;a.bo=.45;a.oy=-.5}};PF.e=1;
-yield{d:.15,f:(a,t,k)=>{a.duro=1;a.yaw=y2;const e=S(k*PI);a.ag=.24*e;a.sq=1-.11*e;a.bz+=.1*e;MM(a,2.7,mix(3.6,2,sm(k)),.5);pes(a,1,0);a.bx+=par?0:l*.07;a.sor=1;a.oy=-.6}}},PF={e:0,par:0},PAR=[0,1,0,1,1],para=function*(yw,d,f){const par=PF.par,l=lado;yield pe(d,(a,t)=>{a.yaw=yw;a.mo=1;for(const q of[-1,1]){const P=q<0?'pl':'pr',so1=!par&&q!=l;a[P+'x']=par?q:so1?q*.62:q*.22;a[P+'y']=so1?1.15:0;a[P+'z']=so1?-1.35:.3;a[P+'p']=so1?.75:0}if(!par)a.bx+=S(t*9)*.06;f(a,t)})};
-const T=[0,1,2,3,4];for(const i of T){if(i==alvo)continue;yield*pula(cx(i),PAR[i])}
-// ceu: gira no ar e volta
-sente({emp:.08});yield*para(-1,.35,a=>{alegre(a,1.4)});yield*pula(cx(4),1,{h:1.5,yw:-1,y2:1});
-if(ramo('amarela',[['am_erra',.2+J().pre*.35+J().son*.2],['am_volta',.8]])=='am_erra'){PF.par=0;yield*para(1,1.3,(a,t)=>{const q=S(t*13);a.bx+=q*.2;a.sur=1;a.sob=1;a.bo=.5;MM(a,2.7,3.7+q,.6,2.7,3.7-q,.6)});sente({ver:.08})}
-for(const i of[3,2,1,0]){if(i==alvo)continue;yield*pula(cx(i),PAR[i],{yw:1,y2:1});
-if(i==alvo+1){// a pedra esta na casa seguinte: abaixa, pega e segue
-const p=[...K.pe];yield*para(1,1.0,(a,t)=>{const k=t,e=S(lim(k,0,1)*PI),u=sm((k-.45)*3);a.bz+=.5*e;a.ag=.5*e;a.sq*=1-.06*e;so(a,1,Math.min(1,k*5),mix(1.7,1.2,u),mix(.9,3,u),mix(3,2.6,u));so(a,-1,1,2.2,3,-.6);a.oy=-.8;a.ox=.5;if(u>0)K.pe=[mix(p[0],L.x+1.2*s,u),mix(p[1],L.y+3*s,u),mix(p[2],2.6*s,u)]});K.pe=null}}
-yield*pula(cx(-1)+.15,1,{yw:1,y2:.1,h:1.3});if(K.pe)K.pe=null;sente({org:.15});yield clipe('vibra',{ate:2.6,pes:0,f:a=>alegre(a,1.4)});yield{d:1,f:(a,t,k)=>{K.op=1-sm(k);a.sor=.8}};B().tira('riscos')},
 // bola: chuta na beirada da tela, ela volta; ou joga para o alto e pega
 *bola(){yield*desce();const s=L.s,y0=CHAO+.62*s,k=B().tem('bolona',{s}),P=k.p;yield*vaA(naTela(-9));P.set(FORA()+1,y0,1.2);k.o.vx=-4;let xp=L.x+2.3*s;yield{d:1.6,f:(a,t,q)=>{P.x=mix(FORA()+1,xp,1-(1-q)**2);k.o.vx=-6*(1-q);a.ox=1.1*(1-q*.5);a.oy=-.5;a.sur=.5;a.yaw=.5*sm(q*2);if(q>.8)a.peD=.5*b((q-.8)*5)}};k.o.vx=0;let n=0;for(;;){n++;const c=ramo('bola',[['bo_chuta',.6],['bo_joga',.55]]);
 if(c=='bo_chuta'){const tb=GE.batida('chuta','D'),xs=L.x,m=lar()/2-.7*s,ve=9+J().emp*5+J().fru*4;const T=GE.dura('chuta');let vx=0,vy=0,x=P.x,y=y0,bt=0;yield clipe('chuta',{ate:T-.55,reto:1,amp:1.1,f:(a,t,q,v)=>{a.yaw=1.0*sm(t*4)*sm((T-.55-t*v)*4+.2);a.lin=.5;a.oy=-.5;a.ox=.7;const dt=1/60;if(!bt&&t*v>=tb-.06){bt=1;vx=ve;vy=6+J().emp*2;a.bo=.6}if(bt){const q0=k._t??t,d=lim(t-q0,0,.05);x+=vx*d;vy-=20*d;y+=vy*d;if(y<y0){y=y0;vy=Math.abs(vy)*.55;if(vy<.8)vy=0}if(x>m){x=m;vx=-Math.abs(vx)*.62;k.o.am=1}vx*=1-.35*d;P.x=x;P.y=y;k.o.vx=vx}k._t=t}});k._t=null;
