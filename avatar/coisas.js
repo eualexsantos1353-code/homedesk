@@ -1,6 +1,6 @@
 // os brinquedos dele, todos feitos de formas simples; cada um "brota" e some com mola
 import * as T from 'three';
-import {dobra,raio,mix,lim,V3,mole,vinil,D} from './corpo.js';
+import {VE,dobra,raio,mix,lim,V3,mole,vinil,D} from './corpo.js';
 import {maisCoisas} from './coisas2.js';
 const S=Math.sin,C=Math.cos,PI=Math.PI;
 const mat=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.5,...o}),me=(g,m,x=0,y=0,z=0,rx=0,ry=0,rz=0,s=1)=>{const k=new T.Mesh(g,typeof m=='string'?mat(m):m);k.position.set(x,y,z);k.rotation.set(rx,ry,rz);Array.isArray(s)?k.scale.set(...s):k.scale.setScalar(s);k.frustumCulled=false;return k};
@@ -8,7 +8,7 @@ const G=(...l)=>{const g=new T.Group();g.add(...l);g.visible=false;return g},cx=
 const txt=(s,c)=>{const k=document.createElement('canvas');k.width=k.height=96;const g=k.getContext('2d');g.font='bold 80px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=c;g.fillText(s,48,52);const t=new T.CanvasTexture(k);t.colorSpace=T.SRGBColorSpace;return t};
 export function brinquedos(M,X={}){const {G:B,raiz:R,ce}=M,K={};
 const spr=(c,cor,o={})=>new T.Sprite(new T.SpriteMaterial({map:txt(c,cor),transparent:true,depthWrite:false,...o})),luzm=c=>new T.MeshBasicMaterial({color:c});
-const mao=(l,i=14)=>M.br[l<0?0:1].P[i],D1=()=>({x:D.uB.value.x*.7+D.uH.value.z,z:D.uB.value.y*.7+D.uH.value.y,t:D.uT.value*.8+D.uH.value.x});
+const mao=(l,i=14)=>M.br[l<0?0:1].P[i],D1=()=>VE.d?VE.d():({x:D.uB.value.x*.7+D.uH.value.z,z:D.uB.value.y*.7+D.uH.value.y,t:D.uT.value*.8+D.uH.value.x});
 const poe=(n,g,onde,pos)=>{(onde=='corpo'?B:onde=='chao'?R:ce).add(g);K[n]={g,casa:g.parent,on:0,s:0,v:0,pos,p:V3(0,0,0),o:{}}};
 // bola de gomos
 {const k=document.createElement('canvas');k.width=256;k.height=128;const g=k.getContext('2d');['#ff5d6c','#fff4e2','#4fb8ff','#fff4e2','#ffc93f','#fff4e2'].forEach((c,i)=>{g.fillStyle=c;g.fillRect(i*256/6,0,256/6+1,128)});const t=new T.CanvasTexture(k);t.colorSpace=T.SRGBColorSpace;poe('bola',G(me(es(.72),mat('#fff',{map:t,roughness:.35}))),'chao',(k,t)=>{k.g.position.copy(k.p);const dt=Math.min(.05,Math.max(0,t-(k.t0??t)));k.t0=t;k.rz=(k.rz||0)-(k.o.vx||0)*dt;k.g.rotation.set(.5,t*.4,k.rz);k.o.am=Math.max(0,(k.o.am||0)-dt*7);k.ax=1+k.o.am*.16;k.tam=.86})}
@@ -27,7 +27,7 @@ poe('controle',(()=>{const m=mat('#2b2f4a');return G(me(cx(1.5,.55,.42),m),me(es
 // balao com fio
 {const f=new T.BufferGeometry().setFromPoints([...Array(12)].map(()=>V3(0,0,0))),li=new T.Line(f,new T.LineBasicMaterial({color:'#fff'})),b=new T.Group();li.frustumCulled=false;b.add(me(es(1.05),mat('#ff4d5e',{roughness:.2}),0,0,0,0,0,0,[1,1.18,1]),me(new T.ConeGeometry(.16,.22,12),'#d93247',0,-1.3),me(es(.2),new T.MeshBasicMaterial({color:'#ffd9dd'}),-.4,.5,.82,0,0,.5,[.8,1.4,.3]));const g=G(li,b);poe('balao',g,'corpo',(k,t)=>{const h=mao(1,15),a=V3(h.x*.55+S(t*1.4)*.3,h.y+4.1,.2);b.position.copy(a);b.rotation.z=S(t*1.4)*-.08;for(let i=0;i<12;i++){const q=i/11;f.attributes.position.setXYZ(i,mix(h.x,a.x,q)+S(q*PI)*.12*S(t*2),mix(h.y,a.y-1.35,q),mix(h.z,a.z,q))}f.attributes.position.needsUpdate=true;b.visible=!k.o.estourou})}
 // fone de ouvido
-{const m=mat('#ff5d8a',{roughness:.3}),ar=[...Array(33)].map(()=>me(es(.17),m)),c=[-1,1].map(l=>me(ci(.62,.62,.42,28),m,0,0,0,0,0,PI/2)),d=[-1,1].map(l=>me(ci(.45,.45,.5,28),'#fff0f4',0,0,0,0,0,PI/2));const g=G(...ar,...c,...d);poe('fone',g,'corpo',(k,t)=>{ar.forEach((x,i)=>{const a=PI*(i/32),y=4.55+S(a)*1.95,r=i%32?Math.max(raio(y)+.14,Math.abs(C(a))*1.9):1.98;x.position.copy(dobra(V3(C(a)>0?Math.min(r,2.05*C(a)+.05):Math.max(-r,2.05*C(a)-.05),y,0)));x.scale.setScalar(1.15)});c.forEach((x,i)=>{const l=i?1:-1;for(const w of[x,d[i]]){w.position.copy(dobra(V3(l*2.08,4.45,0)));w.rotation.z=PI/2-T.MathUtils.clamp(0,-1,1)}})})}
+{const m=mat('#ff5d8a',{roughness:.3}),ar=[...Array(33)].map(()=>me(es(.17),m)),c=[-1,1].map(l=>me(ci(.62,.62,.42,28),m,0,0,0,0,0,PI/2)),d=[-1,1].map(l=>me(ci(.45,.45,.5,28),'#fff0f4',0,0,0,0,0,PI/2));const g=G(...ar,...c,...d);poe('fone',g,'corpo',(k,t)=>{if(VE.fone){VE.fone(ar,c,d);return}ar.forEach((x,i)=>{const a=PI*(i/32),y=4.55+S(a)*1.95,r=i%32?Math.max(raio(y)+.14,Math.abs(C(a))*1.9):1.98;x.position.copy(dobra(V3(C(a)>0?Math.min(r,2.05*C(a)+.05):Math.max(-r,2.05*C(a)-.05),y,0)));x.scale.setScalar(1.15)});c.forEach((x,i)=>{const l=i?1:-1;for(const w of[x,d[i]]){w.position.copy(dobra(V3(l*2.08,4.45,0)));w.rotation.z=PI/2-T.MathUtils.clamp(0,-1,1)}})})}
 // skate
 poe('skate',(()=>{const m='#2ec4b6',r='#fff0c9',w=[[-1,-.45],[1,-.45],[-1,.45],[1,.45]].map(([x,z])=>me(ci(.24,.24,.2,18),r,x*1.25,-.3,z,PI/2));return G(me(cx(3.4,.14,1.35),m,0,0,0),me(ci(.675,.675,.14,24),m,-1.7,0),me(ci(.675,.675,.14,24),m,1.7,0),me(cx(.9,.14,1.2),m,2.1,.2,0,0,0,.5),me(cx(.9,.14,1.2),m,-2.1,.2,0,0,0,-.5),...w)})(),'chao',(k,t)=>{k.g.position.set(0,k.o.y??-.05,.3);k.g.rotation.set(k.o.gi||0,-M.raiz.rotation.y,0)});
 // halter

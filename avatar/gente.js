@@ -41,3 +41,5 @@ if(o.pes!==0){const P=d<0?'pl':'pr';{const mn=c.f?.74+ba*.4:.5+ba*.75;a[P+'x']=l
 export const anda=(n,t,o={})=>{const c=CLIPE[n],x=t*F(c)*(o.v||1);return{x:cu(c.rx,x)/100*E*(o.l||1),z:cu(c.rz,x)/100*E}};
 // a hora em que o pe vai mais longe para a frente: e ali que ele acerta a bola
 export const batida=(n,k)=>{const l=CLIPE[n]['z'+k];return l.indexOf(Math.max(...l))/F(CLIPE[n])};
+
+export const fixa=(w,v)=>{const c=sm((v-3.3)/1.2),W={};for(const n of NOMES)W[n]=0;let s=0;for(const n in w)s+=w[n];for(const n in w)W[n]=w[n]/s*(1-c);W.corre=(W.corre||0)+c;return W};

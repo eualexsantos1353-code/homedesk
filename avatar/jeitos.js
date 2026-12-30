@@ -1,0 +1,27 @@
+// o jeito de cada um se mexer. r: ritmo. W: de quem ele pega o passo (gravacoes de gente). ginga, tomba e quica: quanto o corpo vai junto.
+// dobra e amassa: duro ou mole. k e c: a mola. br: o jeito do braco andando. par: o que o corpo faz parado (bx balanca, sq respira, y flutua, tw gira)
+export const JEITOS={
+ calmo:{r:1,W:{solto:1,normal:.4},k:130,c:10,par:{bx:.05,f:.9,sq:.014,fs:1.4}},
+ pera:{r:1,W:{solto2:1,alegre:.4},ginga:2.5,dobra:1.25,k:95,c:7,par:{bx:.1,f:1.5,sq:.012,fs:3}},
+ pedra:{r:.8,W:{cansado:1,devagar:.6},ginga:1.5,tomba:1.4,peso:.1,k:150,c:16,braco:1.02,par:{bx:.02,f:.5,sq:.018,fs:.9}},
+ sino:{r:.97,W:{normal:.6,alegre:.5},tomba:3,dobra:1.7,k:52,c:3.4,par:{bx:.24,f:2.1,sq:0,fs:1}},
+ animado:{r:1.14,W:{alegre:1,crianca:.8},quica:2.2,dobra:1.7,k:70,c:4.6,par:{bx:.09,f:3.2,sq:.026,fs:3.2}},
+ curioso:{r:.98,W:{normal:1},ginga:2.6,tomba:3.2,dobra:.4,amassa:.3,quica:.6,k:340,c:30,par:{bx:.03,f:.7,sq:0,fs:1,tw:.16,ft:.55}},
+ blocotorto:{r:.94,W:{solto2:1,cansado:.3},ginga:3.6,tomba:4.2,dobra:.6,amassa:.35,quica:.8,k:240,c:17,par:{bx:.12,f:.8,sq:0,fs:1}},
+ blocoazul:{r:.84,W:{orgulho:1},ginga:2.7,tomba:2.4,dobra:.35,amassa:.3,peso:.09,treme:.6,k:320,c:28,par:{bx:.015,f:.6,sq:.012,fs:1}},
+ fantasma:{br:{f:.8,x:.5,y:-.95,z:-.85,vai:.15},r:.92,W:{devagar:1},ginga:.5,quica:.2,dobra:1.7,k:38,c:4.4,par:{bx:.16,f:1.1,sq:.01,fs:1.3,y:.16,fy:1.5}},
+ gota:{r:.92,W:{devagar:1,timido:.5},ginga:1.3,dobra:1.75,amassa:2.4,quica:1.4,k:46,c:3.4,par:{bx:.13,f:1.3,sq:.022,fs:2}},
+ triste:{r:.78,W:{triste:1},ginga:1.1,dobra:1.5,amassa:1.8,k:40,c:5,par:{bx:.07,f:.6,sq:.02,fs:.8}},
+ gotaverde:{r:1.08,W:{alegre:1,solto:.5},ginga:1.5,dobra:2,amassa:2.6,quica:1.9,k:62,c:3.6,par:{bx:.1,f:2.2,sq:.03,fs:2.6}},
+ gomos:{r:.98,W:{solto:1,crianca:.5},ginga:1.8,dobra:2.1,amassa:2.6,quica:1.6,k:58,c:4,par:{bx:.09,f:1.2,sq:.036,fs:1.7}},
+ sono:{r:.74,W:{cansado:1,devagar:1},ginga:1.5,amassa:1.8,k:80,c:10,braco:1.02,par:{bx:.05,f:.5,sq:.032,fs:.85}},
+ estrelaroxa:{br:{f:.75,x:1.4,y:-.1,z:.15,vai:.5,sobe:.6},r:1.1,W:{musica:1,alegre:.6},ginga:1.9,quica:2.2,amassa:1.8,k:140,c:8,par:{bx:.1,f:2.6,sq:.02,fs:5.2,tw:.12,ft:2.6}},
+ feliz:{br:{f:.7,x:1.4,y:-.5,z:.1,vai:.55,sobe:.4},r:1.14,W:{alegre:1.4,crianca:.6},ginga:.9,quica:2.6,amassa:2,k:150,c:8,par:{bx:.05,f:2,sq:.022,fs:4}},
+ cone:{r:1.02,W:{orgulho:.8,solto:.6},ginga:1,dobra:1.6,quica:1.3,k:66,c:4.6,par:{bx:.09,f:1.7,sq:.016,fs:2.2}},
+ bolinha:{br:{f:.7,x:.6,y:-1,z:-.6,vai:.2},r:.94,W:{devagar:.8,solto:.6},ginga:.6,quica:.4,dobra:1.4,k:50,c:5,par:{bx:.08,f:1,sq:.012,fs:1.4,y:.12,fy:1.8}},
+ estrela:{colo:[.62,-.28,1.25,1.42],br:{f:.8,x:-.2,y:-.5,z:1,vai:.12},r:1.02,W:{timido:.6,alegre:.7},ginga:.8,quica:1.8,amassa:1.8,k:140,c:9,par:{bx:.05,f:1.2,sq:.02,fs:3.4}},
+ chifrinho:{br:{f:.7,x:.35,y:-1,z:.45,vai:.3},r:.95,W:{timido:1},ginga:.8,k:120,c:12,par:{bx:.05,f:.9,sq:.014,fs:1.8,tw:.1,ft:.8}},
+ cachorro:{r:1.22,W:{crianca:1,alegre:1},ginga:1.2,quica:1.7,k:250,c:12,par:{bx:.03,f:4,sq:.018,fs:9}},
+ dino:{colo:[-.12,-.5,.95,.86],br:{f:.85,x:.12,y:-.55,z:.95,vai:.35},r:.78,W:{orgulho:1,cansado:.6},ginga:2.3,tomba:1.7,quica:1.3,peso:.16,treme:1,k:120,c:17,par:{bx:.04,f:.8,sq:.02,fs:1.1}},
+ foguinho:{br:{f:.6,x:.85,y:-1.05,z:.05,vai:.9},r:1.06,W:{orgulho:1,solto2:.8},ginga:1.7,tomba:1.5,k:190,c:10,par:{bx:.05,f:2.3,sq:.022,fs:6}},
+ pintor:{r:1,W:{solto2:.8,musica:.6},ginga:1.6,tomba:1.2,dobra:1.2,k:110,c:8,par:{bx:.08,f:1.4,sq:.014,fs:2.4,tw:.1,ft:.7}}};

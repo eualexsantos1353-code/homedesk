@@ -1,5 +1,5 @@
 // liga o Moto ao painel: decide onde ele fica, o que esta acontecendo na casa e quanto ele pode gastar
-import {inicia,passo,desenha,mente as X,cena,roteiro,falar,toque,vai,poe,faz,para,larga,compoe,jeito,sente,corpoJ,caminho,levaNaMao,favorito,feito,numeros,estadoNum,pose,marca,mantem,passou,gente,guardaJ,voltaJ,forte,sinto,viveu,kits} from './vida.js';
+import {inicia,passo,desenha,mente as X,cena,roteiro,falar,toque,vai,poe,faz,para,larga,compoe,jeito,sente,corpoJ,caminho,levaNaMao,favorito,feito,numeros,estadoNum,pose,marca,mantem,passou,gente,guardaJ,voltaJ,forte,sinto,viveu,kits,tempoF} from './vida.js';
 import * as AL from './alma.js';
 import FALAS from './falas.json';
 import {tipoApp} from './apps.js';
@@ -95,7 +95,7 @@ var(x,f){X.lanceF=f;X.varV=0;sente({ten:.3*f,exc:.15});cenaF('fb_var')},var_fim(
 intervalo(x,f){if(!X.naCama&&f>.4)cenaF('fb_intervalo',7000)}};
 // o futebol fica nele por horas: gol anima, derrota deixa o resto do dia mais quieto
 let ultL=0;function lancesJ(d){const l=(d.lances||[]).filter(x=>!x.teste);if(!ultL){ultL=Math.max(comecou,...l.map(x=>x.id));return}for(const x of l){if(x.id<=ultL)continue;ultL=x.id;
-if(x.tipo==='gol'){if(X.cor)X.cor.E.festaP=1;{const f=forcaT(x);X.lanceF=f;X.penV=1;X.varV=1;sente({emp:.65*f,org:.35*f,ale:.3*f,cari:.15,fru:-.3,med:-.2,ten:-.15},'saiu gol do time do coração');marca('ale',.2*f,7);marca('emp',.2*f,3);viveu('gol');depoisGol(x.pen?'fb_pengol':'fb_gol')}}
+if(x.tipo==='gol'){X.golF=X.rel;if(X.cor)X.cor.E.festaP=1;{const f=forcaT(x);X.lanceF=f;X.penV=1;X.varV=1;sente({emp:.65*f,org:.35*f,ale:.3*f,cari:.15,fru:-.3,med:-.2,ten:-.15},'saiu gol do time do coração');marca('ale',.2*f,7);marca('emp',.2*f,3);viveu('gol');depoisGol(x.pen?'fb_pengol':'fb_gol')}}
 else if(x.tipo==='contra'){const f=forcaT(x);X.lanceF=f;X.penV=1;X.varV=1;sente({ale:-.3*f,ten:.2*f,fru:.35*f,emp:-.3*f,des:.28*f,inv:.15*f},'levamos um gol');marca('ale',-.1*f,2);if(x.pen)cenaF('fb_perdeu')}
 else if(LAN[x.tipo])LAN[x.tipo](x,forcaT(x))
 else if(x.tipo==='fim'&&x.meu&&x.ele){const q=x.meu.gols-x.ele.gols;if(q>0){sente({org:.5,emp:.4,ali:.4,ale:.25},'o time ganhou');marca('ale',.22,8);marca('org',.2,5);reflexo(['s_joy','s_pride'],'o time da casa ganhou o jogo',2500)}else if(q<0){viveu('derrota');sente({ale:-.3,sau:.12,fru:.25,emp:-.4,org:-.3,com:.2,inv:.2},'o time perdeu');marca('ale',-.2,7);marca('ene',-.08,4);reflexo(['s_grief'],'o time da casa perdeu o jogo',2500)}else sente({fru:.15,ali:.15})}}}
@@ -206,5 +206,5 @@ export const falando=()=>!!palco,vivo=()=>!falhou;
 let ant=0,so=0,T0=0,custo=8,len=0,tot=0;
 function alvoFps(){const b=dados?.bat,g=Date.now()-tocou<60000;let f=onde==='gol'||onde==='palco'||onde==='al'||g?60:est==='noite'||X.naCama?15:onde==='tv'?26:30;if(b&&b.t>=42)f=Math.min(f,20);if(b&&b.p<=20&&!b.carga)f=Math.min(f,15);return Math.max(3,Math.min(f,700/custo))}
 function anda(ag){if(falhou)return;requestAnimationFrame(anda);const vis=onde&&cv.isConnected&&!document.hidden&&Date.now()-visto<30000&&(onde==='al'||onde==='gol'||onde==='palco'||el._i===+cv.dataset.i||el.querySelector('.tr.ar'));if(!vis){ant=0;return}conquista();
-const f=alvoFps();if(ant&&ag-ant<1000/f-3)return;const cru=ant?ag-ant:16,dt=Math.min(.12,cru/1000);ant=ag;const c0=performance.now();so+=dt;while(so>=1/180){T0+=1/180;passo(T0,1/180);so-=1/180}desenha(T0,W,H);molas(dt);encolhe();balanca();custo+=(performance.now()-c0-custo)*.05;
+const f=alvoFps();if(ant&&ag-ant<1000/f-3)return;const cru=ant?ag-ant:16,dt=Math.min(.12,cru/1000);ant=ag;const c0=performance.now();so+=dt*tempoF();while(so>=1/180){T0+=1/180;passo(T0,1/180);so-=1/180}desenha(T0,W,H);molas(dt);encolhe();balanca();custo+=(performance.now()-c0-custo)*.05;
 if(f>=55&&cru<200){tot++;if(cru>27)len++;if(tot>=150){if(len>tot*.55&&X.qual>1.6)X.qual=Math.max(1.6,X.qual-.3);len=tot=0}}}

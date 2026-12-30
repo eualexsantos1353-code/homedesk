@@ -1,3 +1,10 @@
+- Moto novo, de gelatina: 24 formas que você criou, e todas são ele. Ele derrete e levanta sendo outra, pelo que está sentindo e pelo que acontece na casa
+- Nunca vêm duas formas parecidas nem duas da mesma cor em sequência
+- Cada forma anda, corre e fica parada do seu jeito: o dino é pesado e balança o rabo, o fantasminha flutua, a gota é mole, o bloco é durinho, o cachorro abana o rabo e mexe a orelha
+- Gol chama o foguinho, chuva chama a gota, filme de terror chama o dino, carinho chama a estrela com o coração
+- Tudo que ele já fazia continua: cama, violão, livro, videogame, futebol, cozinha, bateria, boxe e o resto, agora com o corpo de gel
+- Camisas do Corinthians, pijama e capa de chuva vestem qualquer forma
+- Fone, óculos, capacete e chapéu ficam no lugar certo da cabeça de cada um
 - O Moto anda, corre e pula com o ritmo, o peso e o balanço tirados de gravações de pessoas, e cada sentimento anda do seu jeito: feliz, criança, triste, cansado, bravo, orgulhoso e com vergonha
 - Brincadeiras novas: bola, dança, polichinelo, equilibrar num pé só, "cadê? achou!" e varrer a casa com a vassoura maior que ele
 - Rir, comemorar, ficar triste, sentir medo e se espreguiçar também vieram de gente de verdade
@@ -8,11 +15,10 @@
 - Bola nas mãos de verdade, dança montada em passos (robô, passo da lua, disco, giro), polichinelo sem esticar o braço, vassoura que ele segura pelo cabo e chuva com cada gota caindo num lugar
 - Ele mostra o ícone do aplicativo que abriram na TV, e o ícone do Vibe ficou o certo
 - Trampolim: o relógio encolhe liso e a bacia não muda mais de tamanho
-- A cabeça mexe solta do corpo: ele olha para os lados, inclina, abaixa e anda mostrando o rosto, e por fora continua o mesmo Moto
+- A cabeça mexe solta do corpo: ele olha para os lados, inclina, abaixa e anda mostrando o rosto
 - 23 sentimentos com o corpo todo, e mais de um jeito para cada gesto: quem escolhe é o que ele está sentindo
 - Mais gente: olha antes de ir, para e pensa antes de começar, às vezes muda de ideia, os braços não mexem iguais, o olho não para quieto e ele fica ofegante depois de pular
 - Senta, levanta e apanha as coisas do chão com peso; anda de patinho quando está feliz; Charleston, dab e dança de braço
-- O Moto voltou ao visual de antes: corpo liso e olhos do tamanho antigo
 - Perna que estica no pulo e no andar, e braço que alcança mais longe
 - Com jogo aberto no PS4 ele pega o controle na hora e joga junto, sem parar para ler
 - Capa do jogo: endereço corrigido e outra capa de reserva

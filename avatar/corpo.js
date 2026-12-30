@@ -6,19 +6,23 @@ const PR=[[.68,0],[.7,.55],[.78,1.05],[1,1.5],[1.4,1.87],[2.1,2.11],[2.8,2.15],[
 const cur=new T.CatmullRomCurve3(PR.map(([y,r])=>new T.Vector3(r,y,0)),false,'centripetal'),perfil=cur.getPoints(170);
 export const raio=y=>{if(y<=.7)return .5;for(let i=1;i<perfil.length;i++)if(perfil[i].y>=y){const a=perfil[i-1],b=perfil[i];return mix(a.x,b.x,(y-a.y)/Math.max(1e-6,b.y-a.y))}return 0};
 // dobra do corpo: a mesma conta na placa de video (malha) e aqui (ombros, antenas e maos)
-export const D={uB:{value:new T.Vector2()},uS:{value:1},uT:{value:0},uH:{value:new T.Vector3()}};
+export const D={uB:{value:new T.Vector2()},uS:{value:1},uT:{value:0},uH:{value:new T.Vector3()},uV:{value:null},uVe:{value:0},uP:{value:new T.Vector4(0,0,0,1)},uQ:{value:new T.Vector4(1,.7,0,0)}};
+export const VE={f:null,d:null,push:null};
 // cabeca: gira (x), abaixa (y) e tomba (z) por cima do corpo. por fora continua uma peca so, sem pescoco
 const PH=2.95;
-const GL=`uniform vec2 uB;uniform float uS,uT;uniform vec3 uH;
+const GL=`uniform sampler2D uV;uniform float uVe;uniform vec4 uP,uQ;uniform vec2 uB;uniform float uS,uT;uniform vec3 uH;
 float alt(float y){return clamp((y-.7)/5.6,0.,1.15);}
-void dobra(inout vec3 p,inout vec3 n){if(uH.x!=0.||uH.y!=0.||uH.z!=0.){float q=smoothstep(2.72,3.3,p.y)*uH.x,r=smoothstep(2.05,3.6,p.y),C=cos(q),E=sin(q);p=vec3(p.x*C+p.z*E,p.y,-p.x*E+p.z*C);n=vec3(n.x*C+n.z*E,n.y,-n.x*E+n.z*C);p.y-=2.95;
+void dobra(inout vec3 p,inout vec3 n){if(uVe>.5){vec4 t=texture2D(uV,vec2(atan(p.x,p.z)/6.2831853+.5,clamp(p.y/6.6,0.,1.)));float r=length(p.xz),rn=r>=t.z?t.x+(r-t.z):r/max(t.z,.01)*t.x;p.xz=(r>1e-4?p.xz/r:vec2(0.))*rn;p.y=t.y+max(0.,p.y-6.29);
+p*=uQ.y;p.xz*=uQ.x;p.y*=uP.w;float h=clamp(p.y/(4.4*uP.w),0.,1.2),a=uP.z*h,c=cos(a),s=sin(a);p.xz=vec2(p.x*c+p.z*s,-p.x*s+p.z*c);n.xz=vec2(n.x*c+n.z*s,-n.x*s+n.z*c);p.x+=uP.x*h*h;p.z+=uP.y*h*h;p.y+=uQ.z;p/=uQ.y;
+c=cos(uQ.w);s=sin(uQ.w);p.xz=vec2(p.x*c+p.z*s,-p.x*s+p.z*c);n.xz=vec2(n.x*c+n.z*s,-n.x*s+n.z*c);return;}
+if(uH.x!=0.||uH.y!=0.||uH.z!=0.){float q=smoothstep(2.72,3.3,p.y)*uH.x,r=smoothstep(2.05,3.6,p.y),C=cos(q),E=sin(q);p=vec3(p.x*C+p.z*E,p.y,-p.x*E+p.z*C);n=vec3(n.x*C+n.z*E,n.y,-n.x*E+n.z*C);p.y-=2.95;
 q=uH.z*r;C=cos(q);E=sin(q);p.xy=vec2(p.x*C+p.y*E,-p.x*E+p.y*C);n.xy=vec2(n.x*C+n.y*E,-n.x*E+n.y*C);q=uH.y*r;C=cos(q);E=sin(q);p.zy=vec2(p.z*C+p.y*E,-p.z*E+p.y*C);n.zy=vec2(n.z*C+n.y*E,-n.z*E+n.y*C);p.y+=2.95;}
 float h=alt(p.y),a=uT*smoothstep(0.,.85,h),c=cos(a),s=sin(a);p=vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c);n=vec3(n.x*c+n.z*s,n.y,-n.x*s+n.z*c);
 float w=1./sqrt(uS);p.xz*=1.+(w-1.)*(1.+.35*sin(h*3.14));p.y=(p.y-.7)*uS;
 a=uB.x*h;c=cos(a);s=sin(a);p.xy=vec2(p.x*c+p.y*s,-p.x*s+p.y*c);n.xy=vec2(n.x*c+n.y*s,-n.x*s+n.y*c);
 a=uB.y*h;c=cos(a);s=sin(a);p.zy=vec2(p.z*c+p.y*s,-p.z*s+p.y*c);n.zy=vec2(n.z*c+n.y*s,-n.z*s+n.y*c);p.y+=.7;}`;
 // giro: quanto o ponto acompanha o giro da cabeca (ombro 0, mao no rosto 1)
-export function dobra(v,giro=1){const H=D.uH.value;if(H.x||H.y||H.z){let q=sm((v.y-2.72)/.58)*H.x*giro,C=Math.cos(q),E=Math.sin(q),r=sm((v.y-2.05)/1.55),X=v.x*C+v.z*E,Z=-v.x*E+v.z*C,Y=v.y-PH;q=H.z*r;C=Math.cos(q);E=Math.sin(q);[X,Y]=[X*C+Y*E,-X*E+Y*C];q=H.y*r;C=Math.cos(q);E=Math.sin(q);[Z,Y]=[Z*C+Y*E,-Z*E+Y*C];v.set(X,Y+PH,Z)}const h=lim((v.y-.7)/5.6,0,1.15);let a=D.uT.value*sm(h/.85),c=Math.cos(a),s=Math.sin(a),x=v.x*c+v.z*s,z=-v.x*s+v.z*c,S=D.uS.value,w=1+(1/Math.sqrt(S)-1)*(1+.35*Math.sin(h*3.14));x*=w;z*=w;let y=(v.y-.7)*S;
+export function dobra(v,giro=1){if(VE.f)return VE.f(v);const H=D.uH.value;if(H.x||H.y||H.z){let q=sm((v.y-2.72)/.58)*H.x*giro,C=Math.cos(q),E=Math.sin(q),r=sm((v.y-2.05)/1.55),X=v.x*C+v.z*E,Z=-v.x*E+v.z*C,Y=v.y-PH;q=H.z*r;C=Math.cos(q);E=Math.sin(q);[X,Y]=[X*C+Y*E,-X*E+Y*C];q=H.y*r;C=Math.cos(q);E=Math.sin(q);[Z,Y]=[Z*C+Y*E,-Z*E+Y*C];v.set(X,Y+PH,Z)}const h=lim((v.y-.7)/5.6,0,1.15);let a=D.uT.value*sm(h/.85),c=Math.cos(a),s=Math.sin(a),x=v.x*c+v.z*s,z=-v.x*s+v.z*c,S=D.uS.value,w=1+(1/Math.sqrt(S)-1)*(1+.35*Math.sin(h*3.14));x*=w;z*=w;let y=(v.y-.7)*S;
 a=D.uB.value.x*h;c=Math.cos(a);s=Math.sin(a);[x,y]=[x*c+y*s,-x*s+y*c];a=D.uB.value.y*h;c=Math.cos(a);s=Math.sin(a);[z,y]=[z*c+y*s,-z*s+y*c];return v.set(x,y+.7,z)}
 export const mole=m=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,D);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+GL).replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nvec3 pD=position;dobra(pD,objectNormal);').replace('#include <begin_vertex>','vec3 pE=position,nE=normal;dobra(pE,nE);vec3 transformed=pE;')};return m};
 export const vinil=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.36,envMapIntensity:.55,...o});
