@@ -53,14 +53,3 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: fotos, path: fotos }
-  publica:
-    needs: [compila, testa]
-    if: needs.compila.outputs.assinado == 'sim'
-    runs-on: ubuntu-latest
-    permissions: { contents: write }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: apk }
-      - env: { GH_TOKEN: "${{ github.token }}" }
-        run: mv homedesk.apk "HomeDesk-$HD_VER.apk" && gh release create "v$HD_VER" "HomeDesk-$HD_VER.apk" --target "$GITHUB_SHA" --title "HomeDesk $HD_VER" --notes-file NOVIDADES.md
