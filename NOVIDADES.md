@@ -13,3 +13,13 @@
 - 23 sentimentos com o corpo todo, e mais de um jeito para cada gesto: quem escolhe é o que ele está sentindo
 - Mais gente: olha antes de ir, para e pensa antes de começar, às vezes muda de ideia, os braços não mexem iguais, o olho não para quieto e ele fica ofegante depois de pular
 - Senta, levanta e apanha as coisas do chão com peso; anda de patinho quando está feliz; Charleston, dab e dança de braço
+- O Moto ganhou cintura e olho maior: a cabeça aparece separada do corpo e dá para ler o sentimento de longe
+- Ele não encolhe mais quando levanta o braço, freia ou leva susto: quem dobra é o joelho
+- Inclinou o celular, ele estica o braço e se segura no número do relógio, cansa, escapa e tenta de novo
+- Corujinha com penas de verdade: chega na terça, 5 de janeiro, às 18h, guarda a noite em cima dos números e brinca com ele
+- Conquistas todo sábado às 18h, a partir de 9 de janeiro: ele fica ansioso na última hora, a caixa cai, ele abre, mostra e já usa
+- Dia de jogo do Corinthians ele veste a blusa preta e branca, e escolhe qual pelo que está sentindo
+- A plantinha cresce um pouco a cada rega e murcha se for esquecida
+- Corrigido: ao sair de um vídeo do YouTube a tela ficava preta, só com o Moto parado
+- PS4: conecte a sua PlayStation em Moto, Painel, PS4. O painel mostra o jogo com a capa, e ele joga junto
+- Troféu novo no PS4 ele ergue a taça

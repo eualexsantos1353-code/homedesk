@@ -2,7 +2,7 @@
 import {mix,lim,sm} from './corpo.js';
 import * as GE from './gente.js';
 const S=Math.sin,PI=Math.PI,b=k=>S(lim(k,0,1)*PI),R=(a,b)=>a+Math.random()*(b-a);
-export const tipoApp=n=>!n?'':/^(Lumen|Netflix|Prime Video|Disney\+|Max|Crunchyroll|Globoplay|Nuvio|Apple TV|Plex|Jellyfin|VLC|Stremio)$/i.test(n)?'cine':/YouTube/i.test(n)?'video':/^(Vibe|Spotify|Deezer|Tidal|YouTube Music)$/i.test(n)?'som':/^(TV|TCL|HDMI|Início da TV|Free My TV|Saimo|Canais)|tcl|hdmi/i.test(n)?'canal':'lupa';
+export const tipoApp=n=>!n?'':/^(PS4|PS5|PlayStation|Videogame)/i.test(n)?'jogo':/^(Lumen|Netflix|Prime Video|Disney\+|Max|Crunchyroll|Globoplay|Nuvio|Apple TV|Plex|Jellyfin|VLC|Stremio)$/i.test(n)?'cine':/YouTube/i.test(n)?'video':/^(Vibe|Spotify|Deezer|Tidal|YouTube Music)$/i.test(n)?'som':/^(TV|TCL|HDMI|Início da TV|Free My TV|Saimo|Canais)|tcl|hdmi/i.test(n)?'canal':'lupa';
 export const DE_A={ap_cine:{cur:.5,ale:.4,exc:.3},ap_video:{emp:.5,ale:.5,ver:-.7,org:.4},ap_som:{ale:.8,emp:.6,son:-.5},ap_canal:{ted:.7,cur:.3},ap_lupa:{cur:1.1},ap_torce:{emp:.9,ten:.4,exc:.5},ci_oculos:{cur:.4,ale:.3},ci_diretor:{org:.6,emp:.4},vi_erra:{ver:.4,pre:.4},vi_arrasa:{org:.6,emp:.4},so_dj:{ene:.7,emp:.5},so_canta:{ale:.6,car:.3,ver:-.5},ca_troca:{ted:.6},ca_briga:{fru:.7,tei:.6}};
 export const DEIXA_A={ap_cine:{ted:-.35,exc:.1},ap_video:{ted:-.35,ale:.08},ap_som:{ted:-.35,ene:-.1,ale:.12},ap_canal:{ted:-.2},ap_lupa:{cur:-.3,ted:-.3},ap_torce:{exc:.1,ene:-.1},vi_erra:{ver:.2},vi_arrasa:{org:.25},so_canta:{car:-.2}};
 export function porApp(H){const{pe,so,MM,ges,ramo,vaA,sai,desce,naTela,sente,X,L,lar,B,CHAO}=H,J=()=>H.J(),feliz=(a,x=1)=>{a.sor=1;a.bo=.35*x;a.boc=1.2};
