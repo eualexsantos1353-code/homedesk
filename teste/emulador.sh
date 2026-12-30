@@ -54,5 +54,7 @@ q acao '{"a":"alarme","op":"salva","fuso":0,"al":{"h":"05:55","dias":[1,2,3,4,5,
 # abrir de longe: o servidor do Moto manda este aviso para o app
 adb shell appops set app.homedesk SYSTEM_ALERT_WINDOW allow; adb shell input keyevent 3; sleep 4; T0=$(date +%s); adb shell am broadcast -n app.homedesk/.Ligou -a app.homedesk.PAINEL; sleep 12; foto 11-de-longe
 curl -s -b $K -H 'x-homedesk: 1' http://127.0.0.1:8899/api/estado | grep -q '"ligado":true' || { echo 'nao abriu de longe'; morreu; }
+# o corpo de gel do Moto tem que sair certo na placa de video, e nao virar uma bola
+adb logcat -d | grep -q "gel: a placa nao fez a conta" && { echo "##[error]o corpo do Moto saiu quebrado"; morreu; }
 adb logcat -d | grep -A12 "FATAL EXCEPTION" | grep -A12 homedesk && morreu
 echo PASSOU
