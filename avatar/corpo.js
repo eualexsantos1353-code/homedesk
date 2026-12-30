@@ -2,8 +2,7 @@
 import * as T from 'three';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 export const mix=(a,b,k)=>a+(b-a)*k,lim=(x,a,b)=>Math.max(a,Math.min(b,x)),sm=x=>{x=lim(x,0,1);return x*x*(3-2*x)};
-// corpo com cintura: a cabeca aparece separada, na mesma altura de sempre
-const PR=[[.68,0],[.7,.6],[.78,1.05],[1,1.45],[1.4,1.77],[1.85,1.9],[2.3,1.86],[2.7,1.74],[3.02,1.68],[3.3,1.79],[3.7,2],[4.2,2.13],[4.75,2.12],[5.2,1.96],[5.6,1.66],[5.92,1.24],[6.13,.8],[6.26,.4],[6.3,0]];
+const PR=[[.68,0],[.7,.55],[.78,1.05],[1,1.5],[1.4,1.87],[2.1,2.11],[2.8,2.15],[3.5,2.1],[4.2,2.03],[4.8,1.92],[5.25,1.75],[5.65,1.48],[5.95,1.14],[6.15,.77],[6.26,.4],[6.3,0]];
 const cur=new T.CatmullRomCurve3(PR.map(([y,r])=>new T.Vector3(r,y,0)),false,'centripetal'),perfil=cur.getPoints(170);
 export const raio=y=>{if(y<=.7)return .5;for(let i=1;i<perfil.length;i++)if(perfil[i].y>=y){const a=perfil[i-1],b=perfil[i];return mix(a.x,b.x,(y-a.y)/Math.max(1e-6,b.y-a.y))}return 0};
 // dobra do corpo: a mesma conta na placa de video (malha) e aqui (ombros, antenas e maos)
@@ -39,12 +38,12 @@ const ce=new T.Scene(),cam=new T.PerspectiveCamera(16,2,1,80),pm=new T.PMREMGene
 const L=(c,i,x,y,z)=>{const l=new T.DirectionalLight(c,i);l.position.set(x,y,z);ce.add(l);return l};const luz=[L('#fff3e0',1.75,-5,8,9),L('#b9a6ff',1.5,8,4,-5),L('#8fd0ff',1.1,-8,2,-6)];
 const raiz=new T.Group(),G=new T.Group();ce.add(raiz);raiz.add(G);
 // corpo, com a parte de baixo mais escura para dar peso
-const gB=new T.LatheGeometry(perfil.map(p=>new T.Vector2(p.x,p.y)),64);{const p=gB.attributes.position,c=[];for(let i=0;i<p.count;i++){const k=mix(.6,1,sm((p.getY(i)-.7)/2))*(1-.15*Math.exp(-(((p.getY(i)-2.97)/.2)**2)));c.push(k,k*mix(.93,1,k),k*mix(.88,1,k))}gB.setAttribute('color',new T.Float32BufferAttribute(c,3))}
-const cre=mole(vinil(CR,{vertexColors:true})),add=(g,m)=>{const x=new T.Mesh(g,m);x.frustumCulled=false;G.add(x);return x};add(gB,cre);add(aro(4.5,1.64,1.16,3.1,.1,.0),mole(vinil('#eadfcb')));
+const gB=new T.LatheGeometry(perfil.map(p=>new T.Vector2(p.x,p.y)),64);{const p=gB.attributes.position,c=[];for(let i=0;i<p.count;i++){const k=mix(.6,1,sm((p.getY(i)-.7)/2));c.push(k,k*mix(.93,1,k),k*mix(.88,1,k))}gB.setAttribute('color',new T.Float32BufferAttribute(c,3))}
+const cre=mole(vinil(CR,{vertexColors:true})),add=(g,m)=>{const x=new T.Mesh(g,m);x.frustumCulled=false;G.add(x);return x};add(gB,cre);add(aro(4.47,1.56,1.2,3.1,.1,.0),mole(vinil('#eadfcb')));
 const rk=document.createElement('canvas');rk.width=704;rk.height=536;const rt=new T.CanvasTexture(rk);rt.colorSpace=T.SRGBColorSpace;rt.generateMipmaps=true;rt.minFilter=T.LinearMipmapLinearFilter;rt.anisotropy=4;
-add(remendo(4.5,1.6,1.12,3.1,.06),mole(new T.MeshBasicMaterial({map:rt,color:new T.Color(1.22,1.22,1.22)})));
-add(remendo(1.8,.92,.78,2.9,.07),mole(vinil(LI)));
-const cor=new T.Shape();cor.moveTo(0,-.24);cor.bezierCurveTo(-.1,-.14,-.29,-.02,-.29,.12);cor.bezierCurveTo(-.29,.26,-.08,.3,0,.14);cor.bezierCurveTo(.08,.3,.29,.26,.29,.12);cor.bezierCurveTo(.29,-.02,.1,-.14,0,-.24);const gC=new T.ExtrudeGeometry(cor,{depth:.05,bevelSize:.03,bevelThickness:.03,bevelSegments:3,curveSegments:14});gC.scale(.85,.85,1);gC.translate(0,1.86,raio(1.86)+.06);
+add(remendo(4.47,1.52,1.16,3.1,.06),mole(new T.MeshBasicMaterial({map:rt,color:new T.Color(1.22,1.22,1.22)})));
+add(remendo(1.86,1.1,1.05,2.9,.07),mole(vinil(LI)));
+const cor=new T.Shape();cor.moveTo(0,-.24);cor.bezierCurveTo(-.1,-.14,-.29,-.02,-.29,.12);cor.bezierCurveTo(-.29,.26,-.08,.3,0,.14);cor.bezierCurveTo(.08,.3,.29,.26,.29,.12);cor.bezierCurveTo(.29,-.02,.1,-.14,0,-.24);const gC=new T.ExtrudeGeometry(cor,{depth:.05,bevelSize:.03,bevelThickness:.03,bevelSegments:3,curveSegments:14});gC.translate(0,1.92,raio(1.92)+.06);
 const mC=mole(new T.MeshStandardMaterial({color:'#2ab8d8',emissive:'#4fe3ff',emissiveIntensity:1,roughness:.4}));add(gC,mC);const hC=new T.Sprite(new T.SpriteMaterial({map:brilho('#58dcff'),blending:T.AdditiveBlending,depthWrite:false,transparent:true}));G.add(hC);
 // antenas
 const mA=vinil('#e6d8c2'),mL=vinil(LI),bolas=[],ant=[-1,1].map(l=>{const t=new Tubo(mA,10,10,[...Array(11)].map((_,i)=>mix(.12,.075,i/10)));G.add(t.m);const b=new T.Mesh(new T.SphereGeometry(.235,28,20),mL);G.add(b);bolas.push(b);return{l,t,b,p:V3(l*1.1,6.95,0),v:V3(0,0,0)}});
@@ -52,7 +51,7 @@ const mA=vinil('#e6d8c2'),mL=vinil(LI),bolas=[],ant=[-1,1].map(l=>{const t=new T
 const RB=[.2,.33,.39,.41,.41,.4,.385,.375,.378,.4,.425,.437,.42,.357,.26,.137,.001],mB=vinil(CR),br=[-1,1].map(l=>{const t=new Tubo(mB,16,18,RB);G.add(t.m);const d=new T.Mesh(new T.SphereGeometry(.19,18,14),mB);d.scale.set(1,1.45,1);G.add(d);return{l,t,d}});
 // pes
 const gP=new T.SphereGeometry(1,40,28);{const p=gP.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const f=z>0?1:.82;x*=.64*(1+.08*z);z*=.86;y=y<0?Math.max(y*.3,-.13):y*mix(.5,.6,sm((-z+.5)));p.setXYZ(i,x,y+.17,z)}gP.computeVertexNormals()}
-const gS=new T.CylinderGeometry(1,1.02,.12,44,1);gS.scale(.67,1,.89);const mS=vinil(LE),pes=[-1,1].map(l=>{const g=new T.Group(),a=new T.Mesh(gP,mL),b=new T.Mesh(gS,mS);b.position.y=.06;g.add(a,b);raiz.add(g);const per=new T.Mesh(new T.CylinderGeometry(.42,.4,1,24,1),vinil('#cdbda3'));raiz.add(per);return{l,g,per}});
+const gS=new T.CylinderGeometry(1,1.02,.12,44,1);gS.scale(.67,1,.89);const mS=vinil(LE),pes=[-1,1].map(l=>{const g=new T.Group(),a=new T.Mesh(gP,mL),b=new T.Mesh(gS,mS);b.position.y=.06;g.add(a,b);raiz.add(g);const tb=new Tubo(vinil('#cdbda3'),10,20,[...Array(11)].map((_,i)=>mix(.46,.4,i/10))),per=tb.m;raiz.add(per);per.tb=tb;return{l,g,per}});
 // pipoca
 const pip=new T.Group();{const n=14,g=new T.CylinderGeometry(.82,.6,1.25,n*3,1,true),c=[],p=g.attributes.position;const q=g.toNonIndexed();for(let i=0;i<q.attributes.position.count;i++){const f=Math.floor(i/6),k=Math.floor(f/3)%2;c.push(...(k?[.75,.03,.05]:[1,.96,.9]))}q.setAttribute('color',new T.Float32BufferAttribute(c,3));pip.add(new T.Mesh(q,new T.MeshStandardMaterial({vertexColors:true,roughness:.7,side:T.DoubleSide})));const m=new T.MeshStandardMaterial({color:'#ffe3a0',roughness:.85}),s=new T.IcosahedronGeometry(.2,2);let sd=5;const rn=()=>(sd=sd*16807%2147483647)/2147483647;for(let i=0;i<26;i++){const x=new T.Mesh(s,m),a=rn()*6.28,r=Math.sqrt(rn())*.68;x.position.set(Math.cos(a)*r,.6+(.7-r)*.32+rn()*.08,Math.sin(a)*r);x.scale.set(.8+rn()*.5,.7+rn()*.5,.8+rn()*.5);pip.add(x)}pip.visible=false;G.add(pip)}
 const grao=new T.Mesh(new T.IcosahedronGeometry(.15,2),new T.MeshStandardMaterial({color:'#ffe3a0',roughness:.85}));grao.visible=false;G.add(grao);
