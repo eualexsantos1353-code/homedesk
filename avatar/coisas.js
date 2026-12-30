@@ -7,8 +7,8 @@ const G=(...l)=>{const g=new T.Group();g.add(...l);g.visible=false;return g},cx=
 const txt=(s,c)=>{const k=document.createElement('canvas');k.width=k.height=96;const g=k.getContext('2d');g.font='bold 80px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=c;g.fillText(s,48,52);const t=new T.CanvasTexture(k);t.colorSpace=T.SRGBColorSpace;return t};
 export function brinquedos(M,X={}){const {G:B,raiz:R,ce}=M,K={};
 const spr=(c,cor,o={})=>new T.Sprite(new T.SpriteMaterial({map:txt(c,cor),transparent:true,depthWrite:false,...o})),luzm=c=>new T.MeshBasicMaterial({color:c});
-const mao=(l,i=14)=>M.br[l<0?0:1].P[i],D1=()=>({x:D.uB.value.x*.7,z:D.uB.value.y*.7,t:D.uT.value*.8});
-const poe=(n,g,onde,pos)=>{(onde=='corpo'?B:onde=='chao'?R:ce).add(g);K[n]={g,on:0,s:0,v:0,pos,p:V3(0,0,0),o:{}}};
+const mao=(l,i=14)=>M.br[l<0?0:1].P[i],D1=()=>({x:D.uB.value.x*.7+D.uH.value.z,z:D.uB.value.y*.7+D.uH.value.y,t:D.uT.value*.8+D.uH.value.x});
+const poe=(n,g,onde,pos)=>{(onde=='corpo'?B:onde=='chao'?R:ce).add(g);K[n]={g,casa:g.parent,on:0,s:0,v:0,pos,p:V3(0,0,0),o:{}}};
 // bola de gomos
 {const k=document.createElement('canvas');k.width=256;k.height=128;const g=k.getContext('2d');['#ff5d6c','#fff4e2','#4fb8ff','#fff4e2','#ffc93f','#fff4e2'].forEach((c,i)=>{g.fillStyle=c;g.fillRect(i*256/6,0,256/6+1,128)});const t=new T.CanvasTexture(k);t.colorSpace=T.SRGBColorSpace;poe('bola',G(me(es(.72),mat('#fff',{map:t,roughness:.35}))),'chao',(k,t)=>{k.g.position.copy(k.p);const dt=Math.min(.05,Math.max(0,t-(k.t0??t)));k.t0=t;k.rz=(k.rz||0)-(k.o.vx||0)*dt;k.g.rotation.set(.5,t*.4,k.rz);k.o.am=Math.max(0,(k.o.am||0)-dt*7);k.ax=1+k.o.am*.16;k.tam=.86})}
 // borboleta luminosa

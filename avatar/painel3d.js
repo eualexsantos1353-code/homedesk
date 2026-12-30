@@ -86,7 +86,7 @@ const reflexo=(l,ev,ms=1800)=>{if(est!=='ok'||!onde){return}larga();X.fica='';if
 let ultL=0;function lancesJ(d){const l=(d.lances||[]).filter(x=>!x.teste);if(!ultL){ultL=Math.max(comecou,...l.map(x=>x.id));return}for(const x of l){if(x.id<=ultL)continue;ultL=x.id;
 if(x.tipo==='gol'){sente({emp:.65,org:.35,ale:.3,cari:.15,fru:-.3,med:-.2});marca('ale',.2,7);marca('emp',.2,3)}
 else if(x.tipo==='contra'){sente({ale:-.3,ten:.2,fru:.35,emp:-.3});marca('ale',-.1,2)}
-else if(x.tipo==='fim'&&x.meu&&x.ele){const q=x.meu.gols-x.ele.gols;if(q>0){sente({org:.5,emp:.4,ali:.4,ale:.25});marca('ale',.22,8);marca('org',.2,5);reflexo(['calcanhar'],'o time da casa ganhou o jogo',2500)}else if(q<0){sente({ale:-.3,sau:.12,fru:.25,emp:-.4,org:-.3});marca('ale',-.2,7);marca('ene',-.08,4);reflexo(['suspira'],'o time da casa perdeu o jogo',2500)}else sente({fru:.15,ali:.15})}}}
+else if(x.tipo==='fim'&&x.meu&&x.ele){const q=x.meu.gols-x.ele.gols;if(q>0){sente({org:.5,emp:.4,ali:.4,ale:.25});marca('ale',.22,8);marca('org',.2,5);reflexo(['s_joy','s_pride'],'o time da casa ganhou o jogo',2500)}else if(q<0){sente({ale:-.3,sau:.12,fru:.25,emp:-.4,org:-.3});marca('ale',-.2,7);marca('ene',-.08,4);reflexo(['s_grief'],'o time da casa perdeu o jogo',2500)}else sente({fru:.15,ali:.15})}}}
 // o que ele sente fica guardado aqui e no servidor. ao abrir, vale o mais novo
 let humor=null,humEm=0,humS=0;const HK='moto-humor';export const ligaHumor=f=>{humor=f};
 const lembraJ=()=>{if(previa)return;try{voltaJ(JSON.parse(marca0?.getItem(HK)||'null'))}catch{}humEm=Date.now();humS=humEm-75000;const vai=k=>humor?.(null).then(r=>{if(r?.s)voltaJ(r.s)}).catch(()=>{if(k)setTimeout(()=>vai(k-1),8000)});vai(3)};

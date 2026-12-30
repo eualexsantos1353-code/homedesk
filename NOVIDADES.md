@@ -9,3 +9,7 @@
 - Bola nas mãos de verdade, dança montada em passos (robô, passo da lua, disco, giro), polichinelo sem esticar o braço, vassoura que ele segura pelo cabo e chuva com cada gota caindo num lugar
 - Ele mostra o ícone do aplicativo que abriram na TV, e o ícone do Vibe ficou o certo
 - Trampolim: o relógio encolhe liso e a bacia não muda mais de tamanho
+- A cabeça mexe solta do corpo: ele olha para os lados, inclina, abaixa e anda mostrando o rosto, e por fora continua o mesmo Moto
+- 23 sentimentos com o corpo todo, e mais de um jeito para cada gesto: quem escolhe é o que ele está sentindo
+- Mais gente: olha antes de ir, para e pensa antes de começar, às vezes muda de ideia, os braços não mexem iguais, o olho não para quieto e ele fica ofegante depois de pular
+- Senta, levanta e apanha as coisas do chão com peso; anda de patinho quando está feliz; Charleston, dab e dança de braço

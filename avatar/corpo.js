@@ -6,14 +6,19 @@ const PR=[[.68,0],[.7,.55],[.78,1.05],[1,1.5],[1.4,1.87],[2.1,2.11],[2.8,2.15],[
 const cur=new T.CatmullRomCurve3(PR.map(([y,r])=>new T.Vector3(r,y,0)),false,'centripetal'),perfil=cur.getPoints(170);
 export const raio=y=>{if(y<=.7)return .5;for(let i=1;i<perfil.length;i++)if(perfil[i].y>=y){const a=perfil[i-1],b=perfil[i];return mix(a.x,b.x,(y-a.y)/Math.max(1e-6,b.y-a.y))}return 0};
 // dobra do corpo: a mesma conta na placa de video (malha) e aqui (ombros, antenas e maos)
-export const D={uB:{value:new T.Vector2()},uS:{value:1},uT:{value:0}};
-const GL=`uniform vec2 uB;uniform float uS,uT;
+export const D={uB:{value:new T.Vector2()},uS:{value:1},uT:{value:0},uH:{value:new T.Vector3()}};
+// cabeca: gira (x), abaixa (y) e tomba (z) por cima do corpo. por fora continua uma peca so, sem pescoco
+const PH=2.95;
+const GL=`uniform vec2 uB;uniform float uS,uT;uniform vec3 uH;
 float alt(float y){return clamp((y-.7)/5.6,0.,1.15);}
-void dobra(inout vec3 p,inout vec3 n){float h=alt(p.y),a=uT*smoothstep(0.,.85,h),c=cos(a),s=sin(a);p=vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c);n=vec3(n.x*c+n.z*s,n.y,-n.x*s+n.z*c);
+void dobra(inout vec3 p,inout vec3 n){if(uH.x!=0.||uH.y!=0.||uH.z!=0.){float q=smoothstep(2.72,3.3,p.y)*uH.x,r=smoothstep(2.05,3.6,p.y),C=cos(q),E=sin(q);p=vec3(p.x*C+p.z*E,p.y,-p.x*E+p.z*C);n=vec3(n.x*C+n.z*E,n.y,-n.x*E+n.z*C);p.y-=2.95;
+q=uH.z*r;C=cos(q);E=sin(q);p.xy=vec2(p.x*C+p.y*E,-p.x*E+p.y*C);n.xy=vec2(n.x*C+n.y*E,-n.x*E+n.y*C);q=uH.y*r;C=cos(q);E=sin(q);p.zy=vec2(p.z*C+p.y*E,-p.z*E+p.y*C);n.zy=vec2(n.z*C+n.y*E,-n.z*E+n.y*C);p.y+=2.95;}
+float h=alt(p.y),a=uT*smoothstep(0.,.85,h),c=cos(a),s=sin(a);p=vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c);n=vec3(n.x*c+n.z*s,n.y,-n.x*s+n.z*c);
 float w=1./sqrt(uS);p.xz*=1.+(w-1.)*(1.+.35*sin(h*3.14));p.y=(p.y-.7)*uS;
 a=uB.x*h;c=cos(a);s=sin(a);p.xy=vec2(p.x*c+p.y*s,-p.x*s+p.y*c);n.xy=vec2(n.x*c+n.y*s,-n.x*s+n.y*c);
 a=uB.y*h;c=cos(a);s=sin(a);p.zy=vec2(p.z*c+p.y*s,-p.z*s+p.y*c);n.zy=vec2(n.z*c+n.y*s,-n.z*s+n.y*c);p.y+=.7;}`;
-export function dobra(v){const h=lim((v.y-.7)/5.6,0,1.15);let a=D.uT.value*sm(h/.85),c=Math.cos(a),s=Math.sin(a),x=v.x*c+v.z*s,z=-v.x*s+v.z*c,S=D.uS.value,w=1+(1/Math.sqrt(S)-1)*(1+.35*Math.sin(h*3.14));x*=w;z*=w;let y=(v.y-.7)*S;
+// giro: quanto o ponto acompanha o giro da cabeca (ombro 0, mao no rosto 1)
+export function dobra(v,giro=1){const H=D.uH.value;if(H.x||H.y||H.z){let q=sm((v.y-2.72)/.58)*H.x*giro,C=Math.cos(q),E=Math.sin(q),r=sm((v.y-2.05)/1.55),X=v.x*C+v.z*E,Z=-v.x*E+v.z*C,Y=v.y-PH;q=H.z*r;C=Math.cos(q);E=Math.sin(q);[X,Y]=[X*C+Y*E,-X*E+Y*C];q=H.y*r;C=Math.cos(q);E=Math.sin(q);[Z,Y]=[Z*C+Y*E,-Z*E+Y*C];v.set(X,Y+PH,Z)}const h=lim((v.y-.7)/5.6,0,1.15);let a=D.uT.value*sm(h/.85),c=Math.cos(a),s=Math.sin(a),x=v.x*c+v.z*s,z=-v.x*s+v.z*c,S=D.uS.value,w=1+(1/Math.sqrt(S)-1)*(1+.35*Math.sin(h*3.14));x*=w;z*=w;let y=(v.y-.7)*S;
 a=D.uB.value.x*h;c=Math.cos(a);s=Math.sin(a);[x,y]=[x*c+y*s,-x*s+y*c];a=D.uB.value.y*h;c=Math.cos(a);s=Math.sin(a);[z,y]=[z*c+y*s,-z*s+y*c];return v.set(x,y+.7,z)}
 export const mole=m=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,D);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+GL).replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nvec3 pD=position;dobra(pD,objectNormal);').replace('#include <begin_vertex>','vec3 pE=position,nE=normal;dobra(pE,nE);vec3 transformed=pE;')};return m};
 export const vinil=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.36,envMapIntensity:.55,...o});
@@ -43,7 +48,7 @@ const mC=mole(new T.MeshStandardMaterial({color:'#2ab8d8',emissive:'#4fe3ff',emi
 // antenas
 const mA=vinil('#e6d8c2'),mL=vinil(LI),bolas=[],ant=[-1,1].map(l=>{const t=new Tubo(mA,10,10,[...Array(11)].map((_,i)=>mix(.12,.075,i/10)));G.add(t.m);const b=new T.Mesh(new T.SphereGeometry(.235,28,20),mL);G.add(b);bolas.push(b);return{l,t,b,p:V3(l*1.1,6.95,0),v:V3(0,0,0)}});
 // bracos: macios, com dedao
-const RB=[.2,.33,.39,.41,.41,.4,.385,.375,.375,.39,.405,.41,.392,.334,.243,.128,.001],mB=vinil(CR),br=[-1,1].map(l=>{const t=new Tubo(mB,16,18,RB);G.add(t.m);const d=new T.Mesh(new T.SphereGeometry(.17,18,14),mB);d.scale.set(1,1.45,1);G.add(d);return{l,t,d}});
+const RB=[.2,.33,.39,.41,.41,.4,.385,.375,.378,.4,.425,.437,.42,.357,.26,.137,.001],mB=vinil(CR),br=[-1,1].map(l=>{const t=new Tubo(mB,16,18,RB);G.add(t.m);const d=new T.Mesh(new T.SphereGeometry(.19,18,14),mB);d.scale.set(1,1.45,1);G.add(d);return{l,t,d}});
 // pes
 const gP=new T.SphereGeometry(1,40,28);{const p=gP.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const f=z>0?1:.82;x*=.64*(1+.08*z);z*=.86;y=y<0?Math.max(y*.3,-.13):y*mix(.5,.6,sm((-z+.5)));p.setXYZ(i,x,y+.17,z)}gP.computeVertexNormals()}
 const gS=new T.CylinderGeometry(1,1.02,.12,44,1);gS.scale(.67,1,.89);const mS=vinil(LE),pes=[-1,1].map(l=>{const g=new T.Group(),a=new T.Mesh(gP,mL),b=new T.Mesh(gS,mS);b.position.y=.06;g.add(a,b);raiz.add(g);const per=new T.Mesh(new T.CylinderGeometry(.42,.4,1,24,1),vinil('#cdbda3'));raiz.add(per);return{l,g,per}});
