@@ -37,7 +37,7 @@ public class Vigia extends JobService {
             long me = j.optLong("mexeram"); if (me > s.getLong("v_mexeram", 0)) { e.putLong("v_mexeram", me); if (System.currentTimeMillis() - me < 36 * 3600000L) avisa(c, 7, "Mexeram no Moto", "Foi " + new java.text.SimpleDateFormat("dd/MM 'às' HH:mm", java.util.Locale.forLanguageTag("pt-BR")).format(new java.util.Date(me)) + ", sem nenhum celular da casa no Wi-Fi."); }
             String l = j.optString("lumen"), antes = s.getString("v_lumen", ""); if (!l.isEmpty()) { if (!antes.isEmpty() && !antes.equals(l)) avisa(c, 5, "Lumen " + l + " na TV", "A TV já está com essa versão."); e.putString("v_lumen", l); }
         }
-        e.apply(); Widget.mostra(c, null, null);
+        e.apply(); try { Apito.olha(c, j); } catch (Exception ignored) { } Widget.mostra(c, null, null);
         String n = Atualiza.procura(c); try { String v = new JSONObject(n).optString("versao"); if (!v.isEmpty() && !v.equals(s.getString("v_app", ""))) { s.edit().putString("v_app", v).apply(); avisa(c, 6, "HomeDesk " + v + " saiu", "Toque para abrir e atualizar."); } } catch (Exception ignored) { }
     }
     private static void uma(Context c, SharedPreferences s, SharedPreferences.Editor e, String k, boolean mal, int id, String t, String x) { if (mal && !s.getBoolean(k, false)) avisa(c, id, t, x); if (!mal) c.getSystemService(NotificationManager.class).cancel(id); e.putBoolean(k, mal); }
