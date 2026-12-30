@@ -36,12 +36,13 @@ final class Sentidos implements SensorEventListener {
             h.removeCallbacks(firma); if (Math.abs(Math.log((luz + 1) / (luzDita + 1))) > .75) { luzNova = luz; h.postDelayed(firma, 900); }
         } else if (e.sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
             if (!temG) { System.arraycopy(e.values, 0, g, 0, 3); System.arraycopy(e.values, 0, base, 0, 3); temG = true; retoEm = n; return; }
-            int q = bt.le(e.timestamp, e.values[0], e.values[1], e.values[2]); if (q > 0 && n - desde > 2500 && n - contou > 900) conta.conta("bate", q, 0);
+            int q = bt.le(e.timestamp, e.values[0], e.values[1], e.values[2]); if (q > 0) android.util.Log.i("HDS", "batida " + q); if (q > 0 && n - desde > 2500 && n - contou > 900) conta.conta("bate", q, 0);
             if (e.timestamp - lento < 17000000L) return; lento = e.timestamp; // o resto continua no passo de antes, umas 50 vezes por segundo
             float x = e.values[0] - g[0], y = e.values[1] - g[1], z = e.values[2] - g[2]; for (int i = 0; i < 3; i++) g[i] += (e.values[i] - g[i]) * .035f;
             double f = Math.sqrt(x * x + y * y + z * z); if (n - desde < 2500) { System.arraycopy(g, 0, base, 0, 3); return; }
             balanca(n, f, y); inclina(n);
         } else if (e.sensor.getType() == Sensor.TYPE_PROXIMITY) {
+            android.util.Log.i("HDS", "prox " + e.values[0] + " longe " + longe + " perto " + perto + " desde " + (n - desde));
             boolean p = e.values[0] < Math.min(longe, 5f); if (p == perto) return; perto = p; if (n - desde < 1500) return; // passou rapido na frente: e um aceno. ficou: tem uma mao ali
             if (p) { pertoEm = n; conta.conta("perto", 1, 0); } else { conta.conta("perto", 0, 0); if (pertoEm > 0 && n - pertoEm > 60 && n - pertoEm < 1900 && !presa(n)) conta.conta("mao", 1, 0); pertoEm = 0; }
         }

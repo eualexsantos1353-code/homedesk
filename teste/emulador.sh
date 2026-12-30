@@ -38,6 +38,9 @@ adb shell dumpsys power | grep -m1 "mWakefulness=" | sed 's/^/KEY /'; adb shell 
 # sentidos: luz da sala, balanco, inclinacao e a mao passando na frente
 S="adb emu sensor set"; $S light 200; $S acceleration 9.7:0.2:0.9; sleep 4; $S light 1; sleep 4; foto 10d-escuro; $S light 400; sleep 3; foto 10e-luz
 N1=$(grep -ac "keyevent 85" /tmp/hd/adb.log); $S proximity 0; sleep 0.4; $S proximity 5; sleep 3; echo "KEY mao pausou $(( $(grep -ac "keyevent 85" /tmp/hd/adb.log) - N1 ))"
+sleep 6; cp /tmp/hd/ac /tmp/hd/ac0; echo Asleep > /tmp/hd/ac; sleep 14; $S proximity 0; sleep 0.4; $S proximity 5; sleep 6; echo "KEY mao ligou $(cat /tmp/hd/ac)"
+echo Asleep > /tmp/hd/ac; sleep 14; for i in 1 2; do $S acceleration 9.7:0.2:3.4; $S acceleration 9.7:0.2:0.9; sleep 0.25; done; sleep 6; echo "KEY batida ligou $(cat /tmp/hd/ac)"; echo Awake > /tmp/hd/ac; sleep 8
+adb logcat -d | grep -E "HDS" | cut -c1-520 | sed 's/^/KEY /'; adb shell dumpsys sensorservice | grep -iE "proximity" | head -8 | sed 's/^/KEY /'
 sleep 12; $S acceleration 7.5:6.2:0.9; sleep 2; foto 10f-inclina; $S acceleration 9.7:0.2:0.9; sleep 2; for i in 1 2 3 4 5 6; do $S acceleration 9.7:4:0.9; $S acceleration 9.7:-4:0.9; done; $S acceleration 9.7:0.2:0.9; sleep 1; foto 10g-mexe
 # alarme de verdade, daqui a uns 2 minutos, com a TV desligada
 echo Asleep > /tmp/hd/ac; HA=$(date -u -d '+130 seconds' +%H:%M); q acao "{\"a\":\"alarme\",\"op\":\"salva\",\"fuso\":0,\"al\":{\"h\":\"$HA\",\"dias\":[],\"son\":5,\"som\":\"amanhecer\"}}" | cut -c1-300; sleep 7
