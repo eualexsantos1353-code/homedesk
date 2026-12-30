@@ -30,5 +30,5 @@ sleep 2; adb shell input swipe 500 1700 500 700; sleep 1; foto 7-sou-o-moto; pyt
 sleep 9; foto 8-painel
 K=$(mktemp); q(){ curl -s -b $K -c $K -H 'x-homedesk: 1' -H 'content-type: application/json' "http://127.0.0.1:8899/api/$1" -d "$2"; }
 q entrar '{"senha":"abc123"}'; q acao '{"a":"painel","muda":{"noite":false,"ponto":{"x":0.3,"y":0.5,"r":0.08}}}'; sleep 7; foto 9-ponto
-sleep 25; foto 10-x; sleep 20; foto 11-y; adb logcat -d | grep -E "chromium|GELDIAG|THREE" | cut -c1-900 | tail -60 | sed 's/^/DIAG /'; adb shell dumpsys webviewupdate | head -4 | sed 's/^/DIAG /'
+sleep 25; foto 10-x; q acao '{"a":"testalance","tipo":"gol"}'; sleep 7; foto 10-gol; sleep 25; foto 11-y; sleep 15; foto 11-z; adb logcat -d | grep -E "INFO:CONSOLE" | cut -c1-500 | tail -20 | sed 's/^/DIAG /'
 echo PASSOU
