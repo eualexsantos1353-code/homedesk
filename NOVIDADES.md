@@ -1,3 +1,10 @@
+- O painel não trava mais ao abrir: a hora aparece na hora e o Moto é preparado por fora, sem segurar a tela
+- Trocar de forma não dá mais aquela travadinha
+- Se a tela do Moto cair, só ela recomeça sozinha: o aplicativo não fecha e ele não some mais
+- Quando o celular esquenta ou não dá conta, o desenho fica um pouco mais leve sozinho, e volta quando folga
+- Com jogo no PS4 ele também joga deitado de barriga, batendo as pernas
+- Em jogo de terror ele arranca o nome do jogo lá de cima e se esconde atrás dele, espiando
+- Na aba Moto, "Sentimentos": o que ele está sentindo agora e o que ainda mexe com ele. É só para olhar
 - Moto novo, de gelatina: 24 formas que você criou, e todas são ele. Ele derrete e levanta sendo outra, pelo que está sentindo e pelo que acontece na casa
 - Nunca vêm duas formas parecidas nem duas da mesma cor em sequência
 - Cada forma anda, corre e fica parada do seu jeito: o dino é pesado e balança o rabo, o fantasminha flutua, a gota é mole, o bloco é durinho, o cachorro abana o rabo e mexe a orelha

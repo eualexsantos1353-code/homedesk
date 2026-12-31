@@ -47,6 +47,7 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
     private static final String BASE = "https://homedesk.app/";
+    private static int quedas; private static long queda = -120000;
     private WebView web; private View cadeado; private FrameLayout raiz;
     private final ExecutorService fila = Executors.newCachedThreadPool(), teclas = Executors.newSingleThreadExecutor();
     private volatile boolean tvAcesa, painel, pausaLigar = true, segura; private static WeakReference<MainActivity> aqui = new WeakReference<>(null); private boolean naFrente, ouvindo; private long saiuFrente; private boolean travado, pedindo; private long saiu, ultTecla; private Sentidos sentidos; private Ouvido ouvido; private boolean querOuvir, pediuMic;
@@ -63,6 +64,8 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100); s.setMediaPlaybackRequiresUserGesture(!painel); // som da torcida no gol
         web.addJavascriptInterface(new Ponte(), "HD");
         web.setWebViewClient(new WebViewClient() {
+            /* se a placa de video ou a memoria derrubar a pagina, so a tela recomeca: o aplicativo nao fecha */
+            @Override public boolean onRenderProcessGone(WebView w, android.webkit.RenderProcessGoneDetail d) { if (w != web) return true; raiz.removeView(w); w.destroy(); long n = SystemClock.elapsedRealtime(); quedas = n - queda < 120000 ? quedas + 1 : 0; queda = n; raiz.postDelayed(() -> { if (!isDestroyed() && !isFinishing()) recreate(); }, 300 + Math.min(quedas, 10) * 3000L); return true; }
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) { return !r.getUrl().toString().startsWith(BASE); }
             @Override public WebResourceResponse shouldInterceptRequest(WebView w, WebResourceRequest r) { return serve(r.getUrl()); } });
         if (painel) raiz.post(this::escondeBarras);
