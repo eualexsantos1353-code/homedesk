@@ -1,3 +1,6 @@
+- Depois da piada e da apresentação ele volta direto para o lugar, sem ficar grande por cima da tela, e o desenho colado não cobre mais o texto
+- Se o servidor estiver antigo, o painel atualiza sozinho e avisa, em vez de ficar calado quando você pergunta
+- Ouvido mais atento para perguntas livres com música tocando
 - Comando novo: "Moto, conta uma piada" (e "conta outra"). Funciona sem internet
 - Moto com imagem nova: visor preto de verdade, rosto mais nítido, luz de estúdio e sombra de verdade no corpo. Todas as brincadeiras continuam as mesmas
 - Se o celular pesar, a definição baixa e a sombra sai sozinha

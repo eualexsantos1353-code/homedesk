@@ -59,7 +59,7 @@ final class Ouvido {
                 if (surdo) { if (rit.bpm > 0) bate.bate(0, 0); rit.zera(); if (resto > 0) { r.reset(); resto = 0; } continue; }
                 if (rit.le(b, l)) bate.bate(rit.bpm, rit.desde); // musica tocando: conta so o ritmo
                 int q = n.le(b, l); if ((q & 2) != 0) conta.conta("grito", n.forte());
-                if ((q & 1) != 0) { if (resto == 0) { nf = 0; junta(antes, antes.length); ganho = n.ganho(); r.acceptWaveForm(alto(antes, antes.length, ganho), antes.length); } resto = 9; } // comecou alguem a falar: inclui o pedacinho de antes
+                if ((q & 1) != 0) { if (resto == 0) { nf = 0; junta(antes, antes.length); ganho = n.ganho(); r.acceptWaveForm(alto(antes, antes.length, ganho), antes.length); } resto = 12; } // comecou alguem a falar: inclui o pedacinho de antes
                 if (resto > 0) { junta(b, l); if (r.acceptWaveForm(alto(b, l, ganho), l)) fala(r.getResult()); if (--resto == 0) { fala(r.getFinalResult()); r.reset(); } }
                 System.arraycopy(antes, l, antes, 0, antes.length - l); System.arraycopy(b, 0, antes, antes.length - l, l);
             }
@@ -80,7 +80,7 @@ final class Ouvido {
                 JSONObject v = i > 0 ? l.getJSONObject(i - 1) : null; String va = v == null ? "" : v.optString("word"); boolean livre = v == null || va.equals("[unk]") || w.optDouble("start") - v.optDouble("end") >= .25;
                 if (!livre && " a da de minha uma o do moto ".contains(" " + va + " ")) continue;
                 StringBuilder t = new StringBuilder("moto"); double certo = 1; for (int j = i + 1; j < Math.min(l.length(), i + 5); j++) { JSONObject x = l.getJSONObject(j); if (x.optString("word").equals("[unk]") || x.optDouble("start") - l.getJSONObject(j - 1).optDouble("end") > 1) break; if (j == i + 1) certo = x.optDouble("conf"); t.append(' ').append(x.optString("word")); }
-                String q = comando(t.toString()); if (q.isEmpty() || certo < .5) { if ((v == null || w.optDouble("start") - v.optDouble("end") >= .25) && w.optDouble("conf") >= .85 && w.optDouble("end") - w.optDouble("start") > .2) return "papo"; continue; } // "Moto, ..." e uma frase qualquer: e conversa
+                String q = comando(t.toString()); if (q.isEmpty() || certo < .5) { if (livre && w.optDouble("conf") >= .7 && w.optDouble("end") - w.optDouble("start") > .14) return "papo"; continue; } // "Moto, ..." e uma frase qualquer: e conversa
                 if (q.equals("chama") && !(livre && (l.length() == 1 || w.optDouble("conf") > .9 && w.optDouble("end") - w.optDouble("start") > .25))) continue;
                 return q;
             }
@@ -97,7 +97,7 @@ final class Ouvido {
         private double chao = 30, pico; private int altos, pausa;
         int le(short[] b, int l) {
             double s = 0; for (int i = 0; i < l; i++) s += b[i] * (double) b[i]; double v = Math.sqrt(s / l); chao += (v - chao) * (v < chao ? .2 : .006); chao = Math.max(4, Math.min(3000, chao)); pico = Math.max(v, pico * .9);
-            int q = v > chao * 1.6 && v > 12 ? 1 : 0; if (pausa > 0) pausa--; altos = v > Math.max(1400, chao * 6) ? altos + 1 : 0; if (altos >= 3 && pausa == 0) { pausa = 250; altos = 0; q |= 2; } return q;
+            int q = v > chao * 1.3 && v > 12 ? 1 : 0; if (pausa > 0) pausa--; altos = v > Math.max(1400, chao * 6) ? altos + 1 : 0; if (altos >= 3 && pausa == 0) { pausa = 250; altos = 0; q |= 2; } return q;
         }
         float ganho() { return (float) Math.max(1, Math.min(30, 2500 / Math.max(1, chao * 6))); }
         double forte() { return Math.min(1, pico / 6000); }
