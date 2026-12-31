@@ -1,3 +1,6 @@
+- Conversa por voz: chama "Moto!" e fala à vontade. Ele responde com a voz dele, dá pra cortar ele no meio e a conversa acaba sozinha no silêncio
+- Na conversa ele mexe na TV se você pedir e guarda o que você contar
+- O som só vai para o Google durante a conversa, com "Te ouvindo" na tela. Em Painel, "Conversar" desliga isso e troca a voz
 - O Moto voltou a ser o robô, com o jeito de andar e todas as brincadeiras que ele já tinha
 - O painel não trava mais ao abrir: a hora aparece na hora e o Moto é preparado por fora, sem segurar a tela
 - Se a tela do Moto cair, só ela recomeça sozinha: o aplicativo não fecha e ele não some mais

@@ -50,7 +50,7 @@ public class MainActivity extends Activity {
     private static int quedas; private static long queda = -120000;
     private WebView web; private View cadeado; private FrameLayout raiz;
     private final ExecutorService fila = Executors.newCachedThreadPool(), teclas = Executors.newSingleThreadExecutor();
-    private volatile boolean tvAcesa, painel, pausaLigar = true, segura; private static WeakReference<MainActivity> aqui = new WeakReference<>(null); private boolean naFrente, ouvindo; private long saiuFrente; private boolean travado, pedindo; private long saiu, ultTecla; private Sentidos sentidos; private Ouvido ouvido; private boolean querOuvir, pediuMic;
+    private volatile boolean tvAcesa, painel, pausaLigar = true, segura; private static WeakReference<MainActivity> aqui = new WeakReference<>(null); private boolean naFrente, ouvindo; private long saiuFrente; private boolean travado, pedindo; private long saiu, ultTecla; private Sentidos sentidos; private Ouvido ouvido; private final Microfone mic = new Microfone(); private volatile boolean papo; private boolean querOuvir, pediuMic;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b); aqui = new WeakReference<>(this); painel = liga("painel", false) && Moto.logado(this); if (painel) preparaPainel();
@@ -147,7 +147,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void almaGuarda(String t) { if (t == null || t.isEmpty() || t.length() > 1500000) return; File f = new File(getFilesDir(), "moto.alma"), n = new File(getFilesDir(), "moto.alma.t"); try (java.io.FileOutputStream o = new java.io.FileOutputStream(n)) { o.write(t.getBytes(java.nio.charset.StandardCharsets.US_ASCII)); } catch (IOException e) { return; } if (n.renameTo(f)) Moto.prefs(MainActivity.this).edit().putLong("almaEm", System.currentTimeMillis()).apply(); }
         @JavascriptInterface public String almaPega() { try { return new String(java.nio.file.Files.readAllBytes(new File(getFilesDir(), "moto.alma").toPath()), java.nio.charset.StandardCharsets.US_ASCII); } catch (IOException e) { return ""; } }
         /** O ouvido do Moto. So no painel, e so depois que ligam nos ajustes e deixam aqui no aparelho. */
-        @JavascriptInterface public String ouvido(boolean v) { if (!painel) return ""; boolean pode = Ouvido.pode(MainActivity.this); runOnUiThread(() -> { querOuvir = v; if (ouvido == null) return; if (!v) { ouvido.desliga(); pediuMic = false; } else if (Ouvido.pode(MainActivity.this)) { if (naFrente) ouvido.liga(); } else if (!pediuMic) { pediuMic = true; requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 8); } }); return pode ? "sim" : "pede"; }
+        @JavascriptInterface public String ouvido(boolean v) { if (!painel) return ""; boolean pode = Ouvido.pode(MainActivity.this); runOnUiThread(() -> { querOuvir = v; if (ouvido == null) return; if (!v) { if (papo) { js("HDpapo", "saiu"); soltaPapo(); } ouvido.desliga(); pediuMic = false; } else if (Ouvido.pode(MainActivity.this)) { if (naFrente) ouvido.liga(); } else if (!pediuMic) { pediuMic = true; requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 8); } }); return pode ? "sim" : "pede"; }
+        /** Conversa: so no painel, so com o ouvido ligado. Troca o ouvido pelo microfone da conversa, e devolve no fim. */
+        @JavascriptInterface public void conversa(boolean v) { runOnUiThread(() -> { if (v) { if (!painel || !querOuvir || !naFrente || papo || ouvido == null || !Ouvido.pode(MainActivity.this)) { js("HDpapo", "erro"); return; } papo = true; String f = ouvido.frase(); ouvido.desliga(); if (!f.isEmpty()) js("HDsom", f); mic.liga(s -> js("HDsom", s), () -> js("HDpapo", "erro")); } else soltaPapo(); }); }
         @JavascriptInterface public void ouvidoCala(boolean v) { if (ouvido != null) ouvido.cala(v); }
         /** A tela carregou: conta de novo como esta a luz agora. */
         @JavascriptInterface public void sentidos() { runOnUiThread(() -> { if (sentidos != null && naFrente) { sentidos.desliga(); sentidos.liga(); } }); }
@@ -162,6 +164,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void vibra() { runOnUiThread(() -> web.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)); }
     }
     String versao() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; } }
+    private void soltaPapo() { if (!papo) return; papo = false; mic.desliga(); if (ouvido != null && querOuvir && naFrente) ouvido.liga(); }
     private boolean liga(String k, boolean p) { return Moto.prefs(this).getBoolean("aj_" + k, p); }
     private void grava(String k, boolean v) { Moto.prefs(this).edit().putBoolean("aj_" + k, v).apply(); }
     @Override public void onRequestPermissionsResult(int c, String[] p, int[] r) { if (c == 8) { boolean ok = r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED; if (ok && ouvido != null && querOuvir && naFrente) ouvido.liga(); js("HDouve", ok ? "pode" : "naopode", 0); return; } if (c == 7) { boolean ok = r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED; grava("avisos", ok); Vigia.agenda(this); js("HDinfo"); if (!ok) js("HDaviso", "Libera as notificações do HomeDesk nas Configurações do celular"); } }
@@ -197,8 +200,8 @@ public class MainActivity extends Activity {
     }
     private void abreCadeado() { pergunta(() -> { travado = false; cadeado.setVisibility(View.GONE); }, () -> { }); }
     @Override protected void onResume() { super.onResume(); naFrente = true; if (sentidos != null) sentidos.liga(); if (ouvido != null && querOuvir) ouvido.liga(); if (!painel) js("HDinfo"); }
-    @Override protected void onPause() { super.onPause(); naFrente = false; if (sentidos != null) sentidos.desliga(); if (ouvido != null) ouvido.desliga(); saiuFrente = SystemClock.elapsedRealtime(); }
+    @Override protected void onPause() { super.onPause(); naFrente = false; if (sentidos != null) sentidos.desliga(); if (papo) { js("HDpapo", "saiu"); soltaPapo(); } if (ouvido != null) ouvido.desliga(); saiuFrente = SystemClock.elapsedRealtime(); }
     @Override protected void onStart() { super.onStart(); if (!painel && saiu > 0 && SystemClock.elapsedRealtime() - saiu > 60000 && trancar()) { travado = true; cadeado.setVisibility(View.VISIBLE); } if (travado) cadeado.post(this::abreCadeado); web.onResume(); }
     @Override protected void onStop() { super.onStop(); saiu = SystemClock.elapsedRealtime(); web.onPause(); }
-    @Override protected void onDestroy() { super.onDestroy(); if (ouvindo) unregisterReceiver(apagou); if (aqui.get() == this) aqui.clear(); fila.shutdown(); teclas.shutdown(); web.destroy(); }
+    @Override protected void onDestroy() { super.onDestroy(); mic.desliga(); if (ouvindo) unregisterReceiver(apagou); if (aqui.get() == this) aqui.clear(); fila.shutdown(); teclas.shutdown(); web.destroy(); }
 }

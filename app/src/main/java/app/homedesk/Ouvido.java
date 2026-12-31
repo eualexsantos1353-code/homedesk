@@ -25,7 +25,7 @@ import java.security.MessageDigest;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
-/** O ouvido do Moto. Comeca desligado. O som e escutado aqui dentro, some na hora: nada e gravado e nada sai do aparelho.
+/** O ouvido do Moto. Comeca desligado. O som e escutado aqui dentro, some na hora: nada e gravado. So sai do aparelho a frase que chama ele para conversar.
  *  A unica coisa que vem da internet e o dicionario de portugues, baixado uma vez quando ligam o ouvido. */
 final class Ouvido {
     interface Conta { void conta(String que, double nivel); }
@@ -35,13 +35,15 @@ final class Ouvido {
     private static final String[] FRASES = {"moto", "moto pausa", "moto pausar", "moto continua", "moto liga a televisão", "moto desliga a televisão", "moto ligar a televisão", "moto desligar a televisão", "moto liga a teve", "moto desliga a teve", "moto boa noite", "moto que horas são", "moto se apresenta", "moto se apresente", "a moto", "da moto", "minha moto", "uma moto", "de moto", "[unk]"};
     // palavras parecidas entram de isca, para "motor", "foto" e "muito" nao virarem Moto
     private static final String ISCA = "motor morto noto nota foto fotos muito muita muitos todo toda tudo outro outra o obrigado voto pouco louco doutor por favor não sim eu você ele ela que como quando onde isso esse essa vai vamos foi tem aqui agora hoje amanhã ontem casa carro mais menos bom bem boa";
-    private final Context c; private final Conta conta; private final Bate bate; private volatile Thread fio; private volatile boolean surdo;
+    private final Context c; private final Conta conta; private final Bate bate; private volatile Thread fio; private volatile boolean surdo; private final short[] frase = new short[TAXA * 6]; private int nf; private volatile String ultima = "";
 
     Ouvido(Context c, Conta k, Bate b) { this.c = c.getApplicationContext(); conta = k; bate = b; }
     static boolean pode(Context c) { return c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED; }
     boolean ligado() { return fio != null; }
     void liga() { if (fio != null || !pode(c)) return; Thread t = new Thread(this::vive, "ouvido"); fio = t; t.start(); }
     void desliga() { Thread t = fio; fio = null; if (t != null) t.interrupt(); }
+    /** A frase em que chamaram ele, para a conversa nao perder o que ja foi dito. Fica so na memoria. */
+    String frase() { String u = ultima; ultima = ""; return u; }
     /** Enquanto o proprio Moto fala, ele nao se escuta. */
     void cala(boolean v) { surdo = v; }
 
@@ -57,8 +59,8 @@ final class Ouvido {
                 if (surdo) { if (rit.bpm > 0) bate.bate(0, 0); rit.zera(); if (resto > 0) { r.reset(); resto = 0; } continue; }
                 if (rit.le(b, l)) bate.bate(rit.bpm, rit.desde); // musica tocando: conta so o ritmo
                 int q = n.le(b, l); if ((q & 2) != 0) conta.conta("grito", n.forte());
-                if ((q & 1) != 0) { if (resto == 0) { ganho = n.ganho(); r.acceptWaveForm(alto(antes, antes.length, ganho), antes.length); } resto = 9; } // comecou alguem a falar: inclui o pedacinho de antes
-                if (resto > 0) { if (r.acceptWaveForm(alto(b, l, ganho), l)) fala(r.getResult()); if (--resto == 0) { fala(r.getFinalResult()); r.reset(); } }
+                if ((q & 1) != 0) { if (resto == 0) { nf = 0; junta(antes, antes.length); ganho = n.ganho(); r.acceptWaveForm(alto(antes, antes.length, ganho), antes.length); } resto = 9; } // comecou alguem a falar: inclui o pedacinho de antes
+                if (resto > 0) { junta(b, l); if (r.acceptWaveForm(alto(b, l, ganho), l)) fala(r.getResult()); if (--resto == 0) { fala(r.getFinalResult()); r.reset(); } }
                 System.arraycopy(antes, l, antes, 0, antes.length - l); System.arraycopy(b, 0, antes, antes.length - l, l);
             }
         } catch (Throwable e) { if (fio == eu) conta.conta("erro", 0); }
@@ -66,7 +68,8 @@ final class Ouvido {
     }
     // quem fala de longe chega bem baixinho no microfone: aumenta antes de reconhecer
     private static short[] alto(short[] b, int l, float g) { short[] o = new short[l]; for (int i = 0; i < l; i++) o[i] = (short) Math.max(-32767, Math.min(32767, b[i] * g)); return o; }
-    private void fala(String json) { String q = entende(json); if (!q.isEmpty()) conta.conta(q, 0); }
+    private void junta(short[] b, int l) { if (nf + l > frase.length) { int m = l - (frase.length - nf); System.arraycopy(frase, m, frase, 0, nf - m); nf -= m; } System.arraycopy(b, 0, frase, nf, l); nf += l; }
+    private void fala(String json) { String q = entende(json); if (q.isEmpty()) return; if (q.equals("chama") || q.equals("papo") || q.equals("horas")) ultima = Microfone.texto(frase, nf); conta.conta(q, 0); }
 
     /** Com a TV falando, a frase dele vem grudada na dela. "Moto" vale no comeco, depois de uma pausa ou de som desconhecido; no meio da fala, so com um comando e nunca em "a moto", "da moto". */
     static String entende(String json) {
@@ -77,7 +80,7 @@ final class Ouvido {
                 JSONObject v = i > 0 ? l.getJSONObject(i - 1) : null; String va = v == null ? "" : v.optString("word"); boolean livre = v == null || va.equals("[unk]") || w.optDouble("start") - v.optDouble("end") >= .25;
                 if (!livre && " a da de minha uma o do moto ".contains(" " + va + " ")) continue;
                 StringBuilder t = new StringBuilder("moto"); double certo = 1; for (int j = i + 1; j < Math.min(l.length(), i + 4); j++) { JSONObject x = l.getJSONObject(j); if (x.optString("word").equals("[unk]") || x.optDouble("start") - l.getJSONObject(j - 1).optDouble("end") > 1) break; if (j == i + 1) certo = x.optDouble("conf"); t.append(' ').append(x.optString("word")); }
-                String q = comando(t.toString()); if (q.isEmpty() || certo < .5) continue;
+                String q = comando(t.toString()); if (q.isEmpty() || certo < .5) { if ((v == null || w.optDouble("start") - v.optDouble("end") >= .25) && w.optDouble("conf") >= .85 && w.optDouble("end") - w.optDouble("start") > .2) return "papo"; continue; } // "Moto, ..." e uma frase qualquer: e conversa
                 if (q.equals("chama") && !(livre && (l.length() == 1 || w.optDouble("conf") > .9 && w.optDouble("end") - w.optDouble("start") > .25))) continue;
                 return q;
             }
