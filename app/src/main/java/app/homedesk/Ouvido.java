@@ -32,7 +32,7 @@ final class Ouvido {
     interface Bate { void bate(double bpm, double desde); }
     private static final String URL_PT = "https://raw.githubusercontent.com/eualexsantos1353-code/homedesk/main/modelo/ouvido-pt.zip", SHA_PT = "50ca867d8da4d739317c625c0b35d69755863ee91e14250cd6f7dd293a3813e1";
     private static final int TAXA = 16000, BLOCO = 1600; // um decimo de segundo
-    private static final String[] FRASES = {"moto", "moto pausa", "moto pausar", "moto continua", "moto liga a televisão", "moto desliga a televisão", "moto ligar a televisão", "moto desligar a televisão", "moto liga a teve", "moto desliga a teve", "moto boa noite", "moto que horas são", "moto se apresenta", "moto se apresente", "a moto", "da moto", "minha moto", "uma moto", "de moto", "[unk]"};
+    private static final String[] FRASES = {"moto", "moto pausa", "moto pausar", "moto continua", "moto liga a televisão", "moto desliga a televisão", "moto ligar a televisão", "moto desligar a televisão", "moto liga a teve", "moto desliga a teve", "moto boa noite", "moto que horas são", "moto se apresenta", "moto se apresente", "moto conta uma piada", "moto conta piada", "moto conta outra piada", "moto conta outra", "moto outra piada", "moto uma piada", "moto me conta uma piada", "moto fala uma piada", "a moto", "da moto", "minha moto", "uma moto", "de moto", "[unk]"};
     // palavras parecidas entram de isca, para "motor", "foto" e "muito" nao virarem Moto
     private static final String ISCA = "motor morto noto nota foto fotos muito muita muitos todo toda tudo outro outra o obrigado voto pouco louco doutor por favor não sim eu você ele ela que como quando onde isso esse essa vai vamos foi tem aqui agora hoje amanhã ontem casa carro mais menos bom bem boa";
     private final Context c; private final Conta conta; private final Bate bate; private volatile Thread fio; private volatile boolean surdo; private final short[] frase = new short[TAXA * 6]; private int nf; private volatile String ultima = "";
@@ -79,7 +79,7 @@ final class Ouvido {
                 JSONObject w = l.getJSONObject(i); if (!w.optString("word").equals("moto") || w.optDouble("conf") < .5) continue;
                 JSONObject v = i > 0 ? l.getJSONObject(i - 1) : null; String va = v == null ? "" : v.optString("word"); boolean livre = v == null || va.equals("[unk]") || w.optDouble("start") - v.optDouble("end") >= .25;
                 if (!livre && " a da de minha uma o do moto ".contains(" " + va + " ")) continue;
-                StringBuilder t = new StringBuilder("moto"); double certo = 1; for (int j = i + 1; j < Math.min(l.length(), i + 4); j++) { JSONObject x = l.getJSONObject(j); if (x.optString("word").equals("[unk]") || x.optDouble("start") - l.getJSONObject(j - 1).optDouble("end") > 1) break; if (j == i + 1) certo = x.optDouble("conf"); t.append(' ').append(x.optString("word")); }
+                StringBuilder t = new StringBuilder("moto"); double certo = 1; for (int j = i + 1; j < Math.min(l.length(), i + 5); j++) { JSONObject x = l.getJSONObject(j); if (x.optString("word").equals("[unk]") || x.optDouble("start") - l.getJSONObject(j - 1).optDouble("end") > 1) break; if (j == i + 1) certo = x.optDouble("conf"); t.append(' ').append(x.optString("word")); }
                 String q = comando(t.toString()); if (q.isEmpty() || certo < .5) { if ((v == null || w.optDouble("start") - v.optDouble("end") >= .25) && w.optDouble("conf") >= .85 && w.optDouble("end") - w.optDouble("start") > .2) return "papo"; continue; } // "Moto, ..." e uma frase qualquer: e conversa
                 if (q.equals("chama") && !(livre && (l.length() == 1 || w.optDouble("conf") > .9 && w.optDouble("end") - w.optDouble("start") > .25))) continue;
                 return q;
@@ -88,7 +88,7 @@ final class Ouvido {
         return "";
     }
     static String comando(String t) {
-        String s = t.length() <= 5 ? "" : t.substring(5); return s.isEmpty() ? "chama" : s.startsWith("pausa") ? "pausa" : s.equals("continua") ? "continua" : s.startsWith("desliga") ? "desliga" : s.startsWith("liga") ? "liga" : s.equals("boa noite") ? "noite" : s.startsWith("que horas") ? "horas" : s.startsWith("se apresent") ? "apresenta" : "";
+        String s = t.length() <= 5 ? "" : t.substring(5); return s.isEmpty() ? "chama" : s.startsWith("pausa") ? "pausa" : s.equals("continua") ? "continua" : s.startsWith("desliga") ? "desliga" : s.startsWith("liga") ? "liga" : s.equals("boa noite") ? "noite" : s.startsWith("que horas") ? "horas" : s.startsWith("se apresent") ? "apresenta" : s.contains("piada") || s.equals("conta outra") ? "piada" : "";
     }
     private static String frases() { JSONArray l = new JSONArray(); for (String s : FRASES) l.put(s); for (String s : ISCA.split(" ")) l.put(s); return l.toString(); }
 
