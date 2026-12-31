@@ -1,17 +1,10 @@
+- O Moto voltou a ser o robô, com o jeito de andar e todas as brincadeiras que ele já tinha
 - O painel não trava mais ao abrir: a hora aparece na hora e o Moto é preparado por fora, sem segurar a tela
-- Trocar de forma não dá mais aquela travadinha
 - Se a tela do Moto cair, só ela recomeça sozinha: o aplicativo não fecha e ele não some mais
 - Quando o celular esquenta ou não dá conta, o desenho fica um pouco mais leve sozinho, e volta quando folga
 - Com jogo no PS4 ele também joga deitado de barriga, batendo as pernas
 - Em jogo de terror ele arranca o nome do jogo lá de cima e se esconde atrás dele, espiando
 - Na aba Moto, "Sentimentos": o que ele está sentindo agora e o que ainda mexe com ele. É só para olhar
-- Moto novo, de gelatina: 24 formas que você criou, e todas são ele. Ele derrete e levanta sendo outra, pelo que está sentindo e pelo que acontece na casa
-- Nunca vêm duas formas parecidas nem duas da mesma cor em sequência
-- Cada forma anda, corre e fica parada do seu jeito: o dino é pesado e balança o rabo, o fantasminha flutua, a gota é mole, o bloco é durinho, o cachorro abana o rabo e mexe a orelha
-- Gol chama o foguinho, chuva chama a gota, filme de terror chama o dino, carinho chama a estrela com o coração
-- Tudo que ele já fazia continua: cama, violão, livro, videogame, futebol, cozinha, bateria, boxe e o resto, agora com o corpo de gel
-- Camisas do Corinthians, pijama e capa de chuva vestem qualquer forma
-- Fone, óculos, capacete e chapéu ficam no lugar certo da cabeça de cada um
 - O Moto anda, corre e pula com o ritmo, o peso e o balanço tirados de gravações de pessoas, e cada sentimento anda do seu jeito: feliz, criança, triste, cansado, bravo, orgulhoso e com vergonha
 - Brincadeiras novas: bola, dança, polichinelo, equilibrar num pé só, "cadê? achou!" e varrer a casa com a vassoura maior que ele
 - Rir, comemorar, ficar triste, sentir medo e se espreguiçar também vieram de gente de verdade

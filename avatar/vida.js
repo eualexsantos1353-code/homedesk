@@ -687,7 +687,9 @@ X.veste=(n,k)=>GN1.veste(n,k,J);
 const pintaR=()=>{const c=GN1.dele().filter(g=>g.n=='capa').at(-1);if(c){RP.cor('capa',c.cor);M.gel?.kit('capa',c.cor)}const k=X.kits||[];for(let i=0;i<4;i++)if(k[i]){RP.kit('camisa'+(4+i),k[i]);M.gel?.kit('camisa'+(4+i),k[i])}};export const kits=l=>{if(JSON.stringify(l)==JSON.stringify(X.kits))return;X.kits=l;if(M)pintaR()};
 // placa que nao avisa quando terminou de preparar: poe uma marca no fim da fila e so olha de vez em quando se ela passou
 const cerca=g=>new Promise(k=>{const s=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush();const t=Date.now(),v=()=>{const q=g.getSyncParameter(s,g.SYNC_STATUS);if(q===g.SIGNALED||g.isContextLost()||Date.now()-t>15000){g.deleteSync(s);k()}else setTimeout(v,60)};setTimeout(v,60)});
-export const inicia=cv=>{M=monta(cv);M.gel=gel(M);X.est=MODO[ES.atual()];M.gel.ja(ES.atual());B=brinquedos(M,X);X.cor=coruja(M.ce);X.K=B.K;RP=roupas(M,Tubo);pintaR();if(GN1.colado()){const k=B.tem('colado',{oq:GN1.colado(),quadro:GN1.tem('quadro'),s:.62});k.s=1}E.K=B.K;HI=historias(E);{const v=[];M.ce.traverse(o=>{v.push([o,o.visible]);o.visible=true});M.pronto=Promise.all([M.re.compileAsync(M.ce,M.cam),...M.gel.contas(),cerca(M.re.getContext())]);for(const[o,q]of v)o.visible=q}return M};const tm=V3(0,0,0),tv=V3(0,0,0);
+// o Moto e o robo. as formas de gelatina ficam guardadas, desligadas
+const ROBO=!globalThis.MOTO_GEL,SEMGEL={ruim:true,nome:'robo',vira:()=>false,ja(){},troca(){},kit(){},contas:()=>[],aquece:async()=>{},tremor:()=>0};
+export const inicia=cv=>{M=monta(cv);if(ROBO){M.gel=SEMGEL;X.semForma=1}else{M.gel=gel(M);X.est=MODO[ES.atual()];M.gel.ja(ES.atual())}B=brinquedos(M,X);X.cor=coruja(M.ce);X.K=B.K;RP=roupas(M,Tubo);pintaR();if(GN1.colado()){const k=B.tem('colado',{oq:GN1.colado(),quadro:GN1.tem('quadro'),s:.62});k.s=1}E.K=B.K;HI=historias(E);{const v=[];M.ce.traverse(o=>{v.push([o,o.visible]);o.visible=true});M.pronto=Promise.all([M.re.compileAsync(M.ce,M.cam),...M.gel.contas(),cerca(M.re.getContext())]);for(const[o,q]of v)o.visible=q}return M};const tm=V3(0,0,0),tv=V3(0,0,0);
 // G: o que ele sente, alisado, para nenhum sentimento dar tranco no corpo
 const G={...J0};let fr=0,PAR=0,MAO1=0;const SA={t:0,x:0,y:0};function sentir(a,t,dt){passa();const e=1-Math.exp(-dt/.9);for(const k in G)G[k]+=(J[k]-G[k])*e;const g=G,dorme=X.naCama||X.cena=='dorme'||X.hist?.p?.dm;
 {const ef=X.esf||0;X.esf=lim((ef+dt*((A.y>.08?.8:0)+A.and*((X.vGE||0)>4?.35:.03)))*Math.exp(-dt/8),0,1)}fr+=dt*(dorme?1.25:lim(1.75+(X.esf||0)*2.6+g.med*2.6+g.ten*1.1+g.emp*1.1+g.fru*.9-g.son*.6-g.sau*.4-g.ali*.4,1.1,4.6));if(dorme)return;
@@ -762,7 +764,7 @@ mais(DE,DE_V);mais(DEIXA,DEIXA_V);Object.assign(ATV,vivos({J:()=>J,pe,so,MM,ges,
 export const pose=()=>({A,lugar});
 export const esquece=()=>{CAM={}};
 
-export const LISTA=()=>({AC:Object.keys(AC),ATV:Object.keys(ATV),HI:Object.keys(HI)});export const forma=(n,ja)=>{X.est=MODO[n];ES.virou(n);return ja?M.gel.ja(n):M.gel.troca(n)},formaAgora=()=>M.gel.nome,estilo=e=>{X.est=e};
+export const LISTA=()=>({AC:Object.keys(AC),ATV:Object.keys(ATV),HI:Object.keys(HI)});export const forma=(n,ja)=>{if(ROBO)return;X.est=MODO[n];ES.virou(n);return ja?M.gel.ja(n):M.gel.troca(n)},formaAgora=()=>M.gel.nome,estilo=e=>{X.est=e};
 
 // cada forma tem o seu ritmo de vida
 export const tempoF=()=>X.est?.r||1;
