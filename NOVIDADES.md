@@ -1,4 +1,6 @@
-- Conversa por voz: chama "Moto!" e fala à vontade. Ele responde com a voz dele, dá pra cortar ele no meio e a conversa acaba sozinha no silêncio
+- Moto com imagem nova: visor preto de verdade, rosto mais nítido, luz de estúdio e sombra de verdade no corpo. Todas as brincadeiras continuam as mesmas
+- Se o celular pesar, a definição baixa e a sombra sai sozinha
+- Conversa por voz: chama "Moto!" e fala à vontade. Ele responde com a voz dele, dá pra cortar ele no meio e a conversa acaba sozinha no silêncio. Precisa do servidor 2.11 no Moto
 - Na conversa ele mexe na TV se você pedir e guarda o que você contar
 - O som só vai para o Google durante a conversa, com "Te ouvindo" na tela. Em Painel, "Conversar" desliga isso e troca a voz
 - O Moto voltou a ser o robô, com o jeito de andar e todas as brincadeiras que ele já tinha

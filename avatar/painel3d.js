@@ -1,5 +1,5 @@
 // liga o Moto ao painel: decide onde ele fica, o que esta acontecendo na casa e quanto ele pode gastar
-import {inicia,passo,desenha,mente as X,cena,roteiro,falar,toque,vai,poe,faz,para,larga,compoe,jeito,sente,corpoJ,caminho,levaNaMao,favorito,feito,numeros,estadoNum,pose,marca,mantem,passou,gente,guardaJ,voltaJ,forte,sinto,viveu,kits,tempoF} from './vida.js';
+import {inicia,semSombra,passo,desenha,mente as X,cena,roteiro,falar,toque,vai,poe,faz,para,larga,compoe,jeito,sente,corpoJ,caminho,levaNaMao,favorito,feito,numeros,estadoNum,pose,marca,mantem,passou,gente,guardaJ,voltaJ,forte,sinto,viveu,kits,tempoF} from './vida.js';
 import * as AL from './alma.js';
 import FALAS from './falas.json';
 import {tipoApp} from './apps.js';
@@ -215,5 +215,5 @@ let ant=0,so=0,T0=0,custo=8,len=0,tot=0;
 function alvoFps(){const b=dados?.bat,g=Date.now()-tocou<60000;let f=onde==='gol'||onde==='palco'||onde==='al'||g?60:est==='noite'||X.naCama?15:onde==='tv'?26:30;if(b&&b.t>=42)f=Math.min(f,20);if(b&&b.p<=20&&!b.carga)f=Math.min(f,15);return Math.max(3,Math.min(f,700/custo))}
 function anda(ag){if(falhou)return;requestAnimationFrame(anda);const vis=onde&&cv.isConnected&&!document.hidden&&Date.now()-visto<30000&&(onde==='al'||onde==='gol'||onde==='palco'||el._i===+cv.dataset.i||el.querySelector('.tr.ar'));if(!vis){ant=0;return}conquista();
 const f=alvoFps();if(ant&&ag-ant<1000/f-3)return;const cru=ant?ag-ant:16,dt=Math.min(.12,cru/1000);ant=ag;const c0=performance.now();so+=dt*tempoF();while(so>=1/180){T0+=1/180;passo(T0,1/180);so-=1/180}desenha(T0,W,H);molas(dt);encolhe();balanca();custo+=(performance.now()-c0-custo)*.05;
-if(cru<400){tot++;if(cru>1000/f*1.6)len++;if(tot>=f*3){if(len>tot*.4&&X.qual>1.25){X.qual=Math.max(1.25,X.qual-.3);folga=Date.now()}else if(len<tot*.04&&X.qual<Math.min(2.5,devicePixelRatio||1)&&Date.now()-folga>3e5){X.qual+=.2;folga=Date.now()}len=tot=0}}}
+if(cru<400){tot++;if(cru>1000/f*1.6)len++;if(tot>=f*3){if(len>tot*.4&&X.qual>1.25){X.qual=Math.max(1.25,X.qual-.3);folga=Date.now()}else if(len>tot*.4&&X.qual<=1.25&&!X.semSo){X.semSo=1;semSombra()}else if(len<tot*.04&&X.qual<Math.min(2.5,devicePixelRatio||1)&&Date.now()-folga>3e5){X.qual+=.2;folga=Date.now()}len=tot=0}}}
 let folga=0;
