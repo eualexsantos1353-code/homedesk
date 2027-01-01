@@ -108,9 +108,10 @@ public class MainActivity extends Activity {
             else if ("/lumen.png".equals(p) || "/vibe.png".equals(p)) return new WebResourceResponse("image/png", null, getAssets().open(p.substring(1)));
             else if ("/".equals(p)) return new WebResourceResponse("text/html", "utf-8", getAssets().open("tela.html"));
             else if ("/painel".equals(p)) return new WebResourceResponse("text/html", "utf-8", getAssets().open("painel.html"));
-            else if ("/app.js".equals(p) || "/avatar.js".equals(p)) return new WebResourceResponse("text/javascript", "utf-8", getAssets().open(p.substring(1)));
+            else if ("/cel".equals(p)) return new WebResourceResponse("text/html", "utf-8", getAssets().open("cel.html"));
+            else if ("/app.js".equals(p) || "/avatar.js".equals(p) || "/casa.js".equals(p) || "/cel.js".equals(p) || "/cel2.js".equals(p)) return new WebResourceResponse("text/javascript", "utf-8", getAssets().open(p.substring(1)));
             else if ("/voz.json".equals(p)) return new WebResourceResponse("application/json", "utf-8", getAssets().open("voz.json"));
-            else if ("/onest.woff2".equals(p) || "/mono.woff2".equals(p)) return new WebResourceResponse("font/woff2", null, getAssets().open(p.substring(1)));
+            else if ("/archivo.woff2".equals(p) || "/onest.woff2".equals(p) || "/mono.woff2".equals(p)) return new WebResourceResponse("font/woff2", null, getAssets().open(p.substring(1)));
         } catch (IOException ignored) { }
         return new WebResourceResponse("text/plain", "utf-8", 404, "Nao", Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
     }
@@ -149,7 +150,7 @@ public class MainActivity extends Activity {
         /** O ouvido do Moto. So no painel, e so depois que ligam nos ajustes e deixam aqui no aparelho. */
         @JavascriptInterface public String ouvido(boolean v) { if (!painel) return ""; boolean pode = Ouvido.pode(MainActivity.this); runOnUiThread(() -> { querOuvir = v; if (ouvido == null) return; if (!v) { if (papo) { js("HDpapo", "saiu"); soltaPapo(); } ouvido.desliga(); pediuMic = false; } else if (Ouvido.pode(MainActivity.this)) { if (naFrente) ouvido.liga(); } else if (!pediuMic) { pediuMic = true; requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 8); } }); return pode ? "sim" : "pede"; }
         /** Conversa: so no painel, so com o ouvido ligado. Troca o ouvido pelo microfone da conversa, e devolve no fim. */
-        @JavascriptInterface public void conversa(boolean v) { runOnUiThread(() -> { if (v) { if (!painel || !querOuvir || !naFrente || papo || ouvido == null || !Ouvido.pode(MainActivity.this)) { js("HDpapo", "erro"); return; } papo = true; String f = ouvido.frase(); ouvido.desliga(); if (!f.isEmpty()) js("HDsom", f); mic.liga(s -> js("HDsom", s), () -> js("HDpapo", "erro")); } else soltaPapo(); }); }
+        @JavascriptInterface public void conversa(boolean v) { runOnUiThread(() -> { if (v && !painel) { if (!naFrente || papo || travado) { js("HDpapo", "erro"); return; } if (!Ouvido.pode(MainActivity.this)) { js("HDpapo", "pede"); requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 9); return; } papo = true; mic.liga(s -> js("HDsom", s), () -> js("HDpapo", "erro")); } else if (v) { if (!painel || !querOuvir || !naFrente || papo || ouvido == null || !Ouvido.pode(MainActivity.this)) { js("HDpapo", "erro"); return; } papo = true; String f = ouvido.frase(); ouvido.desliga(); if (!f.isEmpty()) js("HDsom", f); mic.liga(s -> js("HDsom", s), () -> js("HDpapo", "erro")); } else soltaPapo(); }); }
         @JavascriptInterface public void ouvidoCala(boolean v) { if (ouvido != null) ouvido.cala(v); }
         /** A tela carregou: conta de novo como esta a luz agora. */
         @JavascriptInterface public void sentidos() { runOnUiThread(() -> { if (sentidos != null && naFrente) { sentidos.desliga(); sentidos.liga(); } }); }
@@ -167,7 +168,7 @@ public class MainActivity extends Activity {
     private void soltaPapo() { if (!papo) return; papo = false; mic.desliga(); if (ouvido != null && querOuvir && naFrente) ouvido.liga(); }
     private boolean liga(String k, boolean p) { return Moto.prefs(this).getBoolean("aj_" + k, p); }
     private void grava(String k, boolean v) { Moto.prefs(this).edit().putBoolean("aj_" + k, v).apply(); }
-    @Override public void onRequestPermissionsResult(int c, String[] p, int[] r) { if (c == 8) { boolean ok = r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED; if (ok && ouvido != null && querOuvir && naFrente) ouvido.liga(); js("HDouve", ok ? "pode" : "naopode", 0); return; } if (c == 7) { boolean ok = r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED; grava("avisos", ok); Vigia.agenda(this); js("HDinfo"); if (!ok) js("HDaviso", "Libera as notificações do HomeDesk nas Configurações do celular"); } }
+    @Override public void onRequestPermissionsResult(int c, String[] p, int[] r) { if (c == 9) { js("HDmic", r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED); return; } if (c == 8) { boolean ok = r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED; if (ok && ouvido != null && querOuvir && naFrente) ouvido.liga(); js("HDouve", ok ? "pode" : "naopode", 0); return; } if (c == 7) { boolean ok = r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED; grava("avisos", ok); Vigia.agenda(this); js("HDinfo"); if (!ok) js("HDaviso", "Libera as notificações do HomeDesk nas Configurações do celular"); } }
 
     // ---------- volume do celular mexe na TV ----------
     @Override public boolean dispatchKeyEvent(KeyEvent e) {

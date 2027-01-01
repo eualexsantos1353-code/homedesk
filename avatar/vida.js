@@ -602,7 +602,7 @@ if(l=='numero')yield*desce();X.local='indo';
 if(n=='perto'){yield b.amplo?anda3(naTela(x)*.85,-3.9,b.s,2.6):anda3(naTela(x)*.8,-6.1,1.35,2.6);X.local='perto'}
 else if(n=='longe'){yield anda3(x,b.amplo?-3.1:canto?-3.3:-2.75,b.l,1.9);X.local='longe'}
 else if(n=='borda'){const d=!canto&&!b.amplo&&(q.x??1)<0?-1:1;yield anda3(d*(LAR/2-.15),b.y,b.s,2.6);X.local='borda';X.lado=d}
-else if(n=='fora'){const d=!canto&&!b.amplo&&(q.x??1)<0?-1:1;yield anda3(d*FORA(),b.y,b.s,2.6);X.local='fora';X.lado=d}
+else if(n=='fora'){const d=(window.CEL||!canto&&!b.amplo)&&(q.x??1)<0?-1:1;yield anda3(d*FORA(),b.y,b.s,2.6);X.local='fora';X.lado=d}
 else{yield anda3(x,b.y,b.s);X.local='chao'}}
 function*passos(l){const L=lugar;X.fica='';let iq=0;for(const q of l){const s=q.s;if(iq++&&q.a!='fica'&&q.a!='senta')yield respiro();if(X.querF&&podeF()&&q.a!='dormir')yield*viraF();if(q.a=='vai'){yield*vaiPara(q);X.fica='';continue}
 if(q.a=='anda'){const l=X.local,x=paraX(q.x);if(l=='longe'||l=='perto'){yield anda3(x,L.y,L.s,l=='perto'?2.8:1.7);continue}if(l&&l!='chao'||Math.abs(L.y-BA().y)>.05)yield*desce();if(q.jeito=='correndo')yield{ate:x,v:4.6,est:'normal'};else yield*vaA(x,null,q.jeito=='feliz'?'feliz':q.jeito=='devagar'&&J.son>.5?'sono':'');continue}

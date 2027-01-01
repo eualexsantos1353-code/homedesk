@@ -32,7 +32,7 @@ const l=el?.querySelector('.t[data-t=rel] .l');if(l){const o=onde==='rel'&&!X.fa
 // d: dados da casa. op: { m (modo), l (telas), w, h, al, off, previa }
 // sem capa atras, metade da tela e preto vazio: ali ele cresce
 // quem olha de longe precisa ver o que ele faz: ele ocupa quase a altura toda, em todas as telas
-const AMPLO={y:-3.56,s:.7,a:.222,b:.415,l:.7,amplo:1},FILME={...AMPLO,filme:1};let espera=0;
+const AMPLO=window.CEL?{y:-3.5,s:.8,a:-.07,b:.07,l:.8,amplo:1}:{y:-3.56,s:.7,a:.222,b:.415,l:.7,amplo:1},FILME={...AMPLO,filme:1};let espera=0;
 export function liga(alvo,d,op){dados=d;previa=!!op.previa;W=op.w;H=op.h;const m=op.m;let o=palco?'palco':Date.now()<golAte?'gol':op.al>=2?'al':op.off?'':m==='on'||m==='fim'?(d.cfg.avtv===false?'':'tv'):m==='jo'?'hora':'rel';if((o==='rel'||o==='hora')&&!previa){const k=op.l[alvo._i];if(k==='jogo'||k==='placar')o=k}
 const tr=alvo.querySelector('.tr'),i=o==='tv'?op.l.indexOf(m==='fim'?'fim':'tv'):o==='hora'||o==='jogo'||o==='placar'?op.l.indexOf(o):op.l.indexOf('rel');
 if(d.cfg.av&&!falhou){if(o==='rel'||o==='hora')mede(tr.children[i]?.querySelector('.duo'));else if(o==='al')mede(alvo.querySelector('.al0 .duo'));else if(!op.off)digs=[]}

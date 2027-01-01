@@ -1,9 +1,13 @@
+- Casa nova no celular: o Moto mora num mundo desenhado. O céu segue a hora, chove quando chove de verdade, a janela acende com a TV ligada
+- Fale com ele pelo celular: toque no microfone. Ele responde com a voz dele e num balão, mexe na TV, marca alarme, pesquisa e abre no Lumen. O som só vai para o Google durante a conversa
+- Embaixo do desenho, o que importa agora: o que está na TV, continuar assistindo e o próximo alarme
+- "Ver tudo", no botão branco, abre o resto. Nenhuma função antiga saiu
+- Precisa do servidor 2.14 no Moto
 - "Moto, o que eu vejo hoje?": ele sugere até dois, com a capa de cada um na tela. Diga "põe ele" e a capa voa para a TV e abre no Lumen, de onde parou. Precisa do Lumen novo na TV
 - Aviso de lançamento: episódio novo do que você acompanha e estreia de filme que você salvou, com a capa. Sem som, e nunca por cima do que está tocando. Dá para desligar em Painel
 - "Moto, desliga a TV" não se confunde mais: com a TV já ligada, se ele ouvir só "liga", ele entende que é para desligar
 - Na conversa, o Moto pesquisa no Google quando você pergunta de notícia, placar, preço ou previsão. Se o plano grátis não deixar, ele conversa sem pesquisa
 - Na conversa, dá para pedir alarme: "me acorda às 7"
-- Precisa do servidor 2.13 no Moto
 - Depois da piada e da apresentação ele volta direto para o lugar, sem ficar grande por cima da tela, e o desenho colado não cobre mais o texto
 - Se o servidor estiver antigo, o painel atualiza sozinho e avisa, em vez de ficar calado quando você pergunta
 - Ouvido mais atento para perguntas livres com música tocando

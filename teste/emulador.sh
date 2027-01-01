@@ -15,17 +15,17 @@ acha(){ python3 teste/toca.py --ver "Moto encontrado" && return 0; for i in 1 2 
 acha || morreu
 adb shell input tap 540 1250; sleep 2 # o campo de senha nao aparece por nome no leitor de tela do teste
 adb shell input text abc123; sleep 1; foto 2-senha; adb shell input keyevent 66
-python3 teste/toca.py --ver "Tudo certo?" || morreu
+python3 teste/toca.py --ver "Ver tudo" || morreu
 sleep 5; foto 3-casa
-python3 teste/toca.py "TV" || morreu
+python3 teste/toca.py "Ver tudo" || morreu; sleep 2; foto 3b-tudo; python3 teste/toca.py "TV" || morreu
 sleep 4; foto 4-tv; adb shell input keyevent 24; sleep 2; grep -a "KEY input keyevent 24" /tmp/hd/adb.log || { echo "volume nao chegou"; morreu; }
 adb shell input keyevent 4; sleep 2; foto 5-voltou
-python3 teste/toca.py "Moto" || morreu
+python3 teste/toca.py "Ver tudo" || morreu; sleep 2; python3 teste/toca.py "Moto e ajustes" || morreu
 sleep 2; adb shell input swipe 500 1500 500 300; adb shell input swipe 500 1500 500 200; sleep 1; foto 6-ajustes
-adb shell am force-stop app.homedesk; adb shell am start -n app.homedesk/.MainActivity; python3 teste/toca.py --ver "Tudo certo?" || morreu
+adb shell am force-stop app.homedesk; adb shell am start -n app.homedesk/.MainActivity; python3 teste/toca.py --ver "Ver tudo" || morreu
 # agora o celular virtual e o proprio Moto: o servidor responde em 127.0.0.1
 adb shell pm clear app.homedesk; sleep 3; adb reverse tcp:8899 tcp:8899; adb shell am start -n app.homedesk/.MainActivity; python3 teste/toca.py --ver "Moto encontrado" || morreu
-adb shell input tap 540 1250; sleep 2; adb shell input text abc123; adb shell input keyevent 66; python3 teste/toca.py --ver "Tudo certo?" || morreu
+adb shell input tap 540 1250; sleep 2; adb shell input text abc123; adb shell input keyevent 66; python3 teste/toca.py --ver "Ver tudo" || morreu
 sleep 2; adb shell input swipe 500 1700 500 700; sleep 1; foto 7-sou-o-moto; python3 teste/toca.py "Virar painel" || morreu
 sleep 9; foto 8-painel
 K=$(mktemp); q(){ curl -s -b $K -c $K -H 'x-homedesk: 1' -H 'content-type: application/json' "http://127.0.0.1:8899/api/$1" -d "$2"; }
@@ -49,7 +49,7 @@ for i in $(seq 1 45); do toca && break; sleep 4; done; toca && echo "KEY tocou e
 adb shell input keyevent 24; sleep 3; toca && { echo 'KEY a soneca nao parou'; morreu; }; adb shell dumpsys alarm | grep -iA2 "alarm clock" | head -4 | sed 's/^/KEY soneca /'
 q acao '{"a":"alarme","op":"testa"}'; sleep 8; toca || { echo 'KEY o teste nao tocou'; morreu; }; adb shell input keyevent 26; sleep 4; toca && { echo 'KEY o botao de ligar nao parou'; morreu; }; adb shell dumpsys power | grep -q "mWakefulness=Awake" || morreu; echo 'KEY alarme ok'; foto 13-depois; echo Awake > /tmp/hd/ac
 # com o painel fechado, o app busca o alarme quando o servidor avisa
-sleep 25; q acao '{"a":"fechapainel"}'; sleep 8; python3 teste/toca.py --ver "Tudo certo?" || morreu
+sleep 25; q acao '{"a":"fechapainel"}'; sleep 8; python3 teste/toca.py --ver "Ver tudo" || morreu
 q acao '{"a":"alarme","op":"salva","fuso":0,"al":{"h":"05:55","dias":[1,2,3,4,5,6,0],"son":10,"som":"sino"}}' > /dev/null; adb shell am broadcast -n app.homedesk/.Ligou -a app.homedesk.ALARMES; sleep 5; echo "KEY painel fechado $(curl -s -b $K -H 'x-homedesk: 1' http://127.0.0.1:8899/api/estado | jq -c .alarmes.noMoto)"
 # abrir de longe: o servidor do Moto manda este aviso para o app
 adb shell appops set app.homedesk SYSTEM_ALERT_WINDOW allow; adb shell input keyevent 3; sleep 4; T0=$(date +%s); adb shell am broadcast -n app.homedesk/.Ligou -a app.homedesk.PAINEL; sleep 12; foto 11-de-longe
