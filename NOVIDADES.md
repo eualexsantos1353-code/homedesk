@@ -1,7 +1,8 @@
+- Na conversa, pergunte "o que eu vejo hoje?" e diga "põe ele": o Moto conta o que tem no Lumen e abre na TV de onde parou. Precisa do Lumen novo na TV
 - "Moto, desliga a TV" não se confunde mais: com a TV já ligada, se ele ouvir só "liga", ele entende que é para desligar
 - Na conversa, o Moto pesquisa no Google quando você pergunta de notícia, placar, preço ou previsão. Se o plano grátis não deixar, ele conversa sem pesquisa
 - Na conversa, dá para pedir alarme: "me acorda às 7"
-- Precisa do servidor 2.12 no Moto
+- Precisa do servidor 2.13 no Moto
 - Depois da piada e da apresentação ele volta direto para o lugar, sem ficar grande por cima da tela, e o desenho colado não cobre mais o texto
 - Se o servidor estiver antigo, o painel atualiza sozinho e avisa, em vez de ficar calado quando você pergunta
 - Ouvido mais atento para perguntas livres com música tocando
