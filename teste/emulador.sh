@@ -22,6 +22,7 @@ sleep 4; foto 4-tv; adb shell input keyevent 24; sleep 2; grep -a "KEY input key
 adb shell input keyevent 4; sleep 2; foto 5-voltou
 python3 teste/toca.py "Ver tudo" || morreu; sleep 2; python3 teste/toca.py "Moto e ajustes" || morreu
 sleep 2; adb shell input swipe 500 1500 500 300; adb shell input swipe 500 1500 500 200; sleep 1; foto 6-ajustes
+adb shell input swipe 500 500 500 1800; adb shell input swipe 500 500 500 1800; sleep 1; python3 teste/toca.py "Painel"; sleep 14; foto 6b-previa
 adb shell am force-stop app.homedesk; adb shell am start -n app.homedesk/.MainActivity; python3 teste/toca.py --ver "Ver tudo" || morreu
 # agora o celular virtual e o proprio Moto: o servidor responde em 127.0.0.1
 adb shell pm clear app.homedesk; sleep 3; adb reverse tcp:8899 tcp:8899; adb shell am start -n app.homedesk/.MainActivity; python3 teste/toca.py --ver "Moto encontrado" || morreu

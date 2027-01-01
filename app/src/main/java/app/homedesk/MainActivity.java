@@ -82,6 +82,8 @@ public class MainActivity extends Activity {
         if (!painel || !pausaLigar || !segura || (!naFrente && SystemClock.elapsedRealtime() - saiuFrente > 3000)) return; acende(c); web.postDelayed(() -> js("HDtecla", "o"), 350); } };
     @SuppressWarnings("deprecation") static void acende(Context c) { try { c.getSystemService(PowerManager.class).newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "homedesk:acende").acquire(4000); } catch (RuntimeException ignored) { } }
     /** O despertador avisa a tela. */
+    /** Por que a atualizacao sozinha nao deu certo: aparece na tela do Moto. */
+    static void renovou(String t) { MainActivity a = aqui.get(); if (a != null && !a.isDestroyed()) a.js("HDrenovou", t); }
     static void alarme(int v, String motivo) { MainActivity a = aqui.get(); if (a != null && !a.isDestroyed()) a.js("HDalarme", v, motivo); }
 
     /** Moto deitado na cabeceira: tela inteira, sempre acesa, por cima do bloqueio. */
@@ -109,7 +111,7 @@ public class MainActivity extends Activity {
             else if ("/".equals(p)) return new WebResourceResponse("text/html", "utf-8", getAssets().open("tela.html"));
             else if ("/painel".equals(p)) return new WebResourceResponse("text/html", "utf-8", getAssets().open("painel.html"));
             else if ("/cel".equals(p)) return new WebResourceResponse("text/html", "utf-8", getAssets().open("cel.html"));
-            else if ("/app.js".equals(p) || "/avatar.js".equals(p) || "/casa.js".equals(p) || "/cel.js".equals(p) || "/cel2.js".equals(p)) return new WebResourceResponse("text/javascript", "utf-8", getAssets().open(p.substring(1)));
+            else if ("/app.js".equals(p) || "/avatar.js".equals(p) || "/avatar0.js".equals(p) || "/qual.js".equals(p) || "/casa.js".equals(p) || "/cel.js".equals(p) || "/cel2.js".equals(p)) return new WebResourceResponse("text/javascript", "utf-8", getAssets().open(p.substring(1)));
             else if ("/voz.json".equals(p)) return new WebResourceResponse("application/json", "utf-8", getAssets().open("voz.json"));
             else if ("/archivo.woff2".equals(p) || "/onest.woff2".equals(p) || "/mono.woff2".equals(p)) return new WebResourceResponse("font/woff2", null, getAssets().open(p.substring(1)));
         } catch (IOException ignored) { }
@@ -134,7 +136,9 @@ public class MainActivity extends Activity {
             if (!getPackageManager().canRequestPackageInstalls()) { js("HDbaixa", -2, "Permite o HomeDesk instalar e toca de novo"); runOnUiThread(() -> startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())))); return; }
             fila.execute(() -> { try { Atualiza.instala(MainActivity.this, p -> js("HDbaixa", p, "")); js("HDbaixa", 100, ""); } catch (Exception e) { js("HDbaixa", -1, e.getMessage() == null ? "Não consegui atualizar" : e.getMessage()); } }); }
         /** So no Moto: troca o proprio app sem ninguem tocar na tela. O Android deixa, porque e o app atualizando ele mesmo. */
-        @JavascriptInterface public void renova() { if (!painel || Despertador.tocando != null || !getPackageManager().canRequestPackageInstalls()) return; fila.execute(() -> { try { if (new JSONObject(Atualiza.procura(MainActivity.this, true)).has("url")) Atualiza.instala(MainActivity.this, p -> { }, true); } catch (Exception ignored) { } }); }
+        @JavascriptInterface public void renova() { if (!painel) return; if (Despertador.tocando != null) { renovou("O alarme está tocando. Tenta depois"); return; } if (!getPackageManager().canRequestPackageInstalls()) { renovou("Falta deixar o HomeDesk instalar aplicativos neste celular"); return; } fila.execute(() -> { try { JSONObject n = new JSONObject(Atualiza.procura(MainActivity.this, true)); if (n.has("url")) Atualiza.instala(MainActivity.this, p -> { }, true); else renovou(n.has("erro") ? "O GitHub não respondeu" : "Já estou na versão mais nova"); } catch (Exception e) { renovou(e.getMessage() == null ? "Não consegui baixar" : e.getMessage()); } }); }
+        /** A cor atras das barras do Android acompanha a tela aberta. */
+        @JavascriptInterface public void barra(String cor) { if (cor.matches("#[0-9a-f]{6}")) runOnUiThread(() -> { if (!painel) raiz.setBackgroundColor(android.graphics.Color.parseColor(cor)); }); }
         @JavascriptInterface public void painel(boolean v) { runOnUiThread(() -> { if (v && !Moto.logado(MainActivity.this)) return; grava("painel", v); if (v != painel) recreate(); }); }
         @JavascriptInterface public void sobrepor() { runOnUiThread(() -> startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())))); }
         @JavascriptInterface public void brilho(double v) { runOnUiThread(() -> { if (!painel) return; WindowManager.LayoutParams p = getWindow().getAttributes(); float f = (float) Math.max(0, Math.min(1, v)); if (Math.abs(p.screenBrightness - f) > .004) { p.screenBrightness = f; getWindow().setAttributes(p); } }); }

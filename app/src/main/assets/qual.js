@@ -1,0 +1,2 @@
+// o corpo novo e mais moderno: se ele travar o painel duas vezes, esta versao abre com o robo de antes
+{let v="",n=0,a="";try{v=JSON.parse(HD.info()).versao||"";n=+localStorage.getItem("moto3d")||0;a=localStorage.getItem("moto-antigo")||"";if(n>=2&&a!==v){a=v;localStorage.setItem("moto-antigo",v);localStorage.setItem("moto3d","0")}}catch(e){}document.write("<script src=\"/avatar"+(v&&a===v?"0":"")+".js\"></script>")}

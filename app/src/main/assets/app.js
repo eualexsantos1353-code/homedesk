@@ -269,12 +269,12 @@ if (document.body.id === 'painel') { // no Moto
     ajeitaOuvido(); if (d?.depura) HD.depura?.(); if (d?.versao && Date.now() - melEm > 36e5 && +d.versao.split('.')[0] * 1000 + +d.versao.split('.')[1] < 2011) { melEm = Date.now(); diz('Atualizando o servidor'); pede('POST', 'acao', { a: 'melhorar' }); } renova(); if (d && pronto()) vigiaSono(); try { pinta(); solta(); } catch (e) { console.error(e); } clearTimeout(prox); prox = setTimeout(busca, d?.mira ? 700 : 4000);
   }
   // o app do Moto se atualiza sozinho: de madrugada, com tudo parado, ou quando ele pede pelo celular
-  let melEm = 0, renEm = 0, renPed = 0; function renova() {
+  let melEm = 0, renEm = 0, renPed = 0, renFala = 0; window.HDrenovou = t => { if (Date.now() - renFala < 6e5) { renFala = 0; diz('Não atualizei: ' + t, 12000); } }; function renova() {
     if (!d || !HD.renova) return; const h = new Date().getHours(), a = d.al?.l?.[0], livre = !d.tv.acesa && !tocando && !clareando() && !(d.jogos || []).some(j => j.fase === 'jogando' || j.fase === 'intervalo') && !(a && a.em - Date.now() < 30 * 60000);
-    if (d.renova && d.renova !== renPed && d.agora - d.renova < 60000) { renPed = d.renova; diz('Atualizando o aplicativo'); return HD.renova(); }
+    if (d.renova && d.renova !== renPed && d.agora - d.renova < 60000) { renPed = d.renova; diz('Atualizando o aplicativo'); renFala = Date.now(); return HD.renova(); }
     if (d.cfg.sozinho !== false && livre && h >= 3 && h < 6 && Date.now() - renEm > 20 * 3600e3) { renEm = Date.now(); HD.renova(); }
   }
-  const diz = t => { const m = document.getElementById('fala'); m.textContent = t; m.className = 'v'; clearTimeout(diz.t); diz.t = setTimeout(() => { m.className = ''; }, 3000); }, fecha = () => { aberto = 0; menu.hidden = true; pinta(); };
+  const diz = (t, ms) => { const m = document.getElementById('fala'); m.textContent = t; m.className = 'v'; clearTimeout(diz.t); diz.t = setTimeout(() => { m.className = ''; }, ms || 3000); }, fecha = () => { aberto = 0; menu.hidden = true; pinta(); };
   const TEC = { pp: 'toca', vm: 'menos', vp: 'mais' }; let casaT = 0, alSoma = 0, alT = 0;
   const vai = i => { Painel.vai(tela, i); clearTimeout(casaT); if (tela._i !== Painel.casa(modo)) casaT = setTimeout(() => Painel.vai(tela, Painel.casa(modo)), 20000); };
   const acende = v => { toque = Date.now(); escuro = !v; espia = v ? Date.now() + 6000 : 0; if (!v) toque = 0; pinta(); if (!v) toque = Date.now(); };
@@ -428,7 +428,7 @@ const avAba = (c, l, p) => { if (c.av === undefined) return ''; const a = p.alma
 const PQ = { toque: 'dois toques na tela', botao: 'a tela desligou e eu acendi de volta', noite: 'horário da noite', tempo: 'tempo sem mexer', bateria: 'bateria no fim', sistema: 'o Android apagou' }, apagAba = p => p.apagou?.length ? `<div class="li" style="display:block"><b>Por que a tela apagou</b>${p.apagou.slice(0, 4).map(x => `<div class="r" style="padding-top:6px"><span class="g m">${PQ[x.t] || esc(x.t)}</span><small>${quando(x.em)}</small></div>`).join('')}</div>` : '';
 // uma copia da vida do Moto fica neste celular, sem mostrar o que tem dentro
 let copEm = 0; async function copiaAlma() { if (!NAT?.almaGuarda || souMoto() || E.papel !== 'dono' || !E.painel?.alma || E.painel.alma.novo && info.copia || !E.painel.alma.nasceu && (!E.painel.alma.tudo || info.copia) || Date.now() - copEm < 3600e3 || Date.now() - (info.almaEm || 0) < 12 * 3600e3) return; copEm = Date.now(); try { const r = await api('acao', { a: 'levaalma' }); if (r.copia) NAT.almaGuarda(r.copia); } catch {} }
-let av3d = 0; const chamaAv = () => { if (av3d || !NAT) return; av3d = 1; const s = document.createElement('script'); s.src = '/avatar.js'; s.onload = () => { previa(); setTimeout(previa, 1100); }; document.head.append(s); };
+let av3d = 0; const chamaAv = () => { if (av3d || !NAT) return; av3d = 1; const s = document.createElement('script'); s.src = '/avatar.js'; s.onload = () => { previa(); setInterval(() => { if (!document.hidden && $('#pv') && E?.painel?.cfg.av) previa(); }, 1000); }; document.head.append(s); };
 const daqui = em => { const m = Math.max(1, Math.round((em - Date.now()) / 60000)), h = Math.floor(m / 60); return h >= 24 ? `daqui a ${Math.floor(h / 24)} dia${h >= 48 ? 's' : ''}` : h ? `daqui a ${h} h${m % 60 ? ' ' + m % 60 + ' min' : ''}` : `daqui a ${m} min`; };
 let alE = null; // alarme que ele esta editando
 function abreAl(a) {
@@ -449,7 +449,7 @@ window.HDvoltar = () => { if ($('#sh').hidden && window.Casa?.volta()) return tr
 let pediu = false, ultIn = 0; document.addEventListener('input', () => { ultIn = Date.now(); });
 const N = [['casa', 'Casa', 'casa'], ['tv', 'TV', 'tv'], ['moto', 'Moto', 'fone']];
 function desenha(topo) {
-  if (!E) return; if (E.papel === 'tv') aba = 'tv'; if (window.Casa?.mostra()) { ult = ''; $('#m').innerHTML = ''; $('#n').hidden = true; return; }
+  if (!E) return; if (E.papel === 'tv') aba = 'tv'; const naCasa = window.Casa?.mostra(); NAT?.barra?.(naCasa ? '#5b3328' : '#0d1f20'); if (naCasa) { ult = ''; $('#m').innerHTML = ''; $('#n').hidden = true; return; }
   const m = $('#m'), h = V[aba](), chave = h + caiu; if (chave === ult && !topo) return;
   const f = document.activeElement, id = f?.matches('#m input') ? f.id : '', val = {}, y = m.scrollTop, hs = [...m.querySelectorAll('.h')].map(x => x.scrollLeft); m.querySelectorAll('input').forEach(x => { val[x.id] = [x.value, x.selectionStart]; });
   ult = chave; m.innerHTML = h; $('#n').hidden = E.papel === 'tv'; $('#n').innerHTML = N.map(n => `<button data-a="aba:${n[0]}" ${aba === n[0] ? 'aria-current="page"' : ''}>${I(n[2])}${n[1]}</button>`).join('');

@@ -1,3 +1,9 @@
+- Moto de corpo novo: capuz, túnica, rosto de dois olhos e mãos de verdade. Ele continua fazendo tudo o que já fazia, com os mesmos sentimentos e decidindo sozinho
+- Anda sem deslizar e troca de um movimento para o outro sem tranco
+- Refeitos: bola, skate, um pé só, esconde-esconde, boxe, cambalhota, binóculo e andar na ponta do pé
+- Mais leve que o robô. Se travar o painel duas vezes, o robô de antes volta sozinho
+- A prévia do painel no celular mostra o Moto ao lado da hora
+- Quando o aplicativo do Moto não consegue se atualizar, ele diz o motivo na tela
 - Casa nova no celular: o Moto mora num mundo desenhado. O céu segue a hora, chove quando chove de verdade, a janela acende com a TV ligada
 - Fale com ele pelo celular: toque no microfone. Ele responde com a voz dele e num balão, mexe na TV, marca alarme, pesquisa e abre no Lumen. O som só vai para o Google durante a conversa
 - Embaixo do desenho, o que importa agora: o que está na TV, continuar assistindo e o próximo alarme
