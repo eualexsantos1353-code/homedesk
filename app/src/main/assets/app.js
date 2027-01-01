@@ -449,7 +449,7 @@ window.HDvoltar = () => { if ($('#sh').hidden && window.Casa?.volta()) return tr
 let pediu = false, ultIn = 0; document.addEventListener('input', () => { ultIn = Date.now(); });
 const N = [['casa', 'Casa', 'casa'], ['tv', 'TV', 'tv'], ['moto', 'Moto', 'fone']];
 function desenha(topo) {
-  if (!E) return; if (E.papel === 'tv') aba = 'tv'; const naCasa = window.Casa?.mostra(); NAT?.barra?.(naCasa ? '#5b3328' : '#0d1f20'); if (naCasa) { ult = ''; $('#m').innerHTML = ''; $('#n').hidden = true; return; }
+  if (!E) return; if (E.papel === 'tv') aba = 'tv'; const naCasa = window.Casa?.mostra(); NAT?.barra?.(naCasa ? '#5b3328' : '#4a2a21'); if (naCasa) { ult = ''; $('#m').innerHTML = ''; $('#n').hidden = true; return; }
   const m = $('#m'), h = V[aba](), chave = h + caiu; if (chave === ult && !topo) return;
   const f = document.activeElement, id = f?.matches('#m input') ? f.id : '', val = {}, y = m.scrollTop, hs = [...m.querySelectorAll('.h')].map(x => x.scrollLeft); m.querySelectorAll('input').forEach(x => { val[x.id] = [x.value, x.selectionStart]; });
   ult = chave; m.innerHTML = h; $('#n').hidden = E.papel === 'tv'; $('#n').innerHTML = N.map(n => `<button data-a="aba:${n[0]}" ${aba === n[0] ? 'aria-current="page"' : ''}>${I(n[2])}${n[1]}</button>`).join('');

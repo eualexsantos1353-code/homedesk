@@ -27,7 +27,7 @@ adb shell am force-stop app.homedesk; adb shell am start -n app.homedesk/.MainAc
 # agora o celular virtual e o proprio Moto: o servidor responde em 127.0.0.1
 adb shell pm clear app.homedesk; sleep 3; adb reverse tcp:8899 tcp:8899; adb shell am start -n app.homedesk/.MainActivity; python3 teste/toca.py --ver "Moto encontrado" || morreu
 adb shell input tap 540 1250; sleep 2; adb shell input text abc123; adb shell input keyevent 66; python3 teste/toca.py --ver "Ver tudo" || morreu
-sleep 2; adb shell input swipe 500 1700 500 700; sleep 1; foto 7-sou-o-moto; python3 teste/toca.py "Virar painel" || morreu
+sleep 12; adb shell input swipe 500 1700 500 700 500; sleep 2; foto 7-sou-o-moto; python3 teste/toca.py "Virar painel" || morreu
 sleep 9; foto 8-painel
 K=$(mktemp); q(){ curl -s -b $K -c $K -H 'x-homedesk: 1' -H 'content-type: application/json' "http://127.0.0.1:8899/api/$1" -d "$2"; }
 q entrar '{"senha":"abc123"}'; q acao '{"a":"painel","muda":{"noite":false,"ponto":{"x":0.3,"y":0.5,"r":0.08}}}'; sleep 7; foto 9-ponto

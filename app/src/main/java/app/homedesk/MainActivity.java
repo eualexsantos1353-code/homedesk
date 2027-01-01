@@ -54,13 +54,13 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b); aqui = new WeakReference<>(this); painel = liga("painel", false) && Moto.logado(this); if (painel) preparaPainel();
-        raiz = new FrameLayout(this); raiz.setBackgroundColor(getColor(R.color.fundo)); setContentView(raiz);
+        raiz = new FrameLayout(this); raiz.setBackgroundColor(painel ? 0xFF000000 : getColor(R.color.janela)); setContentView(raiz);
         if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
         raiz.setOnApplyWindowInsetsListener((v, i) -> {
             if (painel) return Build.VERSION.SDK_INT >= 30 ? WindowInsets.CONSUMED : i.consumeSystemWindowInsets();
             if (Build.VERSION.SDK_INT >= 30) { Insets s = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()), t = i.getInsets(WindowInsets.Type.ime()); v.setPadding(s.left, s.top, s.right, Math.max(s.bottom, t.bottom)); return WindowInsets.CONSUMED; }
             v.setPadding(i.getSystemWindowInsetLeft(), i.getSystemWindowInsetTop(), i.getSystemWindowInsetRight(), i.getSystemWindowInsetBottom()); return i.consumeSystemWindowInsets(); });
-        web = new WebView(this); web.setBackgroundColor(getColor(R.color.fundo)); web.setOverScrollMode(View.OVER_SCROLL_NEVER); web.setVerticalScrollBarEnabled(false);
+        web = new WebView(this); web.setBackgroundColor(painel ? 0xFF000000 : getColor(R.color.janela)); web.setOverScrollMode(View.OVER_SCROLL_NEVER); web.setVerticalScrollBarEnabled(false);
         WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100); s.setMediaPlaybackRequiresUserGesture(!painel); // som da torcida no gol
         web.addJavascriptInterface(new Ponte(), "HD");
         web.setWebViewClient(new WebViewClient() {
