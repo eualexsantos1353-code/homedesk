@@ -1,0 +1,2 @@
+human.js e modelos: @vladmandic/human 3.4.1, licenca MIT, (c) Vladimir Mandic.
+tfjs-backend-wasm: TensorFlow.js, licenca Apache 2.0, (c) Google.

@@ -1,76 +1,9 @@
-- Moto de corpo novo: capuz, túnica, rosto de dois olhos e mãos de verdade. Ele continua fazendo tudo o que já fazia, com os mesmos sentimentos e decidindo sozinho
-- Anda sem deslizar e troca de um movimento para o outro sem tranco
-- Refeitos: bola, skate, um pé só, esconde-esconde, boxe, cambalhota, binóculo e andar na ponta do pé
-- Mais leve que o robô. Se travar o painel duas vezes, o robô de antes volta sozinho
-- A prévia do painel no celular mostra o Moto ao lado da hora
-- Quando o aplicativo do Moto não consegue se atualizar, ele diz o motivo na tela
-- Casa nova no celular: o Moto mora num mundo desenhado. O céu segue a hora, chove quando chove de verdade, a janela acende com a TV ligada
-- Fale com ele pelo celular: toque no microfone. Ele responde com a voz dele e num balão, mexe na TV, marca alarme, pesquisa e abre no Lumen. O som só vai para o Google durante a conversa
-- Embaixo do desenho, o que importa agora: o que está na TV, continuar assistindo e o próximo alarme
-- "Ver tudo", no botão branco, abre o resto. Nenhuma função antiga saiu
-- Precisa do servidor 2.14 no Moto
-- "Moto, o que eu vejo hoje?": ele sugere até dois, com a capa de cada um na tela. Diga "põe ele" e a capa voa para a TV e abre no Lumen, de onde parou. Precisa do Lumen novo na TV
-- Aviso de lançamento: episódio novo do que você acompanha e estreia de filme que você salvou, com a capa. Sem som, e nunca por cima do que está tocando. Dá para desligar em Painel
-- "Moto, desliga a TV" não se confunde mais: com a TV já ligada, se ele ouvir só "liga", ele entende que é para desligar
-- Na conversa, o Moto pesquisa no Google quando você pergunta de notícia, placar, preço ou previsão. Se o plano grátis não deixar, ele conversa sem pesquisa
-- Na conversa, dá para pedir alarme: "me acorda às 7"
-- Depois da piada e da apresentação ele volta direto para o lugar, sem ficar grande por cima da tela, e o desenho colado não cobre mais o texto
-- Se o servidor estiver antigo, o painel atualiza sozinho e avisa, em vez de ficar calado quando você pergunta
-- Ouvido mais atento para perguntas livres com música tocando
-- Comando novo: "Moto, conta uma piada" (e "conta outra"). Funciona sem internet
-- Moto com imagem nova: visor preto de verdade, rosto mais nítido, luz de estúdio e sombra de verdade no corpo. Todas as brincadeiras continuam as mesmas
-- Se o celular pesar, a definição baixa e a sombra sai sozinha
-- Conversa por voz: chama "Moto!" e fala à vontade. Ele responde com a voz dele, dá pra cortar ele no meio e a conversa acaba sozinha no silêncio. Precisa do servidor 2.11 no Moto
-- Na conversa ele mexe na TV se você pedir e guarda o que você contar
-- O som só vai para o Google durante a conversa, com "Te ouvindo" na tela. Em Painel, "Conversar" desliga isso e troca a voz
-- O Moto voltou a ser o robô, com o jeito de andar e todas as brincadeiras que ele já tinha
-- O painel não trava mais ao abrir: a hora aparece na hora e o Moto é preparado por fora, sem segurar a tela
-- Se a tela do Moto cair, só ela recomeça sozinha: o aplicativo não fecha e ele não some mais
-- Quando o celular esquenta ou não dá conta, o desenho fica um pouco mais leve sozinho, e volta quando folga
-- Com jogo no PS4 ele também joga deitado de barriga, batendo as pernas
-- Em jogo de terror ele arranca o nome do jogo lá de cima e se esconde atrás dele, espiando
-- Na aba Moto, "Sentimentos": o que ele está sentindo agora e o que ainda mexe com ele. É só para olhar
-- O Moto anda, corre e pula com o ritmo, o peso e o balanço tirados de gravações de pessoas, e cada sentimento anda do seu jeito: feliz, criança, triste, cansado, bravo, orgulhoso e com vergonha
-- Brincadeiras novas: bola, dança, polichinelo, equilibrar num pé só, "cadê? achou!" e varrer a casa com a vassoura maior que ele
-- Rir, comemorar, ficar triste, sentir medo e se espreguiçar também vieram de gente de verdade
-- No trampolim ele não muda mais de tamanho: quem encolhe e desce é o relógio, e depois ele levanta tudo de volta
-- Uma animação para cada aplicativo da TV: claquete e óculos 3D no Lumen e nos outros de filme, câmera no tripé no YouTube, mesa de DJ ou microfone no Vibe, controle remoto na TV, lupa no que ele não conhece, bandeira e corneta com jogo rolando
-- Todas as animações refeitas por cima: toma impulso antes do gesto, vai rápido, passa um pouquinho e assenta; o peso vai para um pé, o calcanhar levanta, o corpo vira junto com o rosto, os braços chegam um tiquinho depois e a mão faz curva em vez de linha reta
-- Parado lendo, vendo TV ou segurando alguma coisa, ele não congela mais: balança, troca o apoio e mexe os pés
-- Bola nas mãos de verdade, dança montada em passos (robô, passo da lua, disco, giro), polichinelo sem esticar o braço, vassoura que ele segura pelo cabo e chuva com cada gota caindo num lugar
-- Ele mostra o ícone do aplicativo que abriram na TV, e o ícone do Vibe ficou o certo
-- Trampolim: o relógio encolhe liso e a bacia não muda mais de tamanho
-- A cabeça mexe solta do corpo: ele olha para os lados, inclina, abaixa e anda mostrando o rosto
-- 23 sentimentos com o corpo todo, e mais de um jeito para cada gesto: quem escolhe é o que ele está sentindo
-- Mais gente: olha antes de ir, para e pensa antes de começar, às vezes muda de ideia, os braços não mexem iguais, o olho não para quieto e ele fica ofegante depois de pular
-- Senta, levanta e apanha as coisas do chão com peso; anda de patinho quando está feliz; Charleston, dab e dança de braço
-- Perna que estica no pulo e no andar, e braço que alcança mais longe
-- Com jogo aberto no PS4 ele pega o controle na hora e joga junto, sem parar para ler
-- Capa do jogo: endereço corrigido e outra capa de reserva
-- Ele não encolhe mais quando levanta o braço, freia ou leva susto: quem dobra é o joelho
-- Inclinou o celular, ele estica o braço e se segura no número do relógio, cansa, escapa e tenta de novo
-- Corujinha com penas de verdade: chega na terça, 5 de janeiro, às 18h, guarda a noite em cima dos números e brinca com ele
-- Conquistas todo sábado às 18h, a partir de 9 de janeiro: ele fica ansioso na última hora, a caixa cai, ele abre, mostra e já usa
-- Dia de jogo do Corinthians ele veste a blusa preta e branca, e escolhe qual pelo que está sentindo
-- A plantinha cresce um pouco a cada rega e murcha se for esquecida
-- Corrigido: ao sair de um vídeo do YouTube a tela ficava preta, só com o Moto parado
-- PS4: conecte a sua PlayStation em Moto, Painel, PS4. O painel mostra o jogo com a capa, e ele joga junto
-- Troféu novo no PS4 ele ergue a taça
-- Passar a mão na frente agora liga a TV quando ela está desligada, e a batidinha no móvel ficou bem mais sensível, sem se confundir com o grave do som
-- Futebol no tempo da sua TV: aperte "O juiz apitou" no aviso ou no aplicativo, ou acerte pelo relógio da transmissão, e ele só comemora quando você vê
-- Pênalti, bola na trave, quase gol e VAR, quando a narração do placar conta. Antes do jogo ele fica ansioso, e no intervalo alonga e bebe água
-- Seis sentimentos novos: inveja, culpa, nostalgia, compaixão, desprezo e solidão
-- Camisas da temporada do Corinthians e uma retrô, sem escudo nem marca, com as cores atualizadas sozinhas
-- Calor com leque, língua de fora ou ventiladorzinho; vento que mexe em tudo; sol ou lua conforme a hora
-- A corujinha dorme de dia no cantinho, ele cobre ela com a mantinha, e à noite brincam de esconde-esconde
-- Ele cola o desenho na tela até o dia virar, e as conquistas ganharam cama, capa, moldura e camisa
-- Carinho que cresce: passando a mão devagar, ele se entrega até abraçar a tela
-- Aprende a hora em que a casa chega e dorme, e sonha com o que aconteceu no dia
-- O relógio encolhe em todas as brincadeiras grandes, e ele pode trocar de roupa escondido atrás dos números
-- Ouvir a sala (começa desligado): "Moto!", pausa, continua, liga e desliga a TV, boa noite e que horas são. O som não é gravado nem sai do aparelho
-- O ouvido agora escuta voz baixa e de longe, e entende melhor com a TV falando. Novo: "Moto, se apresenta"
-- O Moto ganhou vida própria de verdade: motivo para cada sentimento, humor do dia, jeito que muda com as semanas, vontades que enchem e transbordam, o que ele espera que aconteça, desabafo e atenção
-- Com o ouvido ligado, ele acha a batida da música que toca na sala e dança no tempo dela. Só o ritmo é medido, nunca o som
-- Fim de jogo: quando você para de jogar no PS4, aparece quanto tempo foi e os troféus do dia
-- Cópia completa no seu celular: a vida do Moto, o painel e os alarmes. Senhas e chaves ficam de fora
-- Aviso quando a conta da PlayStation está para vencer ou venceu, e quando a bateria do Moto fica dias em 100%
+**O Moto ganhou olhos, e ficou mais companheiro**
+
+- Câmera (começa desligada): ele te segue com o olho, percebe quem chega, responde tchau e joia. Com a mão aberta parada, a TV pausa ou continua. Tudo é visto dentro do Moto: nada é gravado nem enviado, e uma bolinha verde mostra quando está ligada. Liga em Moto, Painel, Sentidos do Moto.
+- "Moto, vamos jogar": pedra, papel e tesoura de verdade, com a sua mão e a dele. Quem fizer dois ganha.
+- Ele pode te chamar pelo nome, se você cadastrar o rosto. Dá para esquecer quando quiser.
+- "Moto, bom dia": clima, jogo, o que saiu no Lumen e três notícias, com um cartão para cada assunto.
+- Rotinas: uma frase faz várias coisas. "Moto, modo filme" já vem pronta, e você cria as suas em Moto, Painel, Rotinas.
+
+Precisa do servidor 2.15.0 (Moto, Geral, Atualizar o Moto).

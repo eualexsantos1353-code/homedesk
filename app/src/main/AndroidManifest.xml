@@ -13,6 +13,9 @@
     <uses-permission android:name="android.permission.TRANSMIT_IR" />
     <!-- O ouvido do Moto: comeca desligado e nada e gravado. O som so sai do aparelho na conversa, depois que chamam "Moto!" -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- alarme no Moto -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />

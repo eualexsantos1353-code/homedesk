@@ -68,6 +68,8 @@ public class MainActivity extends Activity {
             @Override public boolean onRenderProcessGone(WebView w, android.webkit.RenderProcessGoneDetail d) { if (w != web) return true; raiz.removeView(w); w.destroy(); long n = SystemClock.elapsedRealtime(); quedas = n - queda < 120000 ? quedas + 1 : 0; queda = n; raiz.postDelayed(() -> { if (!isDestroyed() && !isFinishing()) recreate(); }, 300 + Math.min(quedas, 10) * 3000L); return true; }
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) { return !r.getUrl().toString().startsWith(BASE); }
             @Override public WebResourceResponse shouldInterceptRequest(WebView w, WebResourceRequest r) { return serve(r.getUrl()); } });
+        // a camera so abre no painel, para a pagina do proprio aplicativo, e depois que ligam nos ajustes e deixam aqui
+        web.setWebChromeClient(new android.webkit.WebChromeClient() { @Override public void onPermissionRequest(android.webkit.PermissionRequest q) { runOnUiThread(() -> { String[] r = q.getResources(); if (painel && querVer && temCamera() && q.getOrigin().toString().startsWith("https://homedesk.app") && r.length == 1 && r[0].equals(android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE)) q.grant(r); else q.deny(); }); } });
         if (painel) raiz.post(this::escondeBarras);
         raiz.addView(web, new FrameLayout.LayoutParams(-1, -1)); montaCadeado(); if (!painel) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED); // saindo do painel, a tela volta a ficar em pe
         web.loadUrl(painel ? BASE + "painel" : BASE);
@@ -112,6 +114,7 @@ public class MainActivity extends Activity {
             else if ("/painel".equals(p)) return new WebResourceResponse("text/html", "utf-8", getAssets().open("painel.html"));
             else if ("/cel".equals(p)) return new WebResourceResponse("text/html", "utf-8", getAssets().open("cel.html"));
             else if ("/app.js".equals(p) || "/avatar.js".equals(p) || "/avatar0.js".equals(p) || "/qual.js".equals(p) || "/casa.js".equals(p) || "/cel.js".equals(p) || "/cel2.js".equals(p)) return new WebResourceResponse("text/javascript", "utf-8", getAssets().open(p.substring(1)));
+            else if (p != null && p.matches("/olho/[a-z0-9-]{2,40}\\.(js|json|bin|wasm)")) return new WebResourceResponse(p.endsWith(".js") ? "text/javascript" : p.endsWith(".json") ? "application/json" : p.endsWith(".wasm") ? "application/wasm" : "application/octet-stream", null, 200, "OK", Collections.singletonMap("Cache-Control", "no-store"), getAssets().open(p.substring(1)));
             else if ("/voz.json".equals(p)) return new WebResourceResponse("application/json", "utf-8", getAssets().open("voz.json"));
             else if ("/archivo.woff2".equals(p) || "/onest.woff2".equals(p) || "/mono.woff2".equals(p)) return new WebResourceResponse("font/woff2", null, getAssets().open(p.substring(1)));
         } catch (IOException ignored) { }
@@ -155,6 +158,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String ouvido(boolean v) { if (!painel) return ""; boolean pode = Ouvido.pode(MainActivity.this); runOnUiThread(() -> { querOuvir = v; if (ouvido == null) return; if (!v) { if (papo) { js("HDpapo", "saiu"); soltaPapo(); } ouvido.desliga(); pediuMic = false; } else if (Ouvido.pode(MainActivity.this)) { if (naFrente) ouvido.liga(); } else if (!pediuMic) { pediuMic = true; requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 8); } }); return pode ? "sim" : "pede"; }
         /** Conversa: so no painel, so com o ouvido ligado. Troca o ouvido pelo microfone da conversa, e devolve no fim. */
         @JavascriptInterface public void conversa(boolean v) { runOnUiThread(() -> { if (v && !painel) { if (!naFrente || papo || travado) { js("HDpapo", "erro"); return; } if (!Ouvido.pode(MainActivity.this)) { js("HDpapo", "pede"); requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 9); return; } papo = true; mic.liga(s -> js("HDsom", s), () -> js("HDpapo", "erro")); } else if (v) { if (!painel || !querOuvir || !naFrente || papo || ouvido == null || !Ouvido.pode(MainActivity.this)) { js("HDpapo", "erro"); return; } papo = true; String f = ouvido.frase(); ouvido.desliga(); if (!f.isEmpty()) js("HDsom", f); mic.liga(s -> js("HDsom", s), () -> js("HDpapo", "erro")); } else soltaPapo(); }); }
+        /** O olho do Moto: comeca desligado. Devolve se ja pode abrir a camera; se nao, o Android pergunta uma vez. */
+        @JavascriptInterface public boolean camera(boolean v) { querVer = v && painel; if (!v || !painel) { pediuCam = false; return false; } if (temCamera()) return true; if (!pediuCam) { pediuCam = true; runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.CAMERA}, 10)); } return false; }
+        /** Os nomes das rotinas que ele criou entram no que o ouvido reconhece. */
+        @JavascriptInterface public void frases(String json) { runOnUiThread(() -> { if (Ouvido.rotinas(json) && ouvido != null && ouvido.ligado()) { ouvido.desliga(); web.postDelayed(() -> { if (ouvido != null && querOuvir && naFrente && !papo) ouvido.liga(); }, 700); } }); }
         @JavascriptInterface public void ouvidoCala(boolean v) { if (ouvido != null) ouvido.cala(v); }
         /** A tela carregou: conta de novo como esta a luz agora. */
         @JavascriptInterface public void sentidos() { runOnUiThread(() -> { if (sentidos != null && naFrente) { sentidos.desliga(); sentidos.liga(); } }); }
@@ -169,10 +176,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void vibra() { runOnUiThread(() -> web.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)); }
     }
     String versao() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; } }
+    private volatile boolean querVer; private boolean pediuCam;
+    private boolean temCamera() { return checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED; }
     private void soltaPapo() { if (!papo) return; papo = false; mic.desliga(); if (ouvido != null && querOuvir && naFrente) ouvido.liga(); }
     private boolean liga(String k, boolean p) { return Moto.prefs(this).getBoolean("aj_" + k, p); }
     private void grava(String k, boolean v) { Moto.prefs(this).edit().putBoolean("aj_" + k, v).apply(); }
-    @Override public void onRequestPermissionsResult(int c, String[] p, int[] r) { if (c == 9) { js("HDmic", r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED); return; } if (c == 8) { boolean ok = r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED; if (ok && ouvido != null && querOuvir && naFrente) ouvido.liga(); js("HDouve", ok ? "pode" : "naopode", 0); return; } if (c == 7) { boolean ok = r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED; grava("avisos", ok); Vigia.agenda(this); js("HDinfo"); if (!ok) js("HDaviso", "Libera as notificações do HomeDesk nas Configurações do celular"); } }
+    @Override public void onRequestPermissionsResult(int c, String[] p, int[] r) { if (c == 10) { js("HDcamera", r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED); return; } if (c == 9) { js("HDmic", r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED); return; } if (c == 8) { boolean ok = r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED; if (ok && ouvido != null && querOuvir && naFrente) ouvido.liga(); js("HDouve", ok ? "pode" : "naopode", 0); return; } if (c == 7) { boolean ok = r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED; grava("avisos", ok); Vigia.agenda(this); js("HDinfo"); if (!ok) js("HDaviso", "Libera as notificações do HomeDesk nas Configurações do celular"); } }
 
     // ---------- volume do celular mexe na TV ----------
     @Override public boolean dispatchKeyEvent(KeyEvent e) {

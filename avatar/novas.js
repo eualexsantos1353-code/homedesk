@@ -67,6 +67,14 @@ const tem=()=>l>0?L.x+1.7*s<zm:L.x-1.7*s>za;yield{d:.5,f:(a,t,k)=>{const e=sm(k*
 let g=-l;for(let i=0;i<3&&tem();i++){yield passo(g);g=-g}yield*shh();for(let i=0;i<3&&tem();i++){yield passo(g,.85);g=-g}
 yield{d:.25,f:(a,t,k)=>{a.ag=.5*k;a.yaw=Yw*(1-k);MM(a,1.6,2.4,1.8)}};yield{d:.5,f:(a,t,k)=>{a.y=.8*b(k);a.sq=1+.06*b(k);MM(a,2.4,5,.9);feliz(a,1.6)}};yield ges('risada')},
 
+// pedra, papel e tesoura: a mao balanca com a contagem e mostra a escolha virada para quem joga. X.jk diz em que pe esta o jogo
+*jokenpo(){yield*desce();while(X.jk){const k=X.jk,f=k.f;
+if(f=='conta')yield{d:.1,f:(a,t,q)=>{const r=(X.rel-k.em),y=Math.abs(S(r*PI/k.T));so(a,1,1,1.5,2.35+1.15*y,2.6);mao(1,1,[-.25,.25,1],[-1,.1,0],1);so(a,-1,1,1.2,2.1,2.5);mao(-1,1,[.55,.1,.7],[0,1,0],.05);a.sq=1-.03*(1-y);a.ag=.08*(1-y);a.ox=0;a.oy=.1;a.sor=.8;a.sob=.5;a.boc=1.1}};
+else if(f=='mostra')yield{d:.1,f:(a,t,q)=>{const e=ou((X.rel-k.em)*6),m=k.m;so(a,1,1,mix(1.5,2.75,e),mix(2.5,3.7,e),mix(2.6,2.3,e));mao(1,1,[-.08,1,.22],[0,-.1,1],m=='palma'?0:1,m=='tesoura'?2:0);so(a,-1,1,1.9,1.9,1.4);a.ox=.1;a.oy=0;a.sur=.5*(1-e);a.sob=.7;a.sor=.7;a.bz+=.06}};
+else if(f=='ganhou')yield pe(.1,a=>{const r=X.rel-k.em;MM(a,2.3,5+S(r*15)*.15,.9);for(const l of[-1,1])mao(l,1,[l*.4,1,0],[0,0,1],.9);a.y=.4*Math.abs(S(r*7.5));feliz(a,2);a.fel=1});
+else if(f=='perdeu')yield pe(.1,a=>{const r=X.rel-k.em;MM(a,1.1,2,1.8);a.bz+=.24;a.ag=.15;a.tri=.6;a.sor=-.6;a.oy=-.6;a.bx+=S(r*2.2)*.05});
+else if(f=='empate')yield pe(.1,a=>{const r=X.rel-k.em;so(a,-1,1,2.2,3.2,1.6);so(a,1,1,2.2,3.2,1.6);for(const l of[-1,1])mao(l,1,[l*.8,.25,.5],[0,1,0],.05);a.sob=.9;a.sor=.5;a.cr=(a.cr||0)+.12*S(r*3)});
+else yield pe(.1,a=>{a.ox=0;a.oy=.1;a.sor=.8;a.sob=.5})}},
 // tira de tras das costas, luva bate com luva, tres combinacoes com alvo de estrela, bracos para cima
 *pega(o,f){const V=-.45;yield{d:.4,f:(a,t,k)=>{const e=sm(k*1.3);MM(a,mix(2.2,1.2,e),mix(1.6,1.9,e),mix(.6,-1.9,e));a.yaw=V*e;a.ox=-.5;a.sor=.7;a.sob=.5;a.bz-=.05*e}};B().tem(...o);yield{d:.5,f:(a,t,k)=>{const e=ou(k*1.2);f(a,e);a.sq=1+.04*b(k);feliz(a)}}},
 *larga(o,f){yield{d:.45,f:(a,t,k)=>{const e=sm(k*1.2);f(a,1-e);a.sor=.6}};B().tira(o);yield{d:.35,f:(a,t,k)=>{const e=1-sm(k*1.2);MM(a,mix(2.2,1.2,e),1.9,mix(.6,-1.9,e));a.sor=.6}}}
