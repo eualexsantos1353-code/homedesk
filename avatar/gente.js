@@ -15,7 +15,7 @@ const val=(k,W,f)=>{let s=0;for(const n in W){const w=W[n];if(!(w>.004))continue
 export const volta=W=>{let s=0;for(const n in W)s+=PASSO[n].d*W[n];return Math.max(.6,s)*E};
 const baixo={},PB={};for(const n in PASSO){let m=9;for(let i=0;i<64;i++)m=Math.min(m,val('a',{[n]:1},i/64*2*PI));baixo[n]=m}
 export function pe(W,f){let b0=0;for(const n in W)b0+=baixo[n]*W[n];const z=(val('f',W,f)-med('f',W))*E,p=lim(val('p',W,f)*.01745,-1.15,.6)*.72;let y=Math.max(0,val('a',W,f)-b0)*E*.72;const mi=.8*Math.abs(S(p));if(y<mi)y=mix(y,mi,.86);return{z,y,p:-p}}
-const braco=(W,f)=>({z:.3+(val('mz',W,f)-med('mz',W))*4.4,y:1.42+lim((med('my',W)+.52)*2,-.2,1.6)+(val('my',W,f)-med('my',W))*3.2,x:2.36});
+const braco=(W,f)=>({z:.25+(val('mz',W,f)-med('mz',W))*4.0,y:1.42+lim((med('my',W)+.52)*2,-.2,1.6)+(val('my',W,f)-med('my',W))*3.2,x:1.72});
 export function tronco(W,f){const y=val('y',W,f)-med('y',W),x=val('x',W,f),g=1+(W.alegre||0)*.5+(W.crianca||0)*.6;return{y:y*E*1.9*g,x:x*E*2.4,bx:x*3.1*g+val('tr',W,f)*.02,tw:val('oy',W,f)*.018,ro:val('qy',W,f)*.007,bz:.05+lim(med('tp',W)*.014,-.12,.24)+(W.corre||0)*.08+(val('tp',W,f)-med('tp',W))*.02,sq:lim(1+y*.85*g,.93,1.07),mE:braco(W,f+PI),mD:braco(W,f)}}
 // ---------- curvas ----------
 const cu=(l,x)=>{if(l.length<2)return l[0];x=lim(x,0,l.length-1);const i=Math.min(l.length-2,Math.floor(x)),u=x-i,p0=l[Math.max(0,i-1)],p1=l[i],p2=l[i+1],p3=l[Math.min(l.length-1,i+2)];return .5*(2*p1+(p2-p0)*u+(2*p0-5*p1+4*p2-p3)*u*u+(3*p1-p0-3*p2+p3)*u*u*u)};

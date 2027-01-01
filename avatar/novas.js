@@ -3,7 +3,7 @@ import {mix,lim,sm} from './corpo.js';
 const S=Math.sin,C=Math.cos,PI=Math.PI,b=k=>S(lim(k,0,1)*PI),ou=x=>1-(1-lim(x,0,1))**3,R=(a,b)=>a+Math.random()*(b-a);
 export function novas(H){const{pe,so,MM,ges,ramo,desce,vaA,naTela,X,L,lar,B,CHAO,J}=H,px=x=>{L.x=L.X=x},feliz=(a,x=1)=>{a.sor=1;a.bo=.35*x;a.boc=1.2},
 // mao com direcao: d para onde vao os dedos, n para onde olha a palma, cu quanto fecha, ind indicador esticado
-mao=(l,w,d,n,cu=.08,ind=0)=>{(X.maoQ??={})[l<0?'l':'r']={w,d,n,cu,ind,em:X.rel}},
+mao=(l,w,d,n,cu=.08,ind=0,pol=0)=>{(X.maoQ??={})[l<0?"l":"r"]={w,d,n,cu,ind,pol,em:X.rel}},
 pe2=(a,x,y,z,p,x2,y2,z2,p2)=>{a.mo=1;a.plx=x;a.ply=y;a.plz=z;a.plp=p;a.prx=x2;a.pry=y2;a.prz=z2;a.prp=p2},
 po=(x,n=4,f=1)=>{const k=B().tem('poeira');for(let i=0;i<n;i++)(k.o.q||=[]).push({x:x+R(-.3,.3),y:CHAO+R(0,.15),z:.9,vx:R(-1,1)*f,vy:R(.3,1.2)*f,e:0})};
 // espaco livre: da beira da hora (se tiver) ate a borda. ele comeca numa ponta e vai para a outra, sem passar na frente da hora

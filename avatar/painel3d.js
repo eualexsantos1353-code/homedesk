@@ -218,7 +218,7 @@ export const olhou=(x,y)=>{X.olhaP=x==null?null:{x,y,em:performance.now()}};
 export function viu(q){const n=Date.now();if(!ok||previa||!onde||palco||emPapo||X.jk||onde==='al'||onde==='gol')return;gente();if(X.naCama){if(q==='chegou')X.olho1=2.4;return}if(est!=='ok')return;
 if(q==='chegou'){sente({ale:.2,exc:.25,sol:-.5,sau:-.3,ted:-.2,cari:.1},'vi alguém chegar');if(X.miolo){X.sorri=X.sorri0=2.2;return pensaEm('vi alguém chegar perto de mim',5000)}compoeP([{a:um(['acena','r_tchau','acenaDuas'])}]);return pensaEm('vi alguém chegar perto de mim',6000)}
 if(q==='saiu'){sente({sau:.12,car:.08});return}
-if(q==='tchau'){sente({ale:.15,cari:.15},'me deram tchau');return compoeP([{a:'r_tchau'}])}
+if(q==='tchau'){sente({ale:.15,cari:.15},'me deram tchau');return compoeP([{a:um(['r_tchau','r_tchau','beijo'])}])}
 if(q==='joia'){sente({org:.25,ale:.15},'fizeram joia para mim');return compoeP([{a:'r_joia'}])}}
 // o jogo de pedra, papel e tesoura. f: conta, mostra, ganhou, perdeu, empate, pausa ou null para acabar
 export function jogo(f,o={}){if(!ok||!onde)return false;if(!f){if(X.jk){X.jk=null;larga();viver()}return true}const novo=!X.jk;X.jk={f,em:X.rel,T:.5,...o};if(novo){tocou=Date.now();gente();clearTimeout(tm);larga();X.fica='';compoe([{a:'jokenpo'}],()=>{X.jk=null;viver()});X.jk={f,em:X.rel,T:.5,...o};sente({emp:.3,ted:-.5,exc:.2},'me chamaram para jogar')}return true}
