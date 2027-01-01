@@ -210,6 +210,8 @@ let ultOp={};export const guardaOp=o=>{ultOp=o};
 // ---------- conversa: larga o que estava fazendo, olha para quem chamou, fala com a boca no volume da voz e volta para a vida ----------
 let emPapo=false;export function papo(q,v){if(!ok||!onde||palco)return;tocou=Date.now();if(q==='boca'){X.amp=v;X.letra=v>.04?'a':'';return}if(q==='ouve'){const novo=!emPapo;emPapo=true;falar(null);X.amp=null;X.letra='';if(novo){gente();clearTimeout(tm);marc=0;larga();para();X.fica='';X.local='chao';sente({exc:.2,car:-.2,ted:-.4,cari:.1},'me chamaram para conversar')}compoe([{a:novo?'acena':'escutaMao'},{a:'fica',s:600}],()=>{});return}if(q==='fala'){compoe([{a:'fica',s:600}],()=>{});falar({ale:.4+corpoJ().ale*.6});return}
 if(!emPapo)return;emPapo=false;falar(null);X.amp=null;X.letra='';larga();sente({sol:-.4,cari:.15,ale:.1});if(est==='noite')noiteToda();else{viver();pensaEm('acabei de conversar com alguém',9000)}}
+// ---------- as capas: ele vai para o lugar dele, mostra e joga para a TV ----------
+export function gesto(l){if(!ok||!onde||palco||est!=='ok'||X.naCama)return;tocou=Date.now();clearTimeout(tm);larga();X.fica='';const L=pose().lugar,a=L.x,t0=performance.now(),f=t=>{const k=Math.min(1,(t-t0)/700),e=k*k*(3-2*k);L.x=L.X=a+(5.7-a)*e;if(k<1)requestAnimationFrame(f)};if(Math.abs(a-5.7)>.6)requestAnimationFrame(f);compoe([...l.map(a=>({a})),{a:'fica',s:emPapo?600:20}],emPapo?()=>{}:viver)}
 export const falando=()=>!!palco,vivo=()=>!falhou;
 // ---------- laco: gasta o minimo. escuro nao desenha; sozinho, 30 por segundo; dormindo ou vendo serie, menos ----------
 let ant=0,so=0,T0=0,custo=8,len=0,tot=0;

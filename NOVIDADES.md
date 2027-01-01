@@ -1,4 +1,5 @@
-- Na conversa, pergunte "o que eu vejo hoje?" e diga "põe ele": o Moto conta o que tem no Lumen e abre na TV de onde parou. Precisa do Lumen novo na TV
+- "Moto, o que eu vejo hoje?": ele sugere até dois, com a capa de cada um na tela. Diga "põe ele" e a capa voa para a TV e abre no Lumen, de onde parou. Precisa do Lumen novo na TV
+- Aviso de lançamento: episódio novo do que você acompanha e estreia de filme que você salvou, com a capa. Sem som, e nunca por cima do que está tocando. Dá para desligar em Painel
 - "Moto, desliga a TV" não se confunde mais: com a TV já ligada, se ele ouvir só "liga", ele entende que é para desligar
 - Na conversa, o Moto pesquisa no Google quando você pergunta de notícia, placar, preço ou previsão. Se o plano grátis não deixar, ele conversa sem pesquisa
 - Na conversa, dá para pedir alarme: "me acorda às 7"
